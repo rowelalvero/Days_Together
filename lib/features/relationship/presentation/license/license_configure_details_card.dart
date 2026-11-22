@@ -4,6 +4,7 @@ import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/relationship/presentation/license/edit/edit_license_sheet.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The tappable "Configure License Details" card on the main
 /// [RelationshipLicenseScreen] view, opening [EditLicenseSheet]. Extracted
@@ -18,7 +19,7 @@ class LicenseConfigureDetailsCard extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: GestureDetector(
+        child: PressableOpacity(
           onTap: () {
             showModalBottomSheet(
               context: context,

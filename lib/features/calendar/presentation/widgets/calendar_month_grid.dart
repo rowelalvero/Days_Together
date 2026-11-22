@@ -9,6 +9,7 @@ import 'package:days_together/features/calendar/domain/calendar_date_utils.dart'
 import 'package:days_together/features/gift_reminders/gift_reminder_controller.dart';
 import 'package:days_together/features/relationship/workspace_controller.dart';
 import 'package:days_together/features/timeline/timeline_controller.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The day grid for the focused month, with a dot marking any day that has
 /// a calendar event, a timeline memory, a bucket-list goal, a gift
@@ -136,7 +137,7 @@ class CalendarMonthGrid extends ConsumerWidget {
                 child: Semantics(
                   button: true,
                   selected: isSelected,
-                  child: GestureDetector(
+                  child: PressableOpacity(
                     onTap: () => onDaySelected(date),
                     child: Container(
                       decoration: BoxDecoration(

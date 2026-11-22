@@ -117,7 +117,12 @@ void main() {
   });
 
   test('A3 -- every custom tap handler is labeled or opted out', () {
-    final opener = RegExp(r'\b(GestureDetector|InkWell|InkResponse)\(');
+    // PressableOpacity is a tap-only GestureDetector with press feedback
+    // (shared/widgets/pressable_opacity.dart): its call sites are tap
+    // handlers like any other and must be labeled the same way.
+    final opener = RegExp(
+      r'\b(GestureDetector|InkWell|InkResponse|PressableOpacity)\(',
+    );
     final labeling = RegExp(
       r'^(Semantics|MergeSemantics|ExcludeSemantics|Tooltip|SemanticTap)$',
     );
@@ -125,7 +130,11 @@ void main() {
     final violations = <String>[];
     for (final file in _dartFilesUnder('lib')) {
       final path = file.path.replaceAll('\\', '/');
-      if (path.endsWith('semantic_tap.dart')) continue;
+      // The two shared wrappers' own internal detectors forward to callers.
+      if (path.endsWith('semantic_tap.dart') ||
+          path.endsWith('pressable_opacity.dart')) {
+        continue;
+      }
       final source = file.readAsStringSync();
       for (final m in opener.allMatches(source)) {
         var depth = 0;

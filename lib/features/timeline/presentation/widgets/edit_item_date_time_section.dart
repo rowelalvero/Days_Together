@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The date/time picker row in [EditItemDialog]. Extracted from its
 /// `_buildDateTimeSection` (Migration audit item 6) -- [onDateTap]/
@@ -46,7 +47,7 @@ class EditItemDateTimeSection extends StatelessWidget {
               child: MergeSemantics(
                 child: Semantics(
                   button: true,
-                  child: GestureDetector(
+                  child: PressableOpacity(
                     onTap: onDateTap,
                     child: GlassContainer(
                       borderRadius: 20,
@@ -78,7 +79,7 @@ class EditItemDateTimeSection extends StatelessWidget {
               child: MergeSemantics(
                 child: Semantics(
                   button: true,
-                  child: GestureDetector(
+                  child: PressableOpacity(
                     onTap: onTimeTap,
                     child: GlassContainer(
                       borderRadius: 20,

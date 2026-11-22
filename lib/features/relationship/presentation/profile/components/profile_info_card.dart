@@ -9,6 +9,7 @@ import 'package:days_together/features/relationship/profile_state.dart';
 import 'package:days_together/features/relationship/workspace_controller.dart';
 import 'package:days_together/features/relationship/workspace_state.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The "Foundation" / "Duration" / "Registry Details" bento sections on
 /// [RelationshipProfileScreen]. Extracted from its `_buildInfoCard` (plus
@@ -217,7 +218,7 @@ class _StatTile extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: GestureDetector(
+        child: PressableOpacity(
           onTap: onTap,
           child: GlassContainer(
             width: isFullWidth ? double.infinity : null,

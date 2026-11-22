@@ -8,6 +8,7 @@ import 'package:days_together/features/mood/daily_mood_controller.dart';
 import 'package:days_together/app/router/route_names.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/app/theme/app_typography.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 class TogetherTab extends ConsumerWidget {
   const TogetherTab({super.key});
@@ -147,7 +148,7 @@ class TogetherTab extends ConsumerWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: GestureDetector(
+        child: PressableOpacity(
           onTap: onTap,
           child: GlassContainer(
             padding: const EdgeInsets.all(20),

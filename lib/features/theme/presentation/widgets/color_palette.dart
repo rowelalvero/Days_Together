@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The curated romantic color swatches in the custom theme designer.
 /// Extracted from `_CustomThemeDesignerState._buildColorPalette` (Migration
@@ -68,7 +69,7 @@ class ColorPalette extends StatelessWidget {
           button: true,
           selected: isSelected,
           label: 'Color #$hex',
-          child: GestureDetector(
+          child: PressableOpacity(
             behavior: HitTestBehavior.opaque,
             onTap: () => onColorSelected(colorValue),
             // 48x48 touch target around a 40px swatch.

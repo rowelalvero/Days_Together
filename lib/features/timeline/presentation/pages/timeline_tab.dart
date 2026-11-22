@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Consumer, Provider;
 import 'package:days_together/app/theme/app_typography.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The Story/Timeline tab's content, extracted from the shell's
 /// love_story_screen.dart (it composed four `timeline` widgets from inside a
@@ -274,7 +275,7 @@ class TimelineTabState extends ConsumerState<TimelineTab> {
                               title: MergeSemantics(
                                 child: Semantics(
                                   button: true,
-                                  child: GestureDetector(
+                                  child: PressableOpacity(
                                     onTap: () => _showEditTitleDialog(
                                       context,
                                       storyTitle,

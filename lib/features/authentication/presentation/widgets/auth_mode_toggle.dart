@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The "Log In" / "Sign Up" segmented control on [AuthScreen]. Extracted
 /// from the screen's `build()` (Migration audit item 6).
@@ -33,7 +34,7 @@ class AuthModeToggle extends StatelessWidget {
               child: Semantics(
                 button: true,
                 selected: !isSignUp,
-                child: GestureDetector(
+                child: PressableOpacity(
                   onTap: () => onChanged(false),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 250),
@@ -61,7 +62,7 @@ class AuthModeToggle extends StatelessWidget {
               child: Semantics(
                 button: true,
                 selected: isSignUp,
-                child: GestureDetector(
+                child: PressableOpacity(
                   onTap: () => onChanged(true),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 250),

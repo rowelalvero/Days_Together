@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// A custom-drawn tap target that assistive technology treats as a real
 /// control: one node with [label], a button role (or checkbox, when
@@ -16,7 +17,7 @@ import 'package:flutter/material.dart';
 /// Pressing dims the child (opacity only, so nothing shifts) -- a bare
 /// GestureDetector gave custom controls no tap feedback at all. The dim is
 /// instant when the platform asks for reduced motion.
-class SemanticTap extends StatefulWidget {
+class SemanticTap extends StatelessWidget {
   const SemanticTap({
     super.key,
     required this.label,
@@ -35,55 +36,31 @@ class SemanticTap extends StatefulWidget {
   final double minTapTarget;
 
   /// Opacity of the child while pressed.
-  static const double pressedOpacity = 0.6;
-
-  @override
-  State<SemanticTap> createState() => _SemanticTapState();
-}
-
-class _SemanticTapState extends State<SemanticTap> {
-  bool _pressed = false;
-
-  void _setPressed(bool value) {
-    if (_pressed != value) setState(() => _pressed = value);
-  }
+  static const double pressedOpacity = PressableOpacity.pressedOpacity;
 
   @override
   Widget build(BuildContext context) {
-    final enabled = widget.onTap != null;
-    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-
-    Widget target = AnimatedOpacity(
-      opacity: _pressed && enabled ? SemanticTap.pressedOpacity : 1,
-      duration: reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 100),
-      curve: Curves.easeOut,
-      child: widget.child,
-    );
-    if (widget.minTapTarget > 0) {
+    Widget target = child;
+    if (minTapTarget > 0) {
       target = ConstrainedBox(
         constraints: BoxConstraints(
-          minWidth: widget.minTapTarget,
-          minHeight: widget.minTapTarget,
+          minWidth: minTapTarget,
+          minHeight: minTapTarget,
         ),
-        child: Center(widthFactor: 1, heightFactor: 1, child: target),
+        child: Center(widthFactor: 1, heightFactor: 1, child: child),
       );
     }
     return Semantics(
       container: true,
-      button: widget.checked == null,
-      checked: widget.checked,
-      selected: widget.selected,
-      enabled: enabled,
-      label: widget.label,
-      onTap: widget.onTap,
+      button: checked == null,
+      checked: checked,
+      selected: selected,
+      enabled: onTap != null,
+      label: label,
+      onTap: onTap,
       excludeSemantics: true,
-      child: GestureDetector(
-        onTap: widget.onTap,
-        onTapDown: enabled ? (_) => _setPressed(true) : null,
-        onTapUp: enabled ? (_) => _setPressed(false) : null,
-        onTapCancel: enabled ? () => _setPressed(false) : null,
+      child: PressableOpacity(
+        onTap: onTap,
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
         child: target,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The tappable avatar-photo circle on [AvatarCreationScreen]. Extracted
 /// from its inline `build()` (Migration audit item 6) -- the picked-photo
@@ -28,7 +29,7 @@ class AvatarPickerCircle extends StatelessWidget {
       child: MergeSemantics(
         child: Semantics(
           button: true,
-          child: GestureDetector(
+          child: PressableOpacity(
             onTap: onTap,
             child: Container(
               width: 120,

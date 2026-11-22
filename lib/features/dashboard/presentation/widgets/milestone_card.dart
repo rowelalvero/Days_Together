@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/features/relationship/workspace_state.dart';
 import 'package:days_together/core/utils/date_helper.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 class MilestoneCard extends StatefulWidget {
   final WorkspaceState workspace;
@@ -231,7 +232,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                       child: Semantics(
                         button: true,
                         selected: isSelected,
-                        child: GestureDetector(
+                        child: PressableOpacity(
                           onTap: () {
                             setState(() {
                               _selectedMilestoneIndex = index;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// One tab button in [UnifiedFloatingBar]'s bottom nav row. Extracted from
 /// [LoveStoryScreenState]'s `_buildNavItem` (Migration audit item 6).
@@ -41,7 +42,7 @@ class NavItem extends StatelessWidget {
       child: Tooltip(
         message: label,
         excludeFromSemantics: true,
-        child: GestureDetector(
+        child: PressableOpacity(
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
           child: ConstrainedBox(
