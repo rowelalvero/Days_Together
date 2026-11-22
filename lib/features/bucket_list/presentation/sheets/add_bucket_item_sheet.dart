@@ -34,6 +34,9 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
   late final _textController = TextEditingController(
     text: widget.existingItem?.title ?? '',
   );
+  final _textFocus = FocusNode();
+  // Shown under the field when saving without a title (was a silent no-op).
+  String? _textError;
   late DateTime? _selectedDate = widget.existingItem?.scheduledAt;
   late TimeOfDay? _selectedTime = widget.existingItem?.scheduledAt != null
       ? TimeOfDay.fromDateTime(widget.existingItem!.scheduledAt!)
@@ -42,6 +45,7 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
   @override
   void dispose() {
     _textController.dispose();
+    _textFocus.dispose();
     super.dispose();
   }
 
@@ -91,7 +95,11 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
   }
 
   void _save() {
-    if (_textController.text.trim().isEmpty) return;
+    if (_textController.text.trim().isEmpty) {
+      setState(() => _textError = 'Describe your adventure');
+      _textFocus.requestFocus();
+      return;
+    }
     DateTime? scheduledAt;
     if (_selectedDate != null) {
       scheduledAt = DateTime(
@@ -171,10 +179,15 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
             const SizedBox(height: 16),
             TextField(
               controller: _textController,
+              focusNode: _textFocus,
               autofocus: true,
+              onChanged: (_) {
+                if (_textError != null) setState(() => _textError = null);
+              },
               style: AppTypography.body(color: theme.textColor),
               decoration: InputDecoration(
                 hintText: 'e.g. Watch the sunset in Santorini 🌅',
+                errorText: _textError,
                 hintStyle: AppTypography.body(
                   color: theme.textColor.withValues(alpha: 0.3),
                 ),
@@ -189,6 +202,17 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(15),
                   borderSide: BorderSide(color: theme.accentColor),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  borderSide: const BorderSide(color: Colors.redAccent),
+                ),
+                focusedErrorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  borderSide: const BorderSide(
+                    color: Colors.redAccent,
+                    width: 2,
+                  ),
                 ),
               ),
             ),

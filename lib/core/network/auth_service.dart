@@ -1,4 +1,40 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// A sign-in / sign-up failure as a sentence a user can act on.
+///
+/// The auth screen used to show `error.toString()` verbatim, e.g.
+/// `AuthApiException(message: Invalid login credentials, statusCode: 400,
+/// code: invalid_credentials)` (E2E report 2026-11-22, B7). Lives here, not
+/// in the UI, because it inspects Supabase types the UI must not import.
+String authErrorMessage(Object error) {
+  if (error is SocketException ||
+      error is TimeoutException ||
+      error is AuthRetryableFetchException) {
+    return 'Can\'t reach the server. Check your connection and try again.';
+  }
+  if (error is AuthException) {
+    switch (error.code) {
+      case 'invalid_credentials':
+        return 'That email and password don\'t match. Please try again.';
+      case 'email_not_confirmed':
+        return 'Please confirm your email first -- check your inbox for the link.';
+      case 'user_already_exists':
+      case 'email_exists':
+        return 'An account with this email already exists. Try logging in.';
+      case 'weak_password':
+        return 'Please choose a stronger password.';
+      case 'over_request_rate_limit':
+      case 'over_email_send_rate_limit':
+        return 'Too many attempts. Please wait a moment and try again.';
+      case 'signup_disabled':
+        return 'New sign-ups are currently closed.';
+    }
+  }
+  return 'Something went wrong. Please try again.';
+}
 
 /// A service to encapsulate all Supabase authentication activities.
 class AuthService {

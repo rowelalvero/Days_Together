@@ -36,6 +36,9 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   late final _titleController = TextEditingController(
     text: widget.existingEvent?.title ?? '',
   );
+  final _titleFocus = FocusNode();
+  // Shown under the title field when saving without one (was a silent no-op).
+  String? _titleError;
   late final _descController = TextEditingController(
     text: widget.existingEvent?.description ?? '',
   );
@@ -48,6 +51,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   @override
   void dispose() {
     _titleController.dispose();
+    _titleFocus.dispose();
     _descController.dispose();
     super.dispose();
   }
@@ -55,10 +59,21 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   InputDecoration _inputDecoration(
     String hint,
     Color accent,
-    LoveStoryTheme theme,
-  ) {
+    LoveStoryTheme theme, {
+    String? errorText,
+  }) {
     return InputDecoration(
       hintText: hint,
+      errorText: errorText,
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(color: Colors.redAccent),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(color: Colors.redAccent, width: 2),
+      ),
+
       hintStyle: AppTypography.body(
         color: theme.textColor.withValues(alpha: 0.3),
       ),
@@ -203,7 +218,11 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   }
 
   void _save() {
-    if (_titleController.text.trim().isEmpty) return;
+    if (_titleController.text.trim().isEmpty) {
+      setState(() => _titleError = 'Give this event a title');
+      _titleFocus.requestFocus();
+      return;
+    }
     final event = CalendarEvent(
       id: widget.existingEvent?.id,
       title: _titleController.text.trim(),
@@ -303,11 +322,16 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _titleController,
+              focusNode: _titleFocus,
+              onChanged: (_) {
+                if (_titleError != null) setState(() => _titleError = null);
+              },
               style: AppTypography.body(color: theme.textColor),
               decoration: _inputDecoration(
                 'Event Title (e.g. First Date)',
                 theme.accentColor,
                 theme,
+                errorText: _titleError,
               ),
             ),
             const SizedBox(height: 12),

@@ -19,6 +19,9 @@ class AddItemDialog extends ConsumerStatefulWidget {
 class _AddItemDialogState extends ConsumerState<AddItemDialog> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
+  final _titleFocus = FocusNode();
+  // Shown under the title field when saving without one (was a silent no-op).
+  String? _titleError;
   final _descriptionController = TextEditingController();
   final _locationController = TextEditingController();
   String? _imagePath;
@@ -33,6 +36,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
   @override
   void dispose() {
     _titleController.dispose();
+    _titleFocus.dispose();
     _descriptionController.dispose();
     _locationController.dispose();
     super.dispose();
@@ -75,6 +79,8 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
                           _titleController,
                           theme,
                           hint: 'e.g., Our First Date',
+                          focusNode: _titleFocus,
+                          errorText: _titleError,
                         ),
                         const SizedBox(height: 24),
                         _buildTextField(
@@ -483,37 +489,47 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
     LoveStoryTheme theme, {
     int maxLines = 1,
     String? hint,
+    FocusNode? focusNode,
+    String? errorText,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label.toUpperCase(),
-          style: AppTypography.bodyLarge(
-            color: theme.textColor.withValues(alpha: 0.7),
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-          ).copyWith(letterSpacing: 1.5),
-        ),
-        const SizedBox(height: 12),
-        GlassContainer(
-          borderRadius: 20,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: TextField(
-            controller: controller,
-            maxLines: maxLines,
-            style: AppTypography.body(color: theme.textColor),
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: AppTypography.body(
-                color: theme.textColor.withValues(alpha: 0.24),
+    // MergeSemantics: the visible label is announced with its field, not
+    // just the placeholder hint.
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: AppTypography.bodyLarge(
+              color: theme.textColor.withValues(alpha: 0.7),
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ).copyWith(letterSpacing: 1.5),
+          ),
+          const SizedBox(height: 12),
+          GlassContainer(
+            borderRadius: 20,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              maxLines: maxLines,
+              style: AppTypography.body(color: theme.textColor),
+              onChanged: (_) => setState(() {
+                if (controller == _titleController) _titleError = null;
+              }),
+              decoration: InputDecoration(
+                hintText: hint,
+                errorText: errorText,
+                hintStyle: AppTypography.body(
+                  color: theme.textColor.withValues(alpha: 0.24),
+                ),
+                border: InputBorder.none,
               ),
-              border: InputBorder.none,
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -543,7 +559,11 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
   }
 
   Future<void> _saveItem() async {
-    if (_titleController.text.trim().isEmpty) return;
+    if (_titleController.text.trim().isEmpty) {
+      setState(() => _titleError = 'Give this memory a title');
+      _titleFocus.requestFocus();
+      return;
+    }
     setState(() => _isSaving = true);
     try {
       final combinedDate = DateTime(

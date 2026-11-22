@@ -1963,8 +1963,15 @@ class CoupleSession extends ChangeNotifier {
     }
   }
 
-  Future<void> signUpWithEmail(String email, String password) async {
-    await AuthService.instance.signUpWithEmail(email, password);
+  /// Returns whether the account still needs its email confirmed (no
+  /// session yet). When confirmation is off, sign-up signs the user straight
+  /// in -- and telling them a verification link was sent was false (B8).
+  Future<bool> signUpWithEmail(String email, String password) async {
+    final response = await AuthService.instance.signUpWithEmail(
+      email,
+      password,
+    );
+    return response.session == null;
   }
 
   Future<void> signInWithEmail(String email, String password) async {
