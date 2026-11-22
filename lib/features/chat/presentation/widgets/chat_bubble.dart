@@ -276,7 +276,7 @@ class ChatBubble extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.body(
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.bold,
                     color: theme.textColor.withValues(alpha: 0.8),
                   ),
@@ -353,7 +353,7 @@ class ChatBubble extends StatelessWidget {
                   Text(
                     DateFormat('MM/dd h:mm a').format(message.createdAt),
                     style: AppTypography.caption(
-                      fontSize: 9,
+                      fontSize: 11,
                       color: theme.textColor.withValues(alpha: 0.3),
                     ),
                   ),
@@ -398,7 +398,7 @@ class ChatBubble extends StatelessWidget {
                     child: Text(
                       DateFormat('h:mm a').format(message.createdAt),
                       style: AppTypography.caption(
-                        fontSize: 9,
+                        fontSize: 11,
                         color: theme.textColor.withValues(alpha: 0.38),
                       ),
                     ),

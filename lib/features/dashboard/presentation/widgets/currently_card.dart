@@ -387,7 +387,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                           Text(
                             isOnline ? 'Online • Just now' : 'Offline',
                             style: AppTypography.caption(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: theme.secondaryTextColor,
                             ),
                           ),
@@ -491,7 +491,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                       Text(
                         'Tap to connect today ❤️',
                         style: AppTypography.caption(
-                          fontSize: 10,
+                          fontSize: 11,
                           color: theme.secondaryTextColor,
                         ),
                       ),

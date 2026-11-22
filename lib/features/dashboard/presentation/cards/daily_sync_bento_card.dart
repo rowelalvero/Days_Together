@@ -65,7 +65,7 @@ class DailySyncBentoCard extends StatelessWidget {
                           child: Text(
                             'DAILY SYNC',
                             style: AppTypography.cardCategory(
-                              fontSize: 8.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: theme.accentTextColor,
                             ).copyWith(letterSpacing: 0.5),
@@ -135,7 +135,7 @@ class DailySyncBentoCard extends StatelessWidget {
                           Text(
                             'SYNC STATUS:',
                             style: AppTypography.captionMono(
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: theme.textColor.withValues(alpha: 0.35),
                             ).copyWith(letterSpacing: 0.5),
@@ -201,7 +201,7 @@ class DailySyncBentoCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.captionMono(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: theme.textColor.withValues(alpha: 0.35),
                               fontWeight: FontWeight.w500,
                             ),
@@ -213,7 +213,7 @@ class DailySyncBentoCard extends StatelessWidget {
                             Text(
                               'Sync Minds',
                               style: AppTypography.button(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: theme.accentTextColor,
                               ),

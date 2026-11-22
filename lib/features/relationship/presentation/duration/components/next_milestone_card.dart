@@ -51,7 +51,7 @@ class NextMilestoneCard extends StatelessWidget {
                   Text(
                     'NEXT MILESTONE',
                     style: AppTypography.cardCategory(
-                      fontSize: 9.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w800,
                       color: theme.accentTextColor,
                     ),
@@ -139,7 +139,7 @@ class NextMilestoneCard extends StatelessWidget {
             Text(
               'Upcoming Milestones',
               style: AppTypography.captionMono(
-                fontSize: 10.5,
+                fontSize: 11,
                 fontWeight: FontWeight.bold,
                 color: theme.secondaryTextColor,
               ),

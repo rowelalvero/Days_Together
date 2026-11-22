@@ -105,7 +105,7 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
                   Text(
                     'PROVIDE YOUR CODE',
                     style: AppTypography.captionMono(
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: FontWeight.w900,
                       color: theme.accentTextColor,
                     ).copyWith(letterSpacing: 1.5),
@@ -206,7 +206,7 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
                   Text(
                     'JOIN PARTNER\'S RELATIONSHIP',
                     style: AppTypography.captionMono(
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: FontWeight.w900,
                       color: theme.accentTextColor,
                     ).copyWith(letterSpacing: 1.5),

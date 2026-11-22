@@ -25,7 +25,7 @@ class AuthDebugFooter extends StatelessWidget {
         child: Text(
           'UID: ${sessionState.userId?.substring(0, 8) ?? "None"} • CID: ${sessionState.coupleId?.substring(0, 8) ?? "None"}',
           style: AppTypography.captionMono(
-            fontSize: 10,
+            fontSize: 11,
             color: theme.textColor,
           ),
         ),

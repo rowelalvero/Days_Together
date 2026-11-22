@@ -68,7 +68,7 @@ class _DangerZoneDivider extends StatelessWidget {
               Text(
                 'DANGER ZONE',
                 style: AppTypography.captionMono(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w800,
                   color: Colors.redAccent,
                 ).copyWith(letterSpacing: 1.5),

@@ -50,7 +50,7 @@ class SharedCalendarBentoCard extends StatelessWidget {
                           child: Text(
                             'CALENDAR',
                             style: AppTypography.cardCategory(
-                              fontSize: 8.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: theme.accentTextColor,
                             ).copyWith(letterSpacing: 0.5),
@@ -104,7 +104,7 @@ class SharedCalendarBentoCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.captionMono(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: theme.textColor.withValues(alpha: 0.35),
                               fontWeight: FontWeight.w500,
                             ),
@@ -116,7 +116,7 @@ class SharedCalendarBentoCard extends StatelessWidget {
                             Text(
                               'View Calendar',
                               style: AppTypography.button(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: theme.accentTextColor,
                               ),
@@ -220,7 +220,7 @@ class SharedCalendarBentoCard extends StatelessWidget {
                   Text(
                     'SOON',
                     style: AppTypography.bodyMono(
-                      fontSize: 8,
+                      fontSize: 11,
                       fontWeight: FontWeight.w900,
                       color: Colors.white,
                     ).copyWith(letterSpacing: 0.5),

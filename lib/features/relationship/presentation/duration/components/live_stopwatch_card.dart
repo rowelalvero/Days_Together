@@ -75,7 +75,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
           Text(
             label,
             style: AppTypography.caption(
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
               color: widget.theme.textColor.withValues(alpha: 0.35),
             ),
@@ -112,7 +112,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
               Text(
                 'LIVE TIME STOPWATCH',
                 style: AppTypography.cardCategory(
-                  fontSize: 8.5,
+                  fontSize: 11,
                   fontWeight: FontWeight.w800,
                   color: widget.theme.secondaryTextColor,
                   letterSpacing: 1.0,
@@ -174,7 +174,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
                     Text(
                       'Total Minutes Passed',
                       style: AppTypography.caption(
-                        fontSize: 9,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: widget.theme.textColor.withValues(alpha: 0.35),
                       ),
@@ -198,7 +198,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
                     Text(
                       'Total Seconds Passed',
                       style: AppTypography.caption(
-                        fontSize: 9,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: widget.theme.textColor.withValues(alpha: 0.35),
                       ),

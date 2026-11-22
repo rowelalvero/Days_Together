@@ -127,7 +127,7 @@ class TopicCardFront extends StatelessWidget {
                     child: Text(
                       'TAP TO REVEAL',
                       style: AppTypography.caption(
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: theme.secondaryTextColor,
                       ).copyWith(letterSpacing: 1.5),

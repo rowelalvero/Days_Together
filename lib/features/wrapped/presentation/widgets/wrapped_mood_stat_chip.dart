@@ -37,7 +37,7 @@ class WrappedMoodStatChip extends StatelessWidget {
               Text(
                 label,
                 style: AppTypography.caption(
-                  fontSize: 10,
+                  fontSize: 11,
                   color: Colors.white.withValues(alpha: 0.4),
                   fontWeight: FontWeight.w600,
                 ).copyWith(letterSpacing: 0.3),

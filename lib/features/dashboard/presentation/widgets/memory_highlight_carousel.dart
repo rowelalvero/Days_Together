@@ -263,7 +263,7 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
                   Text(
                     DateFormat('MMMM dd, yyyy').format(item.date),
                     style: AppTypography.caption(
-                      fontSize: 10,
+                      fontSize: 11,
                       color: Colors.white54,
                     ),
                   ),
@@ -330,7 +330,7 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
               Text(
                 DateFormat('MMMM dd, yyyy').format(item.date),
                 style: AppTypography.caption(
-                  fontSize: 10,
+                  fontSize: 11,
                   color: theme.textColor.withValues(alpha: 0.38),
                 ),
               ),
@@ -347,7 +347,7 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
                     Text(
                       item.location!,
                       style: AppTypography.caption(
-                        fontSize: 10,
+                        fontSize: 11,
                         color: theme.textColor.withValues(alpha: 0.38),
                       ),
                     ),

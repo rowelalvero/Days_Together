@@ -75,7 +75,7 @@ class BucketListBentoCard extends StatelessWidget {
                           child: Text(
                             'ADVENTURES',
                             style: AppTypography.cardCategory(
-                              fontSize: 8.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: theme.accentTextColor,
                             ).copyWith(letterSpacing: 0.5),
@@ -141,7 +141,7 @@ class BucketListBentoCard extends StatelessWidget {
                                     Text(
                                       'CONQUER PROGRESS',
                                       style: AppTypography.captionMono(
-                                        fontSize: 9,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w800,
                                         color: theme.textColor.withValues(
                                           alpha: 0.35,
@@ -183,7 +183,7 @@ class BucketListBentoCard extends StatelessWidget {
                                 Text(
                                   'CLOSEST TO CONQUER:',
                                   style: AppTypography.captionMono(
-                                    fontSize: 9,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w800,
                                     color: theme.textColor.withValues(
                                       alpha: 0.35,
@@ -229,7 +229,7 @@ class BucketListBentoCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.captionMono(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: theme.textColor.withValues(alpha: 0.35),
                             ).copyWith(fontWeight: FontWeight.w500),
                           ),
@@ -240,7 +240,7 @@ class BucketListBentoCard extends StatelessWidget {
                             Text(
                               'Chase Objectives',
                               style: AppTypography.button(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: theme.accentTextColor,
                               ),

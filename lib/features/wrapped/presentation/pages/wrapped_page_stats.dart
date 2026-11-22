@@ -124,7 +124,7 @@ class _StatTile extends StatelessWidget {
           Text(
             stat.label,
             style: AppTypography.caption(
-              fontSize: 10,
+              fontSize: 11,
               color: Colors.white.withValues(alpha: 0.45),
               fontWeight: FontWeight.w500,
             ),

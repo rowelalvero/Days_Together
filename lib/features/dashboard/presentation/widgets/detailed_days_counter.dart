@@ -80,7 +80,7 @@ class _DetailedDaysCounterState extends State<DetailedDaysCounter> {
                     Text(
                       'LOVED WITHOUT LIMITS SINCE ${startDate.year}',
                       style: AppTypography.captionMono(
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: widget.theme.accentTextColor,
                       ).copyWith(letterSpacing: 1.5),
@@ -192,7 +192,7 @@ class _DetailedDaysCounterState extends State<DetailedDaysCounter> {
           Text(
             label,
             style: AppTypography.body(
-              fontSize: 9,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               color: widget.theme.textColor.withValues(alpha: 0.3),
             ),
@@ -219,7 +219,7 @@ class _DetailedDaysCounterState extends State<DetailedDaysCounter> {
           Text(
             label,
             style: AppTypography.body(
-              fontSize: 9,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               color: widget.theme.textColor.withValues(alpha: 0.3),
             ),

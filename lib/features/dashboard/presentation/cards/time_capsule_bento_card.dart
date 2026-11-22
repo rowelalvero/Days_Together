@@ -71,7 +71,7 @@ class TimeCapsuleBentoCard extends StatelessWidget {
                           child: Text(
                             'FUTURE LETTERS',
                             style: AppTypography.cardCategory(
-                              fontSize: 8.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: theme.accentTextColor,
                             ).copyWith(letterSpacing: 0.5),
@@ -159,7 +159,7 @@ class TimeCapsuleBentoCard extends StatelessWidget {
                                       child: Text(
                                         'SEALED',
                                         style: AppTypography.bodyMono(
-                                          fontSize: 8,
+                                          fontSize: 11,
                                           fontWeight: FontWeight.w800,
                                           color: theme.accentTextColor,
                                         ),
@@ -190,7 +190,7 @@ class TimeCapsuleBentoCard extends StatelessWidget {
                                         Text(
                                           'REMAINING:',
                                           style: AppTypography.captionMono(
-                                            fontSize: 10,
+                                            fontSize: 11,
                                             fontWeight: FontWeight.w800,
                                             color: theme.textColor.withValues(
                                               alpha: 0.35,
@@ -219,7 +219,7 @@ class TimeCapsuleBentoCard extends StatelessWidget {
                         Text(
                           '$sealedCount Sealed Lockboxes',
                           style: AppTypography.button(
-                            fontSize: 10.5,
+                            fontSize: 11,
                             color: theme.textColor.withValues(alpha: 0.35),
                             fontWeight: FontWeight.w500,
                           ),
@@ -229,7 +229,7 @@ class TimeCapsuleBentoCard extends StatelessWidget {
                             Text(
                               'Launch Capsule',
                               style: AppTypography.button(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: theme.accentTextColor,
                               ),
