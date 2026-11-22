@@ -84,86 +84,97 @@ class TimeCapsuleCard extends StatelessWidget {
               : theme.textColor.withValues(alpha: 0.1),
         ),
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color:
-                (capsule.isOpened
-                        ? theme.accentColor
-                        : (isOpenable ? Colors.green : Colors.grey))
-                    .withValues(alpha: 0.15),
-            shape: BoxShape.circle,
+      // Its own Material: the decoration above would otherwise hide the
+      // ripple (no tap feedback), which Flutter now also asserts on.
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
           ),
-          child: Icon(
-            capsule.isOpened
-                ? Icons.drafts_rounded
-                : (isOpenable ? Icons.lock_open_rounded : Icons.lock_rounded),
-            color: capsule.isOpened
-                ? theme.accentColor
-                : (isOpenable
-                      ? Colors.green
-                      : theme.textColor.withValues(alpha: 0.6)),
-            size: 20,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 8,
           ),
-        ),
-        title: Text(
-          capsule.isOpened ? capsule.message : 'Time Capsule',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: capsule.isOpened
-              ? AppTypography.lora(
-                  color: theme.textColor,
-                  fontWeight: FontWeight.bold,
+          leading: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color:
+                  (capsule.isOpened
+                          ? theme.accentColor
+                          : (isOpenable ? Colors.green : Colors.grey))
+                      .withValues(alpha: 0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              capsule.isOpened
+                  ? Icons.drafts_rounded
+                  : (isOpenable ? Icons.lock_open_rounded : Icons.lock_rounded),
+              color: capsule.isOpened
+                  ? theme.accentColor
+                  : (isOpenable
+                        ? Colors.green
+                        : theme.textColor.withValues(alpha: 0.6)),
+              size: 20,
+            ),
+          ),
+          title: Text(
+            capsule.isOpened ? capsule.message : 'Time Capsule',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: capsule.isOpened
+                ? AppTypography.lora(
+                    color: theme.textColor,
+                    fontWeight: FontWeight.bold,
+                  )
+                : AppTypography.body(
+                    color: theme.textColor,
+                    fontWeight: FontWeight.bold,
+                  ),
+          ),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              capsule.isOpened
+                  ? 'Opened: $formattedOpenDate'
+                  : (isOpenable
+                        ? 'Ready to open now!'
+                        : 'Unlocks: $formattedOpenDate ($daysLeft days)'),
+              style: AppTypography.bodyMedium(
+                color: isOpenable ? Colors.green : theme.secondaryTextColor,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isOpenable || capsule.isOpened)
+                IconButton(
+                  tooltip: 'Open capsule',
+                  icon: Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: theme.textColor.withValues(alpha: 0.7),
+                    size: 16,
+                  ),
+                  onPressed: onOpen,
                 )
-              : AppTypography.body(
-                  color: theme.textColor,
-                  fontWeight: FontWeight.bold,
+              else
+                Icon(
+                  Icons.timer_outlined,
+                  color: theme.textColor.withValues(alpha: 0.38),
+                  size: 18,
                 ),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            capsule.isOpened
-                ? 'Opened: $formattedOpenDate'
-                : (isOpenable
-                      ? 'Ready to open now!'
-                      : 'Unlocks: $formattedOpenDate ($daysLeft days)'),
-            style: AppTypography.bodyMedium(
-              color: isOpenable ? Colors.green : theme.secondaryTextColor,
-              fontSize: 12,
-            ),
-          ),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (isOpenable || capsule.isOpened)
               IconButton(
-                tooltip: 'Open capsule',
+                tooltip: 'Delete capsule',
                 icon: Icon(
-                  Icons.arrow_forward_ios_rounded,
-                  color: theme.textColor.withValues(alpha: 0.7),
-                  size: 16,
+                  Icons.delete_outline_rounded,
+                  color: theme.textColor.withValues(alpha: 0.38),
                 ),
-                onPressed: onOpen,
-              )
-            else
-              Icon(
-                Icons.timer_outlined,
-                color: theme.textColor.withValues(alpha: 0.38),
-                size: 18,
+                onPressed: () => _confirmDelete(context),
               ),
-            IconButton(
-              tooltip: 'Delete capsule',
-              icon: Icon(
-                Icons.delete_outline_rounded,
-                color: theme.textColor.withValues(alpha: 0.38),
-              ),
-              onPressed: () => _confirmDelete(context),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

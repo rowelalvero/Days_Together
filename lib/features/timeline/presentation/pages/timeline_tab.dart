@@ -402,6 +402,9 @@ class TimelineTabState extends ConsumerState<TimelineTab> {
                         ),
                         const SizedBox(width: 8),
                         FloatingActionButton.small(
+                          tooltip: _isStorybookMode
+                              ? 'Show timeline'
+                              : 'Read as storybook',
                           heroTag: 'storybookModeToggle',
                           onPressed: () {
                             setState(() {

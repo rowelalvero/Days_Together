@@ -134,6 +134,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: 'Add event',
         onPressed: () => _showEventSheet(context),
         backgroundColor: theme.accentColor,
         child: const Icon(Icons.add_rounded, color: Colors.white),

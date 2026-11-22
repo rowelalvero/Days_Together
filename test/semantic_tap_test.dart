@@ -128,4 +128,47 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     handle.dispose();
   });
+
+  // ui-ux-pro-max "tap feedback": a custom control must visibly react to a
+  // press, without shifting layout (opacity only).
+  double opacityOf(WidgetTester tester) => tester
+      .widget<AnimatedOpacity>(
+        find.descendant(
+          of: find.byType(SemanticTap),
+          matching: find.byType(AnimatedOpacity),
+        ),
+      )
+      .opacity;
+
+  testWidgets('dims while pressed and restores on release', (tester) async {
+    await tester.pumpWidget(
+      _host(SemanticTap(label: 'Love tap', onTap: () {}, child: _dot)),
+    );
+    final sizeBefore = tester.getSize(find.byType(SemanticTap));
+    expect(opacityOf(tester), 1);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(SemanticTap)),
+    );
+    await tester.pump();
+    expect(opacityOf(tester), SemanticTap.pressedOpacity);
+    expect(tester.getSize(find.byType(SemanticTap)), sizeBefore);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(opacityOf(tester), 1);
+  });
+
+  testWidgets('a disabled control shows no pressed state', (tester) async {
+    await tester.pumpWidget(
+      _host(const SemanticTap(label: 'Love tap', onTap: null, child: _dot)),
+    );
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(SemanticTap)),
+    );
+    await tester.pump();
+    expect(opacityOf(tester), 1);
+    await gesture.up();
+  });
 }

@@ -298,6 +298,7 @@ class LoveStoryScreenState extends ConsumerState<LoveStoryScreen> {
         ),
         floatingActionButton: (_currentIndex == 0 || _currentIndex == 1)
             ? FloatingActionButton(
+                tooltip: 'Add memory',
                 onPressed: () {
                   // AddItemDialog is pushed via Navigator, not
                   // context.push, deliberately: despite using

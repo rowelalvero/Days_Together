@@ -55,6 +55,7 @@ class TimeCapsuleScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: 'Write a time capsule',
         onPressed: () => showModalBottomSheet(
           context: context,
           isScrollControlled: true,

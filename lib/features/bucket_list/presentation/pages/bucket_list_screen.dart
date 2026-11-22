@@ -113,6 +113,7 @@ class _BucketListScreenState extends ConsumerState<BucketListScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: 'Add adventure',
         onPressed: () => _showAddItemSheet(context),
         backgroundColor: theme.accentColor,
         child: const Icon(Icons.add, color: Colors.white),

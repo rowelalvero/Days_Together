@@ -72,6 +72,7 @@ class GiftRemindersScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: 'Add reminder',
         onPressed: () => _showReminderSheet(context),
         backgroundColor: theme.accentColor,
         child: const Icon(Icons.add, color: Colors.white),

@@ -31,33 +31,45 @@ class PremiumGlassCard extends StatelessWidget {
           Colors.amber.withValues(alpha: 0.05),
         ],
       ),
-      child: ListTile(
-        leading: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: const BoxDecoration(
-            color: Colors.amber,
-            shape: BoxShape.circle,
+      // Its own Material: the decoration above would otherwise hide the
+      // ripple (no tap feedback), which Flutter now also asserts on.
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
           ),
-          child: const Icon(Icons.star_rounded, color: Colors.white, size: 20),
-        ),
-        title: Text(
-          'Premium Studio',
-          style: AppTypography.body(
-            color: theme.textColor,
-            fontWeight: FontWeight.bold,
+          leading: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: const BoxDecoration(
+              color: Colors.amber,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.star_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
           ),
-        ),
-        subtitle: Text(
-          'Unlock exclusive liquid glass themes',
-          style: AppTypography.caption(
-            color: theme.secondaryTextColor,
-            fontSize: 11,
+          title: Text(
+            'Premium Studio',
+            style: AppTypography.body(
+              color: theme.textColor,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-        ),
-        trailing: Switch.adaptive(
-          value: isPremium,
-          onChanged: onChanged,
-          activeTrackColor: Colors.amber,
+          subtitle: Text(
+            'Unlock exclusive liquid glass themes',
+            style: AppTypography.caption(
+              color: theme.secondaryTextColor,
+              fontSize: 11,
+            ),
+          ),
+          trailing: Switch.adaptive(
+            value: isPremium,
+            onChanged: onChanged,
+            activeTrackColor: Colors.amber,
+          ),
         ),
       ),
     );
