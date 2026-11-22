@@ -127,6 +127,32 @@ void main() {
       },
     );
 
+    // B6 (docs/testing/e2e-report-2026-11-22.md): after the partner unlinks
+    // there is no live connection code. The remaining partner used to be
+    // shown the last, dead code; now they are told how to reconnect.
+    testWidgets(
+      'without a live code, explains the recovery-code route instead',
+      (tester) async {
+        await _pump(
+          tester,
+          session: const SessionState(
+            userId: 'user-12345678',
+            coupleId: 'couple-12345678',
+          ),
+          profile: const ProfileState(yourName: 'Alex'),
+          workspace: const WorkspaceState(),
+        );
+
+        expect(find.text('PROVIDE YOUR CODE'), findsOneWidget);
+        expect(
+          find.textContaining('Regenerate Recovery Code" below'),
+          findsOneWidget,
+        );
+        expect(find.byTooltip('Copy code'), findsNothing);
+        expect(find.byTooltip('Share code'), findsNothing);
+      },
+    );
+
     testWidgets('the foundation and registry cards show formatted values', (
       tester,
     ) async {

@@ -317,7 +317,7 @@ class _StorageImageBuilderState extends State<StorageImageBuilder> {
         url,
         key: _cacheKey,
       );
-      return _decryptFile(file);
+      return await _decryptFile(file);
     } catch (_) {
       return null;
     }
@@ -328,7 +328,7 @@ class _StorageImageBuilderState extends State<StorageImageBuilder> {
     if (key.isEmpty) return null;
     try {
       final cached = await _EncryptedPhotoCacheManager().getFileFromCache(key);
-      if (cached != null) return _decryptFile(cached.file);
+      if (cached != null) return await _decryptFile(cached.file);
     } catch (_) {
       // Cache lookups are best-effort.
     }

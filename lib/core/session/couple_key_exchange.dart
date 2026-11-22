@@ -363,6 +363,20 @@ class CoupleKeyExchange {
     }
   }
 
+  /// The couple's partner slot changed: the partner left, someone new joined,
+  /// or the same person came back through recovery. Forgets which partner
+  /// this device last wrapped the couple key for, so the next
+  /// [wrapForPartnerIfHeld] really wraps.
+  ///
+  /// Needed because the server deletes a leaver's wrapped key
+  /// (remove_stale_couple_key_exchanges_on_unlink): without this, the
+  /// remaining partner's device still believed it had wrapped for them and
+  /// skipped the re-wrap when they recovered back in, leaving their photos
+  /// undecryptable until both apps were restarted (E2E report 2026-11-22, B5).
+  void partnerChanged() {
+    _lastWrappedForPartnerId = null;
+  }
+
   /// Forgets the in-memory exchange bookkeeping while leaving the
   /// subscription running. Used on unlink: the couple photo key belongs to
   /// the relationship being left, so keeping this state would make the

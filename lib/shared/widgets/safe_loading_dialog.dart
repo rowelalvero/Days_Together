@@ -41,11 +41,27 @@ class SafeLoadingDialog {
     // Create a completer to track when the dialog is actually popped
     final dialogCompleter = Completer<void>();
 
+    // Removes *this dialog's own route*, never "whatever is on top". The
+    // operation being awaited can trigger a go_router redirect (e.g. a
+    // successful recovery sets coupleId and appRedirect replaces the page
+    // stack with home), which takes this dialog's route with it while
+    // dialogContext is still mounted. A plain Navigator.pop() then popped
+    // go_router's only remaining page ("popped the last page off of the
+    // stack") and red-screened the app.
     void safeDismiss(BuildContext dialogContext) {
-      if (!dismissed && dialogContext.mounted) {
-        dismissed = true;
-        Navigator.of(dialogContext).pop();
+      if (dismissed || !dialogContext.mounted) return;
+      dismissed = true;
+      final route = ModalRoute.of(dialogContext);
+      if (route != null && route.isActive && route.isCurrent) {
+        Navigator.of(dialogContext).pop(); // completes showDialog's future
+        return;
       }
+      if (route != null && route.isActive) {
+        Navigator.of(dialogContext).removeRoute(route);
+      }
+      // A removed (not popped) route never completes showDialog's future;
+      // release run()'s await ourselves so the caller isn't left hanging.
+      if (!dialogCompleter.isCompleted) dialogCompleter.complete();
     }
 
     showDialog(

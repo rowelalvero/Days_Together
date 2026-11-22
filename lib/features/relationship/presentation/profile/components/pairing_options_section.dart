@@ -114,68 +114,79 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Let your partner enter this code on their device to connect.',
+                code.isEmpty
+                    // No live connection code: after a partner unlinks the
+                    // server never issues one again -- re-entry is only by a
+                    // recovery code this partner regenerates and shares
+                    // (consent, see 20261003010000_unlink_invalidates_recovery).
+                    // This used to show the last, long-dead code (B6).
+                    ? 'To reconnect, tap "Regenerate Recovery Code" below and '
+                          'share the new code with your partner. They enter it '
+                          'under "Recover Existing Relationship".'
+                    : 'Let your partner enter this code on their device to '
+                          'connect.',
                 style: AppTypography.body(
                   fontSize: 13,
                   color: theme.secondaryTextColor,
                   height: 1.4,
                 ),
               ),
-              const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.textColor.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: theme.textColor.withValues(alpha: 0.1),
+              if (code.isNotEmpty) const SizedBox(height: 20),
+              if (code.isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.textColor.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: theme.textColor.withValues(alpha: 0.1),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        code,
+                        style: AppTypography.bodyMono(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: theme.textColor,
+                        ).copyWith(letterSpacing: 4),
+                      ),
+                      Row(
+                        children: [
+                          _buildIconButton(
+                            icon: Icons.copy_rounded,
+                            tooltip: 'Copy code',
+                            onTap: () {
+                              Clipboard.setData(ClipboardData(text: code));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Code copied to clipboard!'),
+                                ),
+                              );
+                            },
+                            theme: theme,
+                          ),
+                          const SizedBox(width: 8),
+                          _buildIconButton(
+                            icon: Icons.share_rounded,
+                            tooltip: 'Share code',
+                            onTap: () {
+                              Share.share(
+                                "Let's connect our Love Story! Here is my invitation code: $code 💕",
+                              );
+                            },
+                            theme: theme,
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      code,
-                      style: AppTypography.bodyMono(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: theme.textColor,
-                      ).copyWith(letterSpacing: 4),
-                    ),
-                    Row(
-                      children: [
-                        _buildIconButton(
-                          icon: Icons.copy_rounded,
-                          tooltip: 'Copy code',
-                          onTap: () {
-                            Clipboard.setData(ClipboardData(text: code));
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Code copied to clipboard!'),
-                              ),
-                            );
-                          },
-                          theme: theme,
-                        ),
-                        const SizedBox(width: 8),
-                        _buildIconButton(
-                          icon: Icons.share_rounded,
-                          tooltip: 'Share code',
-                          onTap: () {
-                            Share.share(
-                              "Let's connect our Love Story! Here is my invitation code: $code 💕",
-                            );
-                          },
-                          theme: theme,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
         ),

@@ -192,6 +192,7 @@ String? appRedirect(BuildContext context, GoRouterState state) {
     isPaired: session.isPaired,
     onboardingCompleted: session.onboardingCompleted,
     startDate: session.startDate,
+    recoveryCodePending: session.recoveryCode != null,
   );
 
   final pending = _pendingLocation;

@@ -10,6 +10,7 @@ import 'package:days_together/features/relationship/profile_controller.dart';
 import 'package:days_together/features/authentication/presentation/widgets/avatar_picker_circle.dart';
 import 'package:days_together/features/authentication/presentation/widgets/complete_setup_button.dart';
 import 'package:days_together/features/authentication/presentation/widgets/name_field.dart';
+import 'package:days_together/core/constants/profile_defaults.dart';
 import 'package:days_together/core/permissions/permission_service.dart';
 
 /// Onboarding screen where a new user picks an avatar and enters their
@@ -35,8 +36,12 @@ class _AvatarCreationScreenState extends ConsumerState<AvatarCreationScreen> {
   @override
   void initState() {
     super.initState();
-    _yourNameController.text =
-        ref.read(profileControllerProvider).yourName ?? '';
+    // Not the sign-up trigger's placeholder: pre-filling 'New User' let a
+    // user tap through without ever choosing a name.
+    final name = ref.read(profileControllerProvider).yourName;
+    _yourNameController.text = name == null || name == placeholderDisplayName
+        ? ''
+        : name;
   }
 
   @override

@@ -68,8 +68,10 @@ class RelationshipProfileScreen extends ConsumerWidget {
                         PartnerKeySecurityCard(theme: theme),
                         const SizedBox(height: 32),
                       ],
-                      if (!partnerJoined &&
-                          workspaceState.coupleCode != null) ...[
+                      // Also without a code: after the partner unlinks there
+                      // is none, and the section explains the recovery-code
+                      // route back instead (B6).
+                      if (!partnerJoined) ...[
                         PairingOptionsSection(theme: theme),
                         const SizedBox(height: 32),
                       ],

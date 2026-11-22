@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/features/relationship/session_controller.dart';
-import 'package:days_together/features/relationship/profile_controller.dart';
-import 'package:days_together/features/authentication/presentation/pages/avatar_creation_screen.dart';
 import 'package:days_together/features/authentication/presentation/widgets/auth_page_frame.dart';
 import 'package:days_together/features/authentication/presentation/widgets/recover_button.dart';
 import 'package:days_together/features/authentication/presentation/widgets/recovery_code_input_card.dart';
@@ -77,43 +75,24 @@ class _RecoverRelationshipScreenState
     try {
       final success = await session.recoverRelationship(code);
       if (success) {
+        // No navigation from here: a successful recovery sets coupleId, and
+        // appRedirect (app_router.dart) reacts to that the instant
+        // CoupleSession notifies -- to home, /avatar or /genesis, whichever
+        // computeSessionStage says. That happens while the loading dialog
+        // below is still up, replacing this route. This State stays mounted
+        // through the route's exit animation, so a Navigator.pop here used
+        // to pop go_router's only remaining page ("popped the last page off
+        // of the stack") and red-screen the app; the old pushAndRemoveUntil
+        // to AvatarCreationScreen raced the same redirect.
         if (mounted) {
-          // Wait for workspace sync with a safe, bounded timeout
-          final initialized = await SafeLoadingDialog.run<bool>(
+          await SafeLoadingDialog.run<bool>(
             context: context,
-            future: () async {
-              final ready = await _waitForInitialization();
-              return ready;
-            },
+            future: _waitForInitialization,
             timeoutSeconds: 25,
             loadingMessage: 'Restoring your workspace...',
             timeoutMessage:
                 'Workspace sync timed out. Please restart the app to complete recovery.',
           );
-
-          if (mounted && (initialized == true)) {
-            // Deliberately NOT context.go(Routes.avatar): this branch is
-            // gated on yourName, a signal computeSessionStage does
-            // not consider at all (it looks at isCreator/isPaired/
-            // startDate). A recovered workspace could plausibly still be
-            // mid-genesis (creator, no startDate yet), in which case
-            // app_router.dart's appRedirect would compute needsGenesis and
-            // immediately bounce a router-mediated push to /avatar back to
-            // /genesis -- a redirect fight this screen's own, narrower check
-            // doesn't anticipate. Left as plain Navigator calls (both
-            // branches -- Navigator.pop is out of ADR-007's scope regardless)
-            // to preserve the existing behavior exactly.
-            final yourName = ref.read(profileControllerProvider).yourName;
-            if (yourName == null || yourName.trim().isEmpty) {
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const AvatarCreationScreen()),
-                (route) => false,
-              );
-            } else {
-              Navigator.pop(context);
-            }
-          }
         }
       } else {
         setState(() {

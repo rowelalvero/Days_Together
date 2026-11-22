@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:days_together/app/config/app_config.dart';
 import 'package:days_together/core/constants/prefs_keys.dart';
+import 'package:days_together/core/constants/profile_defaults.dart';
 import 'package:days_together/core/notifications/notification_service.dart';
 import 'package:days_together/core/network/auth_service.dart';
 import 'package:days_together/core/network/couple_service.dart';
@@ -119,6 +120,48 @@ String pairingFailureMessage(Map<String, dynamic> result, {DateTime? now}) {
   }
 }
 
+/// Whether a `users` row says this user finished onboarding for the couple
+/// they are in now: `onboarded_couple_id` (written by
+/// [CoupleSession.completeOnboarding]) equals `couple_id`. Null when the row
+/// predates that column, so callers can fall back to the legacy inference.
+///
+/// Explicit on purpose: completion used to be inferred from the couple being
+/// active plus any display name -- and the trigger's [placeholderDisplayName]
+/// counts as one --
+/// so both partners were routed to home the moment the joiner entered the
+/// code, skipping the creator's recovery-code confirmation, start date and
+/// name, and the joiner's name/photo (E2E report 2026-11-22, B10).
+@visibleForTesting
+bool? onboardingCompleteFromUserRow(Map<String, dynamic> row) {
+  if (!row.containsKey('onboarded_couple_id')) return null;
+  final coupleId = row['couple_id'] as String?;
+  return coupleId != null && row['onboarded_couple_id'] == coupleId;
+}
+
+/// Backoff before resubscribing a failed `users`/`couples` stream:
+/// 1 s, 2 s, 4 s, ... capped at 30 s. [attempt] is 0 for the first retry.
+@visibleForTesting
+Duration sessionStreamRetryDelay(int attempt) {
+  const cap = Duration(seconds: 30);
+  if (attempt >= 5) return cap;
+  final delay = Duration(seconds: 1 << attempt);
+  return delay > cap ? cap : delay;
+}
+
+/// Whether a session stream opened at [openedAt] stayed up long enough
+/// before failing to count as healthy, so its retry backoff starts over.
+/// Not "delivered a row": the initial REST fetch succeeds even while the
+/// Realtime channel cannot join, so resetting on data kept a sustained
+/// outage retrying every ~11 s instead of backing off.
+@visibleForTesting
+bool sessionStreamWasHealthy(DateTime openedAt, {DateTime? now}) =>
+    (now ?? DateTime.now()).difference(openedAt) >= const Duration(seconds: 60);
+
+/// [recoveryCodePending]: the creator still holds the one-time recovery code
+/// in memory -- it is cleared when they confirm saving it and tap Continue.
+/// Keeps the creator on the workspace screen even after the partner joins;
+/// otherwise the redirect moved them on (to genesis) before they had saved a
+/// code that is never shown again.
 SessionStage computeSessionStage({
   required bool isInitialized,
   required String? userId,
@@ -127,6 +170,7 @@ SessionStage computeSessionStage({
   required bool isPaired,
   required bool onboardingCompleted,
   required DateTime? startDate,
+  bool recoveryCodePending = false,
 }) {
   if (!isInitialized) return SessionStage.loading;
   if (userId == null) return SessionStage.unauthenticated;
@@ -134,7 +178,9 @@ SessionStage computeSessionStage({
 
   if (coupleId != null) {
     if (isCreator) {
-      if (!isPaired && startDate == null) return SessionStage.needsWorkspace;
+      if ((!isPaired || recoveryCodePending) && startDate == null) {
+        return SessionStage.needsWorkspace;
+      }
       if (startDate == null) return SessionStage.needsGenesis;
     }
     return SessionStage.needsAvatar;
@@ -175,6 +221,12 @@ class CoupleSession extends ChangeNotifier {
   RelationshipStatus _status = RelationshipStatus.disconnected;
   String? _recoveryCode;
   bool _onboardingCompleted = false;
+
+  /// The couple [completeOnboarding] recorded completion for, until a `users`
+  /// row confirms `onboarded_couple_id` landed. Stops a row from before that
+  /// write (or a write that failed offline) bouncing the user back into
+  /// onboarding.
+  String? _pendingOnboardedCoupleId;
 
   RelationshipStatus get status => _status;
   String? get recoveryCode => _recoveryCode;
@@ -260,6 +312,18 @@ class CoupleSession extends ChangeNotifier {
   StreamSubscription? _partnerUserSub;
   StreamSubscription? _coupleSub;
   StreamSubscription? _authSub;
+
+  // Pending resubscribe after a `users`/`couples` stream error, and how many
+  // consecutive failures each has had (reset once a subscription has stayed
+  // up for a minute -- see sessionStreamWasHealthy).
+  // Without a retry, a single failed initial load -- e.g. Realtime rejecting
+  // a token issued <1 s earlier right after sign-up ("JWT issued at
+  // future") -- left the users stream dead, so _subscribeToCouple never ran
+  // and the creator never saw their partner join until an app restart.
+  Timer? _userRetryTimer;
+  Timer? _coupleRetryTimer;
+  int _userRetryAttempt = 0;
+  int _coupleRetryAttempt = 0;
 
   /// Both halves of the E2EE photo-key exchange, and the four pieces of
   /// wrapped-key bookkeeping they need. Owns its own
@@ -442,12 +506,10 @@ class CoupleSession extends ChangeNotifier {
       _partnerJoinDate = DateTime.parse(partnerJoinDateStr);
     }
 
-    if (_coupleId != null &&
-        _yourName != null &&
-        _yourName!.isNotEmpty &&
-        (_startDate != null || _isPaired)) {
-      _onboardingCompleted = true;
-    }
+    // The cached onboardingCompleted flag (read above) is the only offline
+    // signal; it is no longer inferred from name + couple here, which counted
+    // the 'New User' placeholder as a chosen name (B10). The users row
+    // corrects it from onboarded_couple_id once the stream resolves.
 
     if (!isSupabaseAvailable || (_coupleId != null && _onboardingCompleted)) {
       _isInitialized = true;
@@ -495,6 +557,17 @@ class CoupleSession extends ChangeNotifier {
     _partnerUserSub?.cancel();
     _coupleSub = null;
     _partnerUserSub = null;
+    _coupleRetryTimer?.cancel();
+    _coupleRetryTimer = null;
+    _coupleRetryAttempt = 0;
+  }
+
+  void _cancelUserRowSubscription() {
+    _userSub?.cancel();
+    _userSub = null;
+    _userRetryTimer?.cancel();
+    _userRetryTimer = null;
+    _userRetryAttempt = 0;
   }
 
   /// Opens the one auth subscription the session owns. The per-event work
@@ -554,8 +627,7 @@ class CoupleSession extends ChangeNotifier {
     RealtimeSubscriptionManager.instance.reset();
 
     _cancelActiveSubscriptions();
-    _userSub?.cancel();
-    _userSub = null;
+    _cancelUserRowSubscription();
     _keyExchange.reset();
 
     if (user == null) {
@@ -618,6 +690,7 @@ class CoupleSession extends ChangeNotifier {
   void _resetIdentityState() {
     _userId = null;
     _coupleId = null;
+    _pendingOnboardedCoupleId = null;
     _partnerId = null;
     _status = RelationshipStatus.disconnected;
     _recoveryCode = null;
@@ -665,19 +738,41 @@ class CoupleSession extends ChangeNotifier {
   }
 
   /// Subscribes to this user's own `users` row.
+  ///
+  /// On a stream error it resubscribes with backoff
+  /// ([sessionStreamRetryDelay]), but only while this subscription is still
+  /// the live one for the same user: logout, an auth change or a fresh
+  /// subscribe all replace or null [_userSub], which turns a pending retry
+  /// into a no-op.
   void _subscribeToUserRow() {
-    _userSub = Supabase.instance.client
+    final userId = _userId!;
+    final openedAt = DateTime.now();
+    late final StreamSubscription<List<Map<String, dynamic>>> sub;
+    sub = Supabase.instance.client
         .from(Tables.users)
         .stream(primaryKey: ['id'])
-        .eq('id', _userId!)
+        .eq('id', userId)
         .listen(
           _handleUserRow,
           onError: (error) {
             debugPrint('Supabase users stream error: $error');
             _isInitialized = true;
             notifyListeners();
+            // One failed channel reports an error per reconnect attempt;
+            // count it once, or the backoff jumps straight to its cap.
+            if (_userRetryTimer != null) return;
+            if (sessionStreamWasHealthy(openedAt)) _userRetryAttempt = 0;
+            final delay = sessionStreamRetryDelay(_userRetryAttempt++);
+            _userRetryTimer = Timer(delay, () {
+              _userRetryTimer = null;
+              if (!identical(_userSub, sub) || _userId != userId) return;
+              debugPrint('CoupleSession: resubscribing users stream');
+              sub.cancel();
+              _subscribeToUserRow();
+            });
           },
         );
+    _userSub = sub;
   }
 
   /// Mirrors the user's own row into session state -- couple id, display
@@ -749,15 +844,33 @@ class CoupleSession extends ChangeNotifier {
       await prefs.setString(PrefsKeys.yourAvatarPath, userAvatar);
     }
 
-    final storedComp = prefs.getBool(PrefsKeys.onboardingCompleted);
-    if (storedComp != null) {
-      _onboardingCompleted = storedComp;
-    } else if (_coupleId != null &&
-        _yourName != null &&
-        _yourName!.isNotEmpty &&
-        (_startDate != null || _isPaired)) {
+    final serverComplete = onboardingCompleteFromUserRow(userData);
+    if (serverComplete == null) {
+      // Row predates users.onboarded_couple_id (migration not applied yet):
+      // keep the legacy inference rather than strand everyone in onboarding.
+      final storedComp = prefs.getBool(PrefsKeys.onboardingCompleted);
+      if (storedComp != null) {
+        _onboardingCompleted = storedComp;
+      } else if (_coupleId != null &&
+          _yourName != null &&
+          _yourName!.isNotEmpty &&
+          (_startDate != null || _isPaired)) {
+        _onboardingCompleted = true;
+        await prefs.setBool(PrefsKeys.onboardingCompleted, true);
+      }
+    } else if (serverComplete) {
+      _pendingOnboardedCoupleId = null;
       _onboardingCompleted = true;
       await prefs.setBool(PrefsKeys.onboardingCompleted, true);
+    } else if (_coupleId != null && _pendingOnboardedCoupleId == _coupleId) {
+      // completeOnboarding() ran for this couple but its write hasn't landed
+      // (this row is from before it, or the write failed offline). Keep the
+      // user where they are and make sure the write gets there.
+      _onboardingCompleted = true;
+      unawaited(_persistOnboardedCoupleId(_coupleId!));
+    } else {
+      _onboardingCompleted = false;
+      await prefs.setBool(PrefsKeys.onboardingCompleted, false);
     }
 
     // Restore preserved onboarding details if unpaired
@@ -815,19 +928,38 @@ class CoupleSession extends ChangeNotifier {
   }
 
   /// Subscribes to the couple row shared by both partners.
+  ///
+  /// Retries on error under the same rules as [_subscribeToUserRow], keyed
+  /// to the couple id it was opened for.
   void _subscribeToCouple() {
-    _coupleSub = Supabase.instance.client
+    final coupleId = _coupleId!;
+    final openedAt = DateTime.now();
+    late final StreamSubscription<List<Map<String, dynamic>>> sub;
+    sub = Supabase.instance.client
         .from(Tables.couples)
         .stream(primaryKey: ['id'])
-        .eq('id', _coupleId!)
+        .eq('id', coupleId)
         .listen(
           _handleCoupleRow,
           onError: (error) {
             debugPrint('Supabase couples stream error: $error');
             _isInitialized = true;
             notifyListeners();
+            if (_coupleRetryTimer != null) return; // see _subscribeToUserRow
+            if (sessionStreamWasHealthy(openedAt)) _coupleRetryAttempt = 0;
+            final delay = sessionStreamRetryDelay(_coupleRetryAttempt++);
+            _coupleRetryTimer = Timer(delay, () {
+              _coupleRetryTimer = null;
+              if (!identical(_coupleSub, sub) || _coupleId != coupleId) {
+                return;
+              }
+              debugPrint('CoupleSession: resubscribing couples stream');
+              sub.cancel();
+              _subscribeToCouple();
+            });
           },
         );
+    _coupleSub = sub;
   }
 
   /// Mirrors the couple row into session state and reacts to a partner
@@ -851,10 +983,12 @@ class CoupleSession extends ChangeNotifier {
     }
     _isPremium = coupleData['is_premium'] as bool? ?? false;
 
+    // Mirror the server, including its absence: the column is cleared once
+    // a code is used, and an unlink leaves it NULL for good (re-entry is by
+    // regenerated recovery code only -- 20261003010000). Keeping the last
+    // non-null value showed the remaining partner a dead code to share (B6).
     final dbCode = coupleData['pairing_code'] as String?;
-    if (dbCode != null && dbCode.isNotEmpty) {
-      _coupleCode = dbCode;
-    }
+    _coupleCode = (dbCode != null && dbCode.isNotEmpty) ? dbCode : null;
 
     final partnerAId = coupleData['partner_a_id'] as String?;
     final partnerBId = coupleData['partner_b_id'] as String?;
@@ -862,6 +996,9 @@ class CoupleSession extends ChangeNotifier {
     final oldPartnerId = _partnerId;
     _partnerId = (partnerAId == _userId) ? partnerBId : partnerAId;
     _isPaired = _coupleId != null && _partnerId != null;
+    // Includes the partner leaving (-> null): their wrapped key is deleted
+    // server-side, so a later return must be wrapped for afresh (B5).
+    if (oldPartnerId != _partnerId) _keyExchange.partnerChanged();
 
     final statusStr = coupleData['status'] as String? ?? 'waiting';
     _status = RelationshipStatus.values.firstWhere(
@@ -897,11 +1034,18 @@ class CoupleSession extends ChangeNotifier {
       await prefs.setInt(PrefsKeys.relationshipStartMinute, _startTime!.minute);
     }
     await prefs.setBool(PrefsKeys.isPremium, _isPremium);
-
-    if (_startDate != null || _isPaired || statusStr == 'active') {
-      _onboardingCompleted = true;
-      await prefs.setBool(PrefsKeys.onboardingCompleted, true);
+    if (_coupleCode != null) {
+      await prefs.setString(PrefsKeys.coupleCode, _coupleCode!);
+    } else {
+      // Or a cold start would resurrect the dead code (B6).
+      await prefs.remove(PrefsKeys.coupleCode);
     }
+
+    // Deliberately no onboarding-completion inference here: an active couple
+    // says nothing about whether *this* user finished their own steps. That
+    // inference sent both partners home the moment the joiner entered the
+    // code (B10). Completion comes from users.onboarded_couple_id only -- see
+    // onboardingCompleteFromUserRow.
 
     // Safety net against a couple photo key that
     // outlived the relationship it belongs to (see
@@ -1571,7 +1715,13 @@ class CoupleSession extends ChangeNotifier {
     }
   }
 
+  /// Marks this user's onboarding finished for the couple they are in --
+  /// the only path that does (see [onboardingCompleteFromUserRow]).
   Future<void> completeOnboarding() async {
+    final coupleId = _coupleId;
+    // Before flipping the flag: a users row that arrives before the write
+    // below lands must not undo it (see _handleUserRow).
+    _pendingOnboardedCoupleId = coupleId;
     _onboardingCompleted = true;
     _isPaired = _coupleId != null && _partnerId != null;
     final prefs = await SharedPreferences.getInstance();
@@ -1594,9 +1744,27 @@ class CoupleSession extends ChangeNotifier {
           );
         }
       }
+      // Separate write so a backend without the column yet can't take the
+      // name/avatar update down with it.
+      if (coupleId != null) await _persistOnboardedCoupleId(coupleId);
     }
 
     notifyListeners();
+  }
+
+  /// Records onboarding completion server-side (users.onboarded_couple_id).
+  /// Failures are logged, not thrown: [_pendingOnboardedCoupleId] keeps the
+  /// user out of onboarding and _handleUserRow retries on the next row.
+  Future<void> _persistOnboardedCoupleId(String coupleId) async {
+    if (!isSupabaseAvailable || _userId == null) return;
+    try {
+      await Supabase.instance.client
+          .from(Tables.users)
+          .update({'onboarded_couple_id': coupleId})
+          .eq('id', _userId!);
+    } catch (e) {
+      debugPrint('CoupleSession: recording onboarding completion failed: $e');
+    }
   }
 
   Future<void> setPremium(bool value) async {
@@ -1663,11 +1831,18 @@ class CoupleSession extends ChangeNotifier {
     }
   }
 
-  Future<void> regenerateRecoveryCode() async {
+  /// Rotates the recovery code server-side and returns the new plaintext
+  /// code. Callers that display it must use this return value: state reaches
+  /// `workspaceControllerProvider` only via `_CoupleSessionBridge`'s
+  /// post-frame push, which lands after a dialog opened right now has
+  /// already built.
+  Future<String> regenerateRecoveryCode() async {
     try {
       final result = await _coupleService.regenerateRecoveryCode();
-      _recoveryCode = result['recovery_code'] as String;
+      final code = result['recovery_code'] as String;
+      _recoveryCode = code;
       notifyListeners();
+      return code;
     } catch (e) {
       debugPrint('Error in regenerateRecoveryCode: $e');
       rethrow;
@@ -1855,12 +2030,8 @@ class CoupleSession extends ChangeNotifier {
     // LicenseController's cached state is invalidated by main.dart's
     // _CoupleSessionBridge when the identity clears.
 
-    _userSub?.cancel();
-    _userSub = null;
-    _partnerUserSub?.cancel();
-    _partnerUserSub = null;
-    _coupleSub?.cancel();
-    _coupleSub = null;
+    _cancelUserRowSubscription();
+    _cancelActiveSubscriptions();
     // In-memory key-exchange state only. The stored couple photo key itself
     // deliberately survives a sign-out -- see
     // KeyManagementService.clearCoupleKey's doc for why.
@@ -1892,6 +2063,8 @@ class CoupleSession extends ChangeNotifier {
     _userSub?.cancel();
     _partnerUserSub?.cancel();
     _coupleSub?.cancel();
+    _userRetryTimer?.cancel();
+    _coupleRetryTimer?.cancel();
     _keyExchange.dispose();
     _presence.dispose();
     super.dispose();

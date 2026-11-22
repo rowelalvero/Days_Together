@@ -170,6 +170,10 @@ class _CreateCoupleCodeScreenState extends ConsumerState<CreateCoupleCodeScreen>
     final theme = themeProvider.currentLoveTheme;
     final workspace = ref.watch(workspaceControllerProvider);
     final codeToDisplay = workspace.coupleCode ?? _code;
+    // The creator now stays here until the recovery code is saved, even
+    // after the partner joins -- by which point the server has cleared the
+    // connection code, and showing the used one invites sharing a dead code.
+    final partnerJoined = ref.watch(sessionControllerProvider).isPaired;
 
     return PopScope(
       canPop: false,
@@ -208,18 +212,32 @@ class _CreateCoupleCodeScreenState extends ConsumerState<CreateCoupleCodeScreen>
         children: [
           AuthStepHeader(number: 1, title: 'Share your code', theme: theme),
           const SizedBox(height: 12),
-          ConnectionCodeCard(
-            animController: _animController,
-            codeToDisplay: codeToDisplay,
-            copied: _copied,
-            onCopy: () => _copyCode(codeToDisplay),
-            onShare: () => Share.share(
-              'Connect with me on Days Together! Enter my connection code: '
-              '$codeToDisplay to link our hearts 💕',
+          if (partnerJoined)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                'Your partner has joined 💞 Save your recovery code below '
+                'to finish setting up.',
+                style: AppTypography.body(
+                  fontSize: 15,
+                  color: theme.textColor,
+                  height: 1.4,
+                ),
+              ),
+            )
+          else
+            ConnectionCodeCard(
+              animController: _animController,
+              codeToDisplay: codeToDisplay,
+              copied: _copied,
+              onCopy: () => _copyCode(codeToDisplay),
+              onShare: () => Share.share(
+                'Connect with me on Days Together! Enter my connection code: '
+                '$codeToDisplay to link our hearts 💕',
+              ),
+              onNewCode: _generateNewCode,
+              theme: theme,
             ),
-            onNewCode: _generateNewCode,
-            theme: theme,
-          ),
           const SizedBox(height: 28),
           AuthStepHeader(
             number: 2,
