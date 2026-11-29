@@ -111,20 +111,21 @@ class RegenerateRecoveryCodeDialog extends ConsumerWidget {
                     onPressed: () async {
                       Navigator.pop(context); // Close warning dialog
 
-                      final success = await SafeLoadingDialog.run<bool>(
+                      final newCode = await SafeLoadingDialog.run<String>(
                         context: profileContext,
-                        future: () async {
-                          await ref
-                              .read(workspaceControllerProvider.notifier)
-                              .regenerateRecoveryCode();
-                          return true;
-                        },
+                        future: () => ref
+                            .read(workspaceControllerProvider.notifier)
+                            .regenerateRecoveryCode(),
                         timeoutSeconds: 15,
                         loadingMessage: 'Regenerating code...',
                       );
 
-                      if (success == true && profileContext.mounted) {
-                        NewRecoveryCodeDialog.show(profileContext, theme);
+                      if (newCode != null && profileContext.mounted) {
+                        NewRecoveryCodeDialog.show(
+                          profileContext,
+                          theme,
+                          recoveryCode: newCode,
+                        );
                       }
                     },
                     style: ElevatedButton.styleFrom(

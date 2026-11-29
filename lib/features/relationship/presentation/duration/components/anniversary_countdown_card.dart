@@ -67,7 +67,7 @@ class AnniversaryCountdownCard extends StatelessWidget {
                 Text(
                   'NEXT ANNIVERSARY',
                   style: AppTypography.cardCategory(
-                    fontSize: 9.5,
+                    fontSize: 11,
                     fontWeight: FontWeight.w800,
                     color: theme.secondaryTextColor,
                   ),
@@ -113,7 +113,7 @@ class AnniversaryCountdownCard extends StatelessWidget {
               Text(
                 'Days left',
                 style: AppTypography.caption(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: theme.secondaryTextColor,
                 ),

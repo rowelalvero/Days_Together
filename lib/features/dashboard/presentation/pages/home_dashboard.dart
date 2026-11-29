@@ -96,7 +96,10 @@ class _HomeDashboardState extends ConsumerState<HomeDashboard> {
             BentoGrid(theme: theme),
             const SizedBox(height: 24),
             RecentActivityFeed(theme: theme),
-            const SizedBox(height: 120), // Bottom navigation padding
+            // Clears the bottom nav *and* the add-memory FAB above it (as the
+            // timeline's 220 does): with 120 the last card could never scroll
+            // out from under the FAB, which hid the milestone progress ring.
+            const SizedBox(height: 220),
           ],
         ),
       ),

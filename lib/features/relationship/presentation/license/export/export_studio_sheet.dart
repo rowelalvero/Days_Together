@@ -8,6 +8,7 @@ import 'package:days_together/features/relationship/presentation/license/export/
 import 'package:days_together/features/relationship/presentation/license/export/transparent_export_template.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The bottom sheet for exporting the relationship license as a shareable
 /// image (transparent PNG, Instagram Story template, or square post
@@ -388,7 +389,7 @@ class _ExportStudioBottomSheetState
       child: Semantics(
         button: true,
         selected: isActive,
-        child: GestureDetector(
+        child: PressableOpacity(
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
@@ -431,7 +432,7 @@ class _ExportStudioBottomSheetState
       child: Semantics(
         button: true,
         selected: isSelected,
-        child: GestureDetector(
+        child: PressableOpacity(
           onTap: () => setState(() => _selectedTemplate = type),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),

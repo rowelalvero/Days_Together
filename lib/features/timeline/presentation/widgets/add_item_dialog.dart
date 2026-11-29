@@ -4,10 +4,12 @@ import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/features/timeline/timeline_controller.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
+import 'package:days_together/shared/widgets/semantic_tap.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:intl/intl.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 class AddItemDialog extends ConsumerStatefulWidget {
   const AddItemDialog({super.key});
@@ -19,6 +21,9 @@ class AddItemDialog extends ConsumerStatefulWidget {
 class _AddItemDialogState extends ConsumerState<AddItemDialog> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
+  final _titleFocus = FocusNode();
+  // Shown under the title field when saving without one (was a silent no-op).
+  String? _titleError;
   final _descriptionController = TextEditingController();
   final _locationController = TextEditingController();
   String? _imagePath;
@@ -33,9 +38,56 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
   @override
   void dispose() {
     _titleController.dispose();
+    _titleFocus.dispose();
     _descriptionController.dispose();
     _locationController.dispose();
     super.dispose();
+  }
+
+  /// Anything the user would lose by closing now.
+  bool get _hasDraft =>
+      _titleController.text.trim().isNotEmpty ||
+      _descriptionController.text.trim().isNotEmpty ||
+      _locationController.text.trim().isNotEmpty ||
+      _imagePath != null;
+
+  /// Back / close with a draft asks first (ui-ux-pro-max "predictable
+  /// back"): it used to discard a half-written memory without a word.
+  Future<void> _confirmDiscard(LoveStoryTheme theme) async {
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: theme.primaryColor,
+        title: Text(
+          'Discard this memory?',
+          style: AppTypography.heading(color: theme.textColor, fontSize: 20),
+        ),
+        content: Text(
+          "What you’ve added so far will be lost.",
+          style: AppTypography.body(color: theme.secondaryTextColor),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(
+              'Keep editing',
+              style: AppTypography.body(color: theme.textColor),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(
+              'Discard',
+              style: AppTypography.body(
+                color: Colors.redAccent,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (discard == true && mounted) Navigator.pop(context);
   }
 
   @override
@@ -43,63 +95,71 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
     final themeProvider = ref.watch(themeControllerProvider);
     final theme = themeProvider.currentLoveTheme;
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Container(
-        decoration: BoxDecoration(gradient: themeProvider.currentGradient),
-        child: SafeArea(
-          child: Column(
-            children: [
-              _buildAppBar(context, theme),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 16,
-                  ),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _buildPreview(theme),
-                        const SizedBox(height: 24),
-                        _buildDateTimeSection(theme),
-                        const SizedBox(height: 24),
-                        _buildToggleSection(theme),
-                        const SizedBox(height: 32),
-                        _buildMoodSelector(theme),
-                        const SizedBox(height: 32),
-                        _buildTextField(
-                          'Title',
-                          _titleController,
-                          theme,
-                          hint: 'e.g., Our First Date',
-                        ),
-                        const SizedBox(height: 24),
-                        _buildTextField(
-                          'Where did it happen?',
-                          _locationController,
-                          theme,
-                          hint: 'e.g., Central Park, NYC',
-                        ),
-                        const SizedBox(height: 24),
-                        _buildTextField(
-                          'Description',
-                          _descriptionController,
-                          theme,
-                          hint: 'Write the story...',
-                          maxLines: 4,
-                        ),
-                        const SizedBox(height: 32),
-                        if (_isImageCard) _buildImageButton(theme),
-                        const SizedBox(height: 96),
-                      ],
+    return PopScope(
+      canPop: !_hasDraft || _isSaving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmDiscard(theme);
+      },
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Container(
+          decoration: BoxDecoration(gradient: themeProvider.currentGradient),
+          child: SafeArea(
+            child: Column(
+              children: [
+                _buildAppBar(context, theme),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 16,
+                    ),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildPreview(theme),
+                          const SizedBox(height: 24),
+                          _buildDateTimeSection(theme),
+                          const SizedBox(height: 24),
+                          _buildToggleSection(theme),
+                          const SizedBox(height: 32),
+                          _buildMoodSelector(theme),
+                          const SizedBox(height: 32),
+                          _buildTextField(
+                            'Title',
+                            _titleController,
+                            theme,
+                            hint: 'e.g., Our First Date',
+                            focusNode: _titleFocus,
+                            errorText: _titleError,
+                          ),
+                          const SizedBox(height: 24),
+                          _buildTextField(
+                            'Where did it happen?',
+                            _locationController,
+                            theme,
+                            hint: 'e.g., Central Park, NYC',
+                          ),
+                          const SizedBox(height: 24),
+                          _buildTextField(
+                            'Description',
+                            _descriptionController,
+                            theme,
+                            hint: 'Write the story...',
+                            maxLines: 4,
+                          ),
+                          const SizedBox(height: 32),
+                          if (_isImageCard) _buildImageButton(theme),
+                          const SizedBox(height: 96),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -114,7 +174,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
         children: [
           IconButton(
             tooltip: 'Close',
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.maybePop(context),
             icon: Icon(Icons.close_rounded, color: theme.textColor, size: 28),
           ),
           Text(
@@ -161,43 +221,53 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
       children: [
         Expanded(
           flex: 2,
-          child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            child: _imagePath != null && File(_imagePath!).existsSync()
-                ? Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      image: DecorationImage(
-                        image: FileImage(File(_imagePath!)),
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  )
-                : Container(
-                    width: double.infinity,
-                    color: theme.textColor.withValues(alpha: 0.05),
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.add_photo_alternate_outlined,
-                            color: theme.textColor.withValues(alpha: 0.3),
-                            size: 40,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'No photo selected',
-                            style: AppTypography.bodyMedium(
-                              color: theme.textColor.withValues(alpha: 0.3),
-                              fontSize: 12,
+          child: // The photo area looked tappable (add-photo icon) but did nothing;
+              // it now opens the picker like the Select Photo button below.
+              SemanticTap(
+                label: _imagePath == null ? 'Select photo' : 'Change photo',
+                onTap: _isSaving ? null : _pickImage,
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(28),
+                  ),
+                  child: _imagePath != null && File(_imagePath!).existsSync()
+                      ? Container(
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            image: DecorationImage(
+                              image: FileImage(File(_imagePath!)),
+                              fit: BoxFit.cover,
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-          ),
+                        )
+                      : Container(
+                          width: double.infinity,
+                          color: theme.textColor.withValues(alpha: 0.05),
+                          child: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.add_photo_alternate_outlined,
+                                  color: theme.textColor.withValues(alpha: 0.3),
+                                  size: 40,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'No photo selected',
+                                  style: AppTypography.bodyMedium(
+                                    color: theme.textColor.withValues(
+                                      alpha: 0.3,
+                                    ),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                ),
+              ),
         ),
         Expanded(
           child: Padding(
@@ -285,7 +355,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
               child: MergeSemantics(
                 child: Semantics(
                   button: true,
-                  child: GestureDetector(
+                  child: PressableOpacity(
                     onTap: () async {
                       final picked = await showDatePicker(
                         context: context,
@@ -343,7 +413,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
               child: MergeSemantics(
                 child: Semantics(
                   button: true,
-                  child: GestureDetector(
+                  child: PressableOpacity(
                     onTap: () async {
                       final picked = await showTimePicker(
                         context: context,
@@ -404,22 +474,26 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
     return GlassContainer(
       borderRadius: 20,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'Include a Photo',
-            style: AppTypography.bodyLarge(
-              color: theme.textColor,
-              fontWeight: FontWeight.w600,
+      // MergeSemantics: the switch is announced with its label instead of
+      // as an unlabeled switch.
+      child: MergeSemantics(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Include a Photo',
+              style: AppTypography.bodyLarge(
+                color: theme.textColor,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-          Switch.adaptive(
-            value: _isImageCard,
-            activeTrackColor: theme.accentColor,
-            onChanged: (val) => setState(() => _isImageCard = val),
-          ),
-        ],
+            Switch.adaptive(
+              value: _isImageCard,
+              activeTrackColor: theme.accentColor,
+              onChanged: (val) => setState(() => _isImageCard = val),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -445,7 +519,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
               child: Semantics(
                 button: true,
                 selected: isSelected,
-                child: GestureDetector(
+                child: PressableOpacity(
                   onTap: () => setState(() => _selectedMood = m),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
@@ -483,37 +557,47 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
     LoveStoryTheme theme, {
     int maxLines = 1,
     String? hint,
+    FocusNode? focusNode,
+    String? errorText,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label.toUpperCase(),
-          style: AppTypography.bodyLarge(
-            color: theme.textColor.withValues(alpha: 0.7),
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-          ).copyWith(letterSpacing: 1.5),
-        ),
-        const SizedBox(height: 12),
-        GlassContainer(
-          borderRadius: 20,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: TextField(
-            controller: controller,
-            maxLines: maxLines,
-            style: AppTypography.body(color: theme.textColor),
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: AppTypography.body(
-                color: theme.textColor.withValues(alpha: 0.24),
+    // MergeSemantics: the visible label is announced with its field, not
+    // just the placeholder hint.
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: AppTypography.bodyLarge(
+              color: theme.textColor.withValues(alpha: 0.7),
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ).copyWith(letterSpacing: 1.5),
+          ),
+          const SizedBox(height: 12),
+          GlassContainer(
+            borderRadius: 20,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              maxLines: maxLines,
+              style: AppTypography.body(color: theme.textColor),
+              onChanged: (_) => setState(() {
+                if (controller == _titleController) _titleError = null;
+              }),
+              decoration: InputDecoration(
+                hintText: hint,
+                errorText: errorText,
+                hintStyle: AppTypography.body(
+                  color: theme.textColor.withValues(alpha: 0.24),
+                ),
+                border: InputBorder.none,
               ),
-              border: InputBorder.none,
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -543,7 +627,11 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
   }
 
   Future<void> _saveItem() async {
-    if (_titleController.text.trim().isEmpty) return;
+    if (_titleController.text.trim().isEmpty) {
+      setState(() => _titleError = 'Give this memory a title');
+      _titleFocus.requestFocus();
+      return;
+    }
     setState(() => _isSaving = true);
     try {
       final combinedDate = DateTime(

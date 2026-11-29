@@ -122,6 +122,7 @@ class _RelationshipInsightsScreenState
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        tooltip: 'Refresh insights',
         onPressed: _refreshInsights,
         backgroundColor: theme.accentColor,
         child: const Icon(Icons.refresh_rounded, color: Colors.white),

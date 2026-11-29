@@ -8,6 +8,7 @@ import 'package:days_together/core/storage/storage_url_service.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/features/timeline/presentation/widgets/memory_notes_section.dart';
 import 'package:days_together/shared/widgets/storage_image.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// Shown while a memory's image is resolving, or when it has none.
 const AssetImage _kStorybookFallbackImage = AssetImage(
@@ -271,7 +272,7 @@ class _StorybookViewState extends ConsumerState<StorybookView> {
                             child: MergeSemantics(
                               child: Semantics(
                                 button: true,
-                                child: GestureDetector(
+                                child: PressableOpacity(
                                   onTap: () {
                                     showModalBottomSheet(
                                       context: context,

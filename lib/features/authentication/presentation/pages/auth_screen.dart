@@ -51,11 +51,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
     try {
       if (_isSignUp) {
-        await session.signUpWithEmail(
+        final needsConfirmation = await session.signUpWithEmail(
           _emailController.text.trim(),
           _passwordController.text.trim(),
         );
-        if (mounted) {
+        // Only when an email really was sent (B8).
+        if (mounted && needsConfirmation) {
           final theme = ref.read(themeControllerProvider).currentLoveTheme;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -85,7 +86,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
+            content: Text(SessionController.describeAuthError(e)),
             backgroundColor: Colors.redAccent,
           ),
         );
@@ -109,7 +110,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (e.toString() != 'Sign in aborted by user' && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
+            content: Text(SessionController.describeAuthError(e)),
             backgroundColor: Colors.redAccent,
           ),
         );

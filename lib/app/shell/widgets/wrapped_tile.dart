@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The gradient "Days Together Wrapped" call-to-action tile on
 /// [SettingsTab]. Extracted from its `_buildWrappedTile` (Migration audit
@@ -15,7 +16,7 @@ class WrappedTile extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: GestureDetector(
+        child: PressableOpacity(
           onTap: onTap,
           child: Container(
             width: double.infinity,

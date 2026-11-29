@@ -93,7 +93,7 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
                           child: Text(
                             'SCRAPBOOK',
                             style: AppTypography.cardCategory(
-                              fontSize: 8.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: widget.theme.accentTextColor,
                             ).copyWith(letterSpacing: 0.5),
@@ -149,7 +149,7 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.captionMono(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: widget.theme.textColor.withValues(
                                 alpha: 0.35,
                               ),
@@ -163,7 +163,7 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
                             Text(
                               'Draw & Write',
                               style: AppTypography.button(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: widget.theme.accentTextColor,
                               ),

@@ -82,101 +82,112 @@ class BucketListItemTile extends StatelessWidget {
               : theme.textColor.withValues(alpha: 0.1),
         ),
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        leading: SemanticTap(
-          label: item.title,
-          checked: item.isCompleted,
-          minTapTarget: 48,
-          key: ValueKey('bucket-item-toggle-${item.id}'),
-          onTap: onToggle,
-          child: Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: item.isCompleted
-                    ? theme.accentColor
-                    : theme.textColor.withValues(alpha: 0.38),
-                width: 2,
-              ),
-              color: item.isCompleted
-                  ? theme.accentColor.withValues(alpha: 0.2)
-                  : Colors.transparent,
-            ),
-            child: item.isCompleted
-                ? Icon(Icons.favorite, size: 16, color: theme.accentColor)
-                : null,
+      // Its own Material: the decoration above would otherwise hide the
+      // ripple (no tap feedback), which Flutter now also asserts on.
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
           ),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              item.title,
-              style:
-                  AppTypography.body(
-                    color: item.isCompleted
-                        ? theme.secondaryTextColor
-                        : theme.textColor,
-                    fontSize: 16,
-                    fontWeight: item.isCompleted
-                        ? FontWeight.normal
-                        : FontWeight.w500,
-                  ).copyWith(
-                    decoration: item.isCompleted
-                        ? TextDecoration.lineThrough
-                        : null,
-                  ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 4,
+          ),
+          leading: SemanticTap(
+            label: item.title,
+            checked: item.isCompleted,
+            minTapTarget: 48,
+            key: ValueKey('bucket-item-toggle-${item.id}'),
+            onTap: onToggle,
+            child: Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: item.isCompleted
+                      ? theme.accentColor
+                      : theme.textColor.withValues(alpha: 0.38),
+                  width: 2,
+                ),
+                color: item.isCompleted
+                    ? theme.accentColor.withValues(alpha: 0.2)
+                    : Colors.transparent,
+              ),
+              child: item.isCompleted
+                  ? Icon(Icons.favorite, size: 16, color: theme.accentColor)
+                  : null,
             ),
-            if (item.scheduledAt != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.calendar_today_rounded,
-                      size: 10,
-                      color: theme.accentColor.withValues(alpha: 0.7),
+          ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                item.title,
+                style:
+                    AppTypography.body(
+                      color: item.isCompleted
+                          ? theme.secondaryTextColor
+                          : theme.textColor,
+                      fontSize: 16,
+                      fontWeight: item.isCompleted
+                          ? FontWeight.normal
+                          : FontWeight.w500,
+                    ).copyWith(
+                      decoration: item.isCompleted
+                          ? TextDecoration.lineThrough
+                          : null,
                     ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${DateFormat('MMM dd, yyyy').format(item.scheduledAt!)}${item.scheduledAt!.hour != 0 || item.scheduledAt!.minute != 0 ? ' at ${DateFormat.jm().format(item.scheduledAt!)}' : ''}',
-                      style: AppTypography.caption(
-                        fontSize: 11,
+              ),
+              if (item.scheduledAt != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.calendar_today_rounded,
+                        size: 10,
                         color: theme.accentColor.withValues(alpha: 0.7),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Text(
+                        '${DateFormat('MMM dd, yyyy').format(item.scheduledAt!)}${item.scheduledAt!.hour != 0 || item.scheduledAt!.minute != 0 ? ' at ${DateFormat.jm().format(item.scheduledAt!)}' : ''}',
+                        style: AppTypography.caption(
+                          fontSize: 11,
+                          color: theme.accentColor.withValues(alpha: 0.7),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+            ],
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: 'Edit item',
+                icon: Icon(
+                  Icons.edit_outlined,
+                  color: theme.textColor.withValues(alpha: 0.38),
+                ),
+                onPressed: onEdit,
               ),
-          ],
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              tooltip: 'Edit item',
-              icon: Icon(
-                Icons.edit_outlined,
+              IconButton(
+                tooltip: 'Delete item',
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  color: theme.textColor.withValues(alpha: 0.38),
+                ),
+                onPressed: () => _confirmDelete(context),
+              ),
+              Icon(
+                Icons.drag_indicator_rounded,
                 color: theme.textColor.withValues(alpha: 0.38),
               ),
-              onPressed: onEdit,
-            ),
-            IconButton(
-              tooltip: 'Delete item',
-              icon: Icon(
-                Icons.delete_outline_rounded,
-                color: theme.textColor.withValues(alpha: 0.38),
-              ),
-              onPressed: () => _confirmDelete(context),
-            ),
-            Icon(
-              Icons.drag_indicator_rounded,
-              color: theme.textColor.withValues(alpha: 0.38),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

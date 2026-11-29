@@ -17,6 +17,7 @@ import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/core/storage/storage_url_service.dart';
 import 'package:days_together/shared/widgets/storage_image.dart';
 import 'package:days_together/shared/widgets/reduced_motion.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 class CurrentlyCard extends ConsumerStatefulWidget {
   const CurrentlyCard({super.key});
@@ -386,7 +387,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                           Text(
                             isOnline ? 'Online • Just now' : 'Offline',
                             style: AppTypography.caption(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: theme.secondaryTextColor,
                             ),
                           ),
@@ -428,7 +429,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                     MergeSemantics(
                       child: Semantics(
                         button: true,
-                        child: GestureDetector(
+                        child: PressableOpacity(
                           onTap: () => _showEditActivitySheet(context),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
@@ -490,7 +491,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                       Text(
                         'Tap to connect today ❤️',
                         style: AppTypography.caption(
-                          fontSize: 10,
+                          fontSize: 11,
                           color: theme.secondaryTextColor,
                         ),
                       ),
@@ -627,7 +628,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
         child: Semantics(
           button: true,
           enabled: active,
-          child: GestureDetector(
+          child: PressableOpacity(
             onTap: active ? () => _triggerTap(currently, notifier) : null,
             child: buttonContent,
           ),

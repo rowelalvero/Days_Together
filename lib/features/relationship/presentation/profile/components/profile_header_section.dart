@@ -85,7 +85,7 @@ class ProfileHeaderSection extends StatelessWidget {
               child: Text(
                 'CONNECTED & IN LOVE',
                 style: AppTypography.captionMono(
-                  fontSize: 9,
+                  fontSize: 11,
                   color: theme.accentTextColor,
                   fontWeight: FontWeight.w800,
                 ).copyWith(letterSpacing: 1),

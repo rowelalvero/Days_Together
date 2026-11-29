@@ -96,7 +96,7 @@ class PartnerInvitePrompt extends StatelessWidget {
                     Text(
                       'YOUR CODE',
                       style: AppTypography.caption(
-                        fontSize: 9,
+                        fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: theme.secondaryTextColor,
                       ).copyWith(letterSpacing: 1.5),

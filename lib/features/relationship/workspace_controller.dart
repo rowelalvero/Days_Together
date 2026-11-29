@@ -75,7 +75,9 @@ class WorkspaceController extends Notifier<WorkspaceState> {
       .read(coupleSessionProvider)
       .refreshPairingCode(forceRotate: forceRotate);
 
-  Future<void> regenerateRecoveryCode() =>
+  /// Returns the new recovery code; display that value directly (see
+  /// `CoupleSession.regenerateRecoveryCode`).
+  Future<String> regenerateRecoveryCode() =>
       ref.read(coupleSessionProvider).regenerateRecoveryCode();
 
   void clearRecoveryCode() =>

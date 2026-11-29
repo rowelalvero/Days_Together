@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 
 import 'package:intl/intl.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// Shown while a memory's image is resolving, or when it has none.
 const AssetImage _kTimelineFallbackImage = AssetImage(
@@ -247,7 +248,7 @@ class _TimelineItemWidgetState extends ConsumerState<TimelineItemWidget>
       closedBuilder: (context, action) => MergeSemantics(
         child: Semantics(
           button: true,
-          child: GestureDetector(
+          child: PressableOpacity(
             onTap: action,
             child: GlassContainer(
               padding: const EdgeInsets.all(12),

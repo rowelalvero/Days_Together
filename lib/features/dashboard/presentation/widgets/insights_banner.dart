@@ -114,7 +114,7 @@ class _InsightsBannerState extends State<InsightsBanner> {
                 Text(
                   'RELATIONSHIP INSIGHTS',
                   style: AppTypography.caption(
-                    fontSize: 9,
+                    fontSize: 11,
                     fontWeight: FontWeight.bold,
                     color: widget.theme.accentTextColor,
                   ).copyWith(letterSpacing: 1),

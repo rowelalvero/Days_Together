@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:days_together/features/relationship/profile_controller.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The "My License" / "Partner's License" tab selector. Extracted out of
 /// `RelationshipLicenseScreenState._buildLicenseSelector` (Migration
@@ -77,7 +78,7 @@ class LicenseSelector extends ConsumerWidget {
       child: Semantics(
         button: true,
         selected: isActive,
-        child: GestureDetector(
+        child: PressableOpacity(
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 250),

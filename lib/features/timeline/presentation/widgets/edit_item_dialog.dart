@@ -29,6 +29,9 @@ class EditItemDialog extends ConsumerStatefulWidget {
 
 class _EditItemDialogState extends ConsumerState<EditItemDialog> {
   late TextEditingController _titleController;
+  final _titleFocus = FocusNode();
+  // Shown under the title field when saving without one (was a silent no-op).
+  String? _titleError;
   late TextEditingController _descriptionController;
   late TextEditingController _locationController;
   String? _newImagePath;
@@ -55,6 +58,7 @@ class _EditItemDialogState extends ConsumerState<EditItemDialog> {
   @override
   void dispose() {
     _titleController.dispose();
+    _titleFocus.dispose();
     _descriptionController.dispose();
     _locationController.dispose();
     super.dispose();
@@ -110,6 +114,13 @@ class _EditItemDialogState extends ConsumerState<EditItemDialog> {
                         controller: _titleController,
                         theme: theme,
                         maxLines: 1,
+                        focusNode: _titleFocus,
+                        errorText: _titleError,
+                        onChanged: (_) {
+                          if (_titleError != null) {
+                            setState(() => _titleError = null);
+                          }
+                        },
                       ),
                       const SizedBox(height: 24),
                       EditItemTextField(
@@ -178,7 +189,11 @@ class _EditItemDialogState extends ConsumerState<EditItemDialog> {
   }
 
   Future<void> _saveChanges() async {
-    if (_titleController.text.trim().isEmpty) return;
+    if (_titleController.text.trim().isEmpty) {
+      setState(() => _titleError = 'Give this memory a title');
+      _titleFocus.requestFocus();
+      return;
+    }
     setState(() => _isSaving = true);
     final combinedDate = DateTime(
       _selectedDate.year,

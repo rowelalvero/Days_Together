@@ -6,6 +6,7 @@ import 'package:days_together/core/storage/storage_url_service.dart';
 import 'package:days_together/features/timeline/presentation/widgets/memory_hero_image.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/shared/widgets/storage_image.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The tappable "change photo" image preview in [EditItemDialog]. Extracted
 /// from its `_buildImageSection` (Migration audit item 6).
@@ -30,7 +31,7 @@ class EditItemImageSection extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: GestureDetector(
+        child: PressableOpacity(
           onTap: onTap,
           child: GlassContainer(
             height: 200,

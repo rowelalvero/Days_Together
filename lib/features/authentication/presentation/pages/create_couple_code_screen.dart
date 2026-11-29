@@ -40,6 +40,10 @@ class _CreateCoupleCodeScreenState extends ConsumerState<CreateCoupleCodeScreen>
   bool _copied = false;
   bool _copiedRecovery = false;
   bool _savedRecoveryCode = false;
+  // Set when Continue is tapped before the box is ticked: the reminder
+  // turns into an error and the checkbox is scrolled into view.
+  bool _showSaveReminder = false;
+  final _savedCheckboxKey = GlobalKey();
 
   @override
   void initState() {
@@ -111,6 +115,31 @@ class _CreateCoupleCodeScreenState extends ConsumerState<CreateCoupleCodeScreen>
     }
   }
 
+  /// Continue stays enabled (ui-ux-pro-max "submit button not
+  /// pre-disabled"): a disabled button with its requirement scrolled out
+  /// of sight left people stuck. Tapping it early says what is missing and
+  /// brings the checkbox into view instead.
+  void _onContinuePressed() {
+    if (_savedRecoveryCode) {
+      _continue();
+      return;
+    }
+    setState(() => _showSaveReminder = true);
+    final target = _savedCheckboxKey.currentContext;
+    if (target != null) {
+      final reduceMotion =
+          MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      Scrollable.ensureVisible(
+        target,
+        alignment: 0.5,
+        duration: reduceMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
   void _continue() {
     // Wipe recovery code from memory for security
     ref.read(workspaceControllerProvider.notifier).clearRecoveryCode();
@@ -170,6 +199,10 @@ class _CreateCoupleCodeScreenState extends ConsumerState<CreateCoupleCodeScreen>
     final theme = themeProvider.currentLoveTheme;
     final workspace = ref.watch(workspaceControllerProvider);
     final codeToDisplay = workspace.coupleCode ?? _code;
+    // The creator now stays here until the recovery code is saved, even
+    // after the partner joins -- by which point the server has cleared the
+    // connection code, and showing the used one invites sharing a dead code.
+    final partnerJoined = ref.watch(sessionControllerProvider).isPaired;
 
     return PopScope(
       canPop: false,
@@ -187,39 +220,62 @@ class _CreateCoupleCodeScreenState extends ConsumerState<CreateCoupleCodeScreen>
         bottom: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Says why Continue is disabled instead of leaving a dead button.
+            // Says what Continue still needs; after an early tap it becomes
+            // an error (announced via liveRegion) pointing at the checkbox.
             if (!_savedRecoveryCode)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  'Save your recovery code to continue.',
-                  style: AppTypography.body(
-                    fontSize: 13,
-                    color: theme.textColor.withValues(alpha: 0.75),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _showSaveReminder
+                        ? "Tick “I’ve saved my recovery code” above to continue."
+                        : 'Save your recovery code to continue.',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.body(
+                      fontSize: 13,
+                      fontWeight: _showSaveReminder
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                      color: _showSaveReminder
+                          ? Colors.redAccent
+                          : theme.textColor.withValues(alpha: 0.75),
+                    ),
                   ),
                 ),
               ),
-            ContinueButton(
-              onPressed: _savedRecoveryCode ? _continue : null,
-              theme: theme,
-            ),
+            ContinueButton(onPressed: _onContinuePressed, theme: theme),
           ],
         ),
         children: [
           AuthStepHeader(number: 1, title: 'Share your code', theme: theme),
           const SizedBox(height: 12),
-          ConnectionCodeCard(
-            animController: _animController,
-            codeToDisplay: codeToDisplay,
-            copied: _copied,
-            onCopy: () => _copyCode(codeToDisplay),
-            onShare: () => Share.share(
-              'Connect with me on Days Together! Enter my connection code: '
-              '$codeToDisplay to link our hearts 💕',
+          if (partnerJoined)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                'Your partner has joined 💞 Save your recovery code below '
+                'to finish setting up.',
+                style: AppTypography.body(
+                  fontSize: 15,
+                  color: theme.textColor,
+                  height: 1.4,
+                ),
+              ),
+            )
+          else
+            ConnectionCodeCard(
+              animController: _animController,
+              codeToDisplay: codeToDisplay,
+              copied: _copied,
+              onCopy: () => _copyCode(codeToDisplay),
+              onShare: () => Share.share(
+                'Connect with me on Days Together! Enter my connection code: '
+                '$codeToDisplay to link our hearts 💕',
+              ),
+              onNewCode: _generateNewCode,
+              theme: theme,
             ),
-            onNewCode: _generateNewCode,
-            theme: theme,
-          ),
           const SizedBox(height: 28),
           AuthStepHeader(
             number: 2,
@@ -233,9 +289,12 @@ class _CreateCoupleCodeScreenState extends ConsumerState<CreateCoupleCodeScreen>
             onCopy: () => _copyRecoveryCode(workspace.recoveryCode),
             theme: theme,
             footer: RecoverySavedCheckbox(
+              key: _savedCheckboxKey,
               value: _savedRecoveryCode,
-              onChanged: (val) =>
-                  setState(() => _savedRecoveryCode = val ?? false),
+              onChanged: (val) => setState(() {
+                _savedRecoveryCode = val ?? false;
+                if (_savedRecoveryCode) _showSaveReminder = false;
+              }),
               theme: theme,
             ),
           ),

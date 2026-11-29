@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/features/relationship/workspace_state.dart';
 import 'package:days_together/core/utils/date_helper.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 class MilestoneCard extends StatefulWidget {
   final WorkspaceState workspace;
@@ -231,7 +232,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                       child: Semantics(
                         button: true,
                         selected: isSelected,
-                        child: GestureDetector(
+                        child: PressableOpacity(
                           onTap: () {
                             setState(() {
                               _selectedMilestoneIndex = index;
@@ -253,7 +254,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                             child: Text(
                               '$target',
                               style: AppTypography.button(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: isSelected
                                     ? widget.theme.textColor
@@ -351,7 +352,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                     Text(
                       'Target: ${NumberFormat('#,###').format(targetDays)} days total',
                       style: AppTypography.caption(
-                        fontSize: 10,
+                        fontSize: 11,
                         color: widget.theme.secondaryTextColor,
                         fontWeight: FontWeight.w500,
                       ),
@@ -413,7 +414,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                       Text(
                         'DONE',
                         style: AppTypography.body(
-                          fontSize: 8,
+                          fontSize: 11,
                           fontWeight: FontWeight.w800,
                           color: widget.theme.textColor.withValues(alpha: 0.3),
                         ).copyWith(letterSpacing: 0.5),
@@ -445,7 +446,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                     ? 'A grand celebration awaits!'
                     : 'You are $percentComplete% of the way there',
                 style: AppTypography.button(
-                  fontSize: 10.5,
+                  fontSize: 11,
                   color: widget.theme.secondaryTextColor,
                   fontWeight: FontWeight.w500,
                 ),

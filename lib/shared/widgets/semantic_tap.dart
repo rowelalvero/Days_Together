@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// A custom-drawn tap target that assistive technology treats as a real
 /// control: one node with [label], a button role (or checkbox, when
@@ -12,6 +13,10 @@ import 'package:flutter/material.dart';
 /// [minTapTarget] grows the hit area around the child without changing how
 /// it looks: 48 for the Android/Material guideline, 24 for WCAG 2.2's
 /// minimum where the surrounding layout can't spare more.
+///
+/// Pressing dims the child (opacity only, so nothing shifts) -- a bare
+/// GestureDetector gave custom controls no tap feedback at all. The dim is
+/// instant when the platform asks for reduced motion.
 class SemanticTap extends StatelessWidget {
   const SemanticTap({
     super.key,
@@ -29,6 +34,9 @@ class SemanticTap extends StatelessWidget {
   final bool? selected;
   final bool? checked;
   final double minTapTarget;
+
+  /// Opacity of the child while pressed.
+  static const double pressedOpacity = PressableOpacity.pressedOpacity;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +59,7 @@ class SemanticTap extends StatelessWidget {
       label: label,
       onTap: onTap,
       excludeSemantics: true,
-      child: GestureDetector(
+      child: PressableOpacity(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,

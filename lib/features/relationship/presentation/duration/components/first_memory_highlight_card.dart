@@ -161,7 +161,7 @@ class FirstMemoryHighlightCard extends StatelessWidget {
                       child: Text(
                         'FIRST CAPTURED MEMORY',
                         style: AppTypography.cardCategory(
-                          fontSize: 8.5,
+                          fontSize: 11,
                           fontWeight: FontWeight.w800,
                           color: theme.accentTextColor,
                         ),

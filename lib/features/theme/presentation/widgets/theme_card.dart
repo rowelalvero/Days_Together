@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// One preset-theme tile in [ThemeSelectorScreen]'s grid. Moved out of the
 /// screen file into its own file as part of Migration audit item 6 -- it
@@ -28,7 +29,7 @@ class ThemeCard extends StatelessWidget {
       label: '${theme.name} theme',
       excludeSemantics: true,
       onTap: onTap,
-      child: GestureDetector(
+      child: PressableOpacity(
         onTap: onTap,
         child: Column(
           children: [

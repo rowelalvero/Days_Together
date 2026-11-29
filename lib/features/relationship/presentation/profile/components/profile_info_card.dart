@@ -9,6 +9,7 @@ import 'package:days_together/features/relationship/profile_state.dart';
 import 'package:days_together/features/relationship/workspace_controller.dart';
 import 'package:days_together/features/relationship/workspace_state.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The "Foundation" / "Duration" / "Registry Details" bento sections on
 /// [RelationshipProfileScreen]. Extracted from its `_buildInfoCard` (plus
@@ -169,7 +170,7 @@ class _BentoSection extends StatelessWidget {
           child: Text(
             title.toUpperCase(),
             style: AppTypography.captionMono(
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w800,
               color: theme.accentTextColor,
             ).copyWith(letterSpacing: 1.5),
@@ -217,7 +218,7 @@ class _StatTile extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: GestureDetector(
+        child: PressableOpacity(
           onTap: onTap,
           child: GlassContainer(
             width: isFullWidth ? double.infinity : null,
@@ -237,7 +238,7 @@ class _StatTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.captionMono(
-                          fontSize: 9,
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: theme.secondaryTextColor,
                         ).copyWith(letterSpacing: 0.5),

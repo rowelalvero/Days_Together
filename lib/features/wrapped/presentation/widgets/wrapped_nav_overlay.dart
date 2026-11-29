@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// Invisible overlay handling tap-left (previous) and tap-right (next)
 /// page navigation, plus a skip button at the top-right.
@@ -62,7 +63,7 @@ class WrappedNavOverlay extends StatelessWidget {
             child: MergeSemantics(
               child: Semantics(
                 button: true,
-                child: GestureDetector(
+                child: PressableOpacity(
                   onTap: onSkip,
                   behavior: HitTestBehavior.opaque,
                   child: ConstrainedBox(

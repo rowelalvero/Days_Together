@@ -115,7 +115,7 @@ class TopicCardBack extends StatelessWidget {
                       child: Text(
                         card.category,
                         style: AppTypography.caption(
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: theme.accentTextColor,
                         ),

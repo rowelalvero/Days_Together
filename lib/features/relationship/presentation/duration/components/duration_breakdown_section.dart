@@ -54,7 +54,7 @@ class DurationBreakdownSection extends StatelessWidget {
               Text(
                 label,
                 style: AppTypography.caption(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: theme.secondaryTextColor,
                 ),

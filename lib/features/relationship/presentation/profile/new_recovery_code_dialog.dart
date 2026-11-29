@@ -16,15 +16,31 @@ import 'package:days_together/app/theme/theme_manager.dart';
 /// architectural problem, but its dialog bodies were verbosely inlined
 /// rather than extracted -- opportunistic, low-priority readability work).
 class NewRecoveryCodeDialog extends ConsumerStatefulWidget {
-  const NewRecoveryCodeDialog({super.key, required this.theme});
+  const NewRecoveryCodeDialog({
+    super.key,
+    required this.theme,
+    required this.recoveryCode,
+  });
 
   final LoveStoryTheme theme;
 
-  static void show(BuildContext context, LoveStoryTheme theme) {
+  /// The code returned by the regenerate RPC. Passed in rather than read
+  /// from `workspaceControllerProvider`: that state is filled by
+  /// `_CoupleSessionBridge`'s post-frame push, which lands after this dialog
+  /// has built -- reading it here showed an em dash in place of a code the
+  /// server had already rotated in.
+  final String recoveryCode;
+
+  static void show(
+    BuildContext context,
+    LoveStoryTheme theme, {
+    required String recoveryCode,
+  }) {
     showDialog(
       context: context,
       barrierDismissible: false, // Force them to save and check the box
-      builder: (context) => NewRecoveryCodeDialog(theme: theme),
+      builder: (context) =>
+          NewRecoveryCodeDialog(theme: theme, recoveryCode: recoveryCode),
     );
   }
 
@@ -36,12 +52,7 @@ class NewRecoveryCodeDialog extends ConsumerStatefulWidget {
 class _NewRecoveryCodeDialogState extends ConsumerState<NewRecoveryCodeDialog> {
   bool _saved = false;
 
-  /// Captured once, deliberately not watched: the Continue button clears
-  /// the code from workspace state, so a watching build would repaint this
-  /// dialog with an em dash in the instant between that clear and the pop.
-  late final String? _recoveryCode = ref
-      .read(workspaceControllerProvider)
-      .recoveryCode;
+  String get _recoveryCode => widget.recoveryCode;
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +101,7 @@ class _NewRecoveryCodeDialogState extends ConsumerState<NewRecoveryCodeDialog> {
               ),
               child: Center(
                 child: SelectableText(
-                  _recoveryCode ?? '—',
+                  _recoveryCode,
                   style: AppTypography.body(
                     color: theme.accentTextColor,
                     fontWeight: FontWeight.bold,
@@ -114,7 +125,7 @@ class _NewRecoveryCodeDialogState extends ConsumerState<NewRecoveryCodeDialog> {
             Center(
               child: TextButton.icon(
                 onPressed: () {
-                  Clipboard.setData(ClipboardData(text: _recoveryCode ?? ''));
+                  Clipboard.setData(ClipboardData(text: _recoveryCode));
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Recovery code copied!')),
                   );

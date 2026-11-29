@@ -203,7 +203,7 @@ void main() {
 
         expect(
           find.text(
-            'This will erase all your local data including memories, settings, and theme preferences.\n\nAre you sure?',
+            'You\'ll be signed out on this device. Your memories stay safe in your shared account and come back when you sign in again.',
           ),
           findsOneWidget,
         );

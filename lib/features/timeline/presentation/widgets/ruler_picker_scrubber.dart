@@ -5,6 +5,7 @@ import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/shared/models/timeline_model.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 class RulerPickerScrubber extends ConsumerStatefulWidget {
   final List<TimelineItemData> items;
@@ -180,7 +181,7 @@ class _RulerPickerScrubberState extends ConsumerState<RulerPickerScrubber> {
             child: Semantics(
               button: true,
               selected: isSelected,
-              child: GestureDetector(
+              child: PressableOpacity(
                 onTap: () {
                   _isManualScrolling = false;
                   final mainIndex = widget.isAscending

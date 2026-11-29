@@ -146,7 +146,7 @@ class MilestonesAchievedTimeline extends StatelessWidget {
                                   Text(
                                     formattedDate,
                                     style: AppTypography.caption(
-                                      fontSize: 10.5,
+                                      fontSize: 11,
                                       color: theme.secondaryTextColor,
                                     ),
                                   ),
@@ -167,7 +167,7 @@ class MilestonesAchievedTimeline extends StatelessWidget {
                                     ? '${item.annivYear} Yr'
                                     : '${item.targetDays}d',
                                 style: AppTypography.captionMono(
-                                  fontSize: 9.5,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.bold,
                                   color: theme.secondaryTextColor,
                                 ),

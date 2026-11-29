@@ -18,38 +18,26 @@ class PermissionService {
     );
   }
 
+  /// Gates a gallery pick (`ImagePicker.pickImage(source: gallery)`).
+  ///
+  /// On Android no runtime permission is needed at all: image_picker goes
+  /// through the system Photo Picker (or ACTION_GET_CONTENT on older
+  /// versions), which grants the app a one-off URI for just the chosen image.
+  /// Requesting a permission here used to break every gallery pick on Android
+  /// 13+: the SDK level was parsed out of `Platform.operatingSystemVersion`,
+  /// which on Android is the kernel string and never contains `API <n>`, so
+  /// it always read 0 and fell back to `Permission.storage` -- silently denied
+  /// to apps targeting API 33+, with no dialog and no error.
   Future<bool> requestPhotosPermission(BuildContext context) async {
-    Permission permission = Permission.photos;
-
-    if (Platform.isAndroid) {
-      final sdkInt = _getAndroidSdkInt();
-      if (sdkInt < 33) {
-        permission = Permission.storage;
-      }
-    }
+    if (Platform.isAndroid) return true;
 
     return _handlePermissionRequest(
       context,
-      permission,
+      Permission.photos,
       'Storage Access Required',
       'We need access to your photos to choose memory cards and backgrounds.',
       Icons.photo_library_rounded,
     );
-  }
-
-  int _getAndroidSdkInt() {
-    try {
-      final versionString = Platform.operatingSystemVersion;
-      final apiMatch = RegExp(r'API\s+(\d+)').firstMatch(versionString);
-      if (apiMatch != null) {
-        return int.parse(apiMatch.group(1)!);
-      }
-    } catch (e) {
-      debugPrint(
-        'PermissionService: could not parse the Android SDK int from the OS version string: $e',
-      );
-    }
-    return 0;
   }
 
   Future<bool> requestNotificationPermission(BuildContext context) async {

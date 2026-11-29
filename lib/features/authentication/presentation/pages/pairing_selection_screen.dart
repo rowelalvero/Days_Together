@@ -7,6 +7,7 @@ import 'package:days_together/features/relationship/session_controller.dart';
 import 'package:days_together/features/relationship/workspace_controller.dart';
 import 'package:days_together/app/router/route_names.dart';
 import 'package:days_together/shared/widgets/safe_loading_dialog.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 class PairingSelectionScreen extends ConsumerStatefulWidget {
   const PairingSelectionScreen({super.key});
@@ -202,7 +203,7 @@ class _PairingCard extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        child: GestureDetector(
+        child: PressableOpacity(
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),

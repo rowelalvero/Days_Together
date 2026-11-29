@@ -295,7 +295,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
               Text(
                 'Local Activity Timeline',
                 style: AppTypography.caption(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w500,
                   color: theme.textColor.withValues(alpha: 0.3),
                 ),
@@ -303,7 +303,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
               Text(
                 '${allActivities.length} total',
                 style: AppTypography.caption(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w500,
                   color: theme.textColor.withValues(alpha: 0.3),
                 ),
@@ -350,7 +350,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
         Text(
           'TIMELINE',
           style: AppTypography.caption(
-            fontSize: 8,
+            fontSize: 11,
             fontWeight: FontWeight.w800,
             color: theme.textColor.withValues(alpha: 0.38),
           ).copyWith(letterSpacing: 1.2),
@@ -475,7 +475,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
                                   Text(
                                     _formatRelativeTime(activity.timestamp),
                                     style: AppTypography.caption(
-                                      fontSize: 9,
+                                      fontSize: 11,
                                       color: theme.textColor.withValues(
                                         alpha: 0.3,
                                       ),

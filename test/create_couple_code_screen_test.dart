@@ -86,11 +86,38 @@ void main() {
       expect(find.text('Copy Recovery Code'), findsOneWidget);
       expect(find.text('Continue'), findsOneWidget);
 
+      // Enabled from the start (ui-ux-pro-max "submit button not
+      // pre-disabled"): an early tap explains what is missing instead.
       final continueButton = tester.widget<ElevatedButton>(
         find.widgetWithText(ElevatedButton, 'Continue'),
       );
-      expect(continueButton.onPressed, isNull);
+      expect(continueButton.onPressed, isNotNull);
     });
+
+    testWidgets(
+      'Continue before confirming the recovery code shows a reminder and stays',
+      (tester) async {
+        final session = CoupleSession();
+        await _pump(tester, session: session);
+
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.textContaining('saved my recovery code” above to continue'),
+          findsOneWidget,
+        );
+        expect(find.text('Save your recovery code to continue.'), findsNothing);
+        expect(find.text('Invite your partner'), findsOneWidget);
+        expect(find.text('XYZ-000'), findsOneWidget);
+        expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+
+        // Ticking the box clears the reminder.
+        await tester.tap(find.byType(Checkbox));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('above to continue'), findsNothing);
+      },
+    );
 
     testWidgets('copying the code shows a confirmation, then reverts', (
       tester,
@@ -123,21 +150,20 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     });
 
-    testWidgets(
-      'checking the recovery confirmation enables the continue button',
-      (tester) async {
-        await _pump(tester);
+    testWidgets('checking the recovery confirmation hides the reminder', (
+      tester,
+    ) async {
+      await _pump(tester);
 
-        await tester.tap(find.byType(Checkbox));
-        await tester.pumpAndSettle();
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
 
-        final continueButton = tester.widget<ElevatedButton>(
-          find.widgetWithText(ElevatedButton, 'Continue'),
-        );
-        expect(continueButton.onPressed, isNotNull);
-        expect(find.text('Save your recovery code to continue.'), findsNothing);
-      },
-    );
+      final continueButton = tester.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, 'Continue'),
+      );
+      expect(continueButton.onPressed, isNotNull);
+      expect(find.text('Save your recovery code to continue.'), findsNothing);
+    });
 
     testWidgets(
       'tapping Continue clears the recovery code and moves to Genesis',

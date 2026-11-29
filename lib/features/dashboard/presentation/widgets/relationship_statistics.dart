@@ -119,7 +119,7 @@ class RelationshipStatistics extends ConsumerWidget {
                   Text(
                     'METRICS SYNC',
                     style: AppTypography.caption(
-                      fontSize: 8,
+                      fontSize: 11,
                       fontWeight: FontWeight.w800,
                       color: theme.textColor.withValues(alpha: 0.38),
                     ).copyWith(letterSpacing: 1.2),

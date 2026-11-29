@@ -60,7 +60,7 @@ class LoveChatBentoCard extends StatelessWidget {
                           child: Text(
                             'CHAT',
                             style: AppTypography.cardCategory(
-                              fontSize: 8.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: theme.accentTextColor,
                             ).copyWith(letterSpacing: 0.5),
@@ -114,7 +114,7 @@ class LoveChatBentoCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.captionMono(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: theme.textColor.withValues(alpha: 0.35),
                               fontWeight: FontWeight.w500,
                             ),
@@ -126,7 +126,7 @@ class LoveChatBentoCard extends StatelessWidget {
                             Text(
                               'Chat Now',
                               style: AppTypography.button(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: theme.accentTextColor,
                               ),
@@ -186,7 +186,7 @@ class LoveChatBentoCard extends StatelessWidget {
               Text(
                 isMe ? 'You' : latest.senderName,
                 style: AppTypography.caption(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.bold,
                   color: theme.secondaryTextColor,
                 ),

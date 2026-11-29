@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The 5-emoji mood picker in [EditItemDialog]. Extracted from its
 /// `_buildMoodSelector` (Migration audit item 6).
@@ -41,7 +42,7 @@ class EditItemMoodSelector extends StatelessWidget {
               child: Semantics(
                 button: true,
                 selected: isSelected,
-                child: GestureDetector(
+                child: PressableOpacity(
                   onTap: () => onMoodSelected(m),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),

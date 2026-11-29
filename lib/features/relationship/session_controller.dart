@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:days_together/features/relationship/session_state.dart';
 import 'package:days_together/core/session/couple_session.dart';
+import 'package:days_together/core/network/auth_service.dart'
+    show authErrorMessage;
 
 /// Owns a Riverpod-native read+write surface over `CoupleSession`'s
 /// identity/session-lifecycle fields (`isInitialized`, `userId`, `coupleId`,
@@ -19,6 +21,9 @@ import 'package:days_together/core/session/couple_session.dart';
 /// logged-out ones -- there is no screen-lifetime or couple-scoping reason
 /// to ever tear it down.
 class SessionController extends Notifier<SessionState> {
+  /// A sign-in/sign-up failure as user-facing text (see authErrorMessage).
+  static String describeAuthError(Object error) => authErrorMessage(error);
+
   @override
   SessionState build() => const SessionState();
 
@@ -68,7 +73,8 @@ class SessionController extends Notifier<SessionState> {
   Future<void> deleteAccount() =>
       ref.read(coupleSessionProvider).deleteAccount();
 
-  Future<void> signUpWithEmail(String email, String password) =>
+  /// True when the new account must confirm its email before signing in.
+  Future<bool> signUpWithEmail(String email, String password) =>
       ref.read(coupleSessionProvider).signUpWithEmail(email, password);
 
   Future<void> signInWithEmail(String email, String password) =>

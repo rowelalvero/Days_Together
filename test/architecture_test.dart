@@ -359,7 +359,6 @@ void main() {
           // provably-safe conversion couldn't be made -- see the inline
           // comments at each site for the specific redirect-fight risk):
           'lib/features/authentication/presentation/pages/create_couple_code_screen.dart',
-          'lib/features/authentication/presentation/pages/recover_relationship_screen.dart',
         };
         final violations = <String>[];
         for (final file in _dartFilesUnder('lib')) {
