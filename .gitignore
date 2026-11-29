@@ -55,3 +55,6 @@ service-account.json
 
 # graphify knowledge graph output (any level)
 graphify-out/
+
+# Node (Playwright tooling)
+node_modules/
