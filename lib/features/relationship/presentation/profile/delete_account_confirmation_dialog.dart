@@ -116,7 +116,7 @@ class _DeleteAccountConfirmationDialogState
                 Text(
                   _error!,
                   style: AppTypography.body(
-                    color: Colors.redAccent,
+                    color: theme.errorTextColor,
                     fontSize: 13,
                   ),
                   textAlign: TextAlign.center,
@@ -145,7 +145,7 @@ class _DeleteAccountConfirmationDialogState
                       child: ElevatedButton(
                         onPressed: _deleteAccount,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.redAccent,
+                          backgroundColor: LoveStorySemantic.errorFill,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),

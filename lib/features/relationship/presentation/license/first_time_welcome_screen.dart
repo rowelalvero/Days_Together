@@ -97,7 +97,11 @@ class FirstTimeLicenseWelcomeScreen extends ConsumerWidget {
                                 style: AppTypography.body(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: const Color(0xFFD4AF37),
+                                  // License gold, deepened where it falls short of 4.5:1
+                                  // (1.9:1 on Keepsake Paper).
+                                  color: theme.readableText(
+                                    const Color(0xFFD4AF37),
+                                  ),
                                 ).copyWith(letterSpacing: 2),
                               ),
                             ],

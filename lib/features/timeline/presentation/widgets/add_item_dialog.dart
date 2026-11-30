@@ -79,7 +79,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
             child: Text(
               'Discard',
               style: AppTypography.body(
-                color: theme.semantic.error,
+                color: theme.errorTextColor,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -256,9 +256,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
                                 Text(
                                   'No photo selected',
                                   style: AppTypography.bodyMedium(
-                                    color: theme.textColor.withValues(
-                                      alpha: 0.3,
-                                    ),
+                                    color: theme.secondaryTextColor,
                                     fontSize: 12,
                                   ),
                                 ),

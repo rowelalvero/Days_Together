@@ -8,6 +8,7 @@ import 'package:days_together/features/authentication/presentation/widgets/googl
 import 'package:days_together/features/authentication/presentation/widgets/or_divider.dart';
 import 'package:days_together/features/relationship/session_controller.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
+import 'package:days_together/app/theme/theme_manager.dart';
 
 /// The combined sign-in/sign-up screen: email/password auth plus Google
 /// sign-in.
@@ -87,7 +88,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(SessionController.describeAuthError(e)),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: LoveStorySemantic.errorFill,
           ),
         );
       }
@@ -111,7 +112,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(SessionController.describeAuthError(e)),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: LoveStorySemantic.errorFill,
           ),
         );
       }

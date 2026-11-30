@@ -178,7 +178,7 @@ class _CreateCoupleCodeScreenState extends ConsumerState<CreateCoupleCodeScreen>
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: theme.semantic.error),
+            style: TextButton.styleFrom(foregroundColor: theme.errorTextColor),
             child: const Text('Cancel workspace'),
           ),
         ],
@@ -238,7 +238,7 @@ class _CreateCoupleCodeScreenState extends ConsumerState<CreateCoupleCodeScreen>
                           ? FontWeight.w600
                           : FontWeight.normal,
                       color: _showSaveReminder
-                          ? Colors.redAccent
+                          ? theme.errorTextColor
                           : theme.textColor.withValues(alpha: 0.75),
                     ),
                   ),

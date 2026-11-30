@@ -141,9 +141,7 @@ class BucketListBentoCard extends StatelessWidget {
                                       style: AppTypography.captionMono(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
-                                        color: theme.textColor.withValues(
-                                          alpha: 0.35,
-                                        ),
+                                        color: theme.secondaryTextColor,
                                       ),
                                     ),
                                     Text(
@@ -183,9 +181,7 @@ class BucketListBentoCard extends StatelessWidget {
                                   style: AppTypography.captionMono(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: theme.textColor.withValues(
-                                      alpha: 0.35,
-                                    ),
+                                    color: theme.secondaryTextColor,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -228,7 +224,7 @@ class BucketListBentoCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.captionMono(
                               fontSize: 11,
-                              color: theme.textColor.withValues(alpha: 0.35),
+                              color: theme.secondaryTextColor,
                             ).copyWith(fontWeight: FontWeight.w500),
                           ),
                         ),

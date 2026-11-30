@@ -495,7 +495,7 @@ class _NoteitScreenState extends ConsumerState<NoteitScreen>
             child: Text(
               'Clear',
               style: AppTypography.button(
-                color: theme.semantic.error,
+                color: theme.errorTextColor,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -643,7 +643,7 @@ class _NoteitScreenState extends ConsumerState<NoteitScreen>
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('Failed to send: ${result.failure.message}'),
-                backgroundColor: theme.semantic.error,
+                backgroundColor: LoveStorySemantic.errorFill,
               ),
             );
           }
@@ -654,7 +654,7 @@ class _NoteitScreenState extends ConsumerState<NoteitScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to send: $e'),
-            backgroundColor: theme.semantic.error,
+            backgroundColor: LoveStorySemantic.errorFill,
           ),
         );
       }
@@ -897,7 +897,7 @@ class _NoteitScreenState extends ConsumerState<NoteitScreen>
                           Text(
                             'Clear canvas',
                             style: AppTypography.body(
-                              color: theme.semantic.error,
+                              color: theme.errorTextColor,
                             ),
                           ),
                         ],
@@ -910,7 +910,7 @@ class _NoteitScreenState extends ConsumerState<NoteitScreen>
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: theme.accentColor,
-          labelColor: theme.accentColor,
+          labelColor: theme.accentTextColor,
           unselectedLabelColor: theme.textColor.withValues(alpha: 0.75),
           indicatorSize: TabBarIndicatorSize.label,
           dividerColor: Colors.transparent,

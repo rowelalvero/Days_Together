@@ -70,7 +70,7 @@ class _DangerZoneDivider extends StatelessWidget {
                 style: AppTypography.captionMono(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Colors.redAccent,
+                  color: theme.errorTextColor,
                 ).copyWith(letterSpacing: 1.5),
               ),
             ],
@@ -111,7 +111,7 @@ class _UnlinkButton extends StatelessWidget {
         child: Text(
           'Unlink Relationship',
           style: AppTypography.body(
-            color: Colors.redAccent,
+            color: theme.errorTextColor,
             fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
@@ -145,7 +145,7 @@ class _DeleteAccountButton extends StatelessWidget {
         child: Text(
           'Delete Account',
           style: AppTypography.body(
-            color: Colors.redAccent,
+            color: theme.errorTextColor,
             fontWeight: FontWeight.w600,
             fontSize: 14,
           ),

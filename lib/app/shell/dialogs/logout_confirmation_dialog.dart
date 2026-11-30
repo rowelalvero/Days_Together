@@ -54,7 +54,7 @@ class LogoutConfirmationDialog extends StatelessWidget {
             onConfirm();
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: theme.semantic.error,
+            backgroundColor: LoveStorySemantic.errorFill,
             foregroundColor: Colors.white,
             elevation: 0,
             shape: RoundedRectangleBorder(

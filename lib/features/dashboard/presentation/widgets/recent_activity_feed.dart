@@ -260,7 +260,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
                       'Activities will appear here as you use the app',
                       style: AppTypography.caption(
                         fontSize: 11,
-                        color: theme.textColor.withValues(alpha: 0.25),
+                        color: theme.secondaryTextColor,
                       ),
                     ),
                   ],
@@ -304,7 +304,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
                 style: AppTypography.caption(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
-                  color: theme.textColor.withValues(alpha: 0.3),
+                  color: theme.secondaryTextColor,
                 ),
               ),
               Text(
@@ -312,7 +312,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
                 style: AppTypography.caption(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
-                  color: theme.textColor.withValues(alpha: 0.3),
+                  color: theme.secondaryTextColor,
                 ),
               ),
             ],
@@ -352,7 +352,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
           style: AppTypography.caption(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: theme.textColor.withValues(alpha: 0.38),
+            color: theme.secondaryTextColor,
           ),
         ),
       ],
@@ -461,9 +461,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
                                     _formatRelativeTime(activity.timestamp),
                                     style: AppTypography.caption(
                                       fontSize: 11,
-                                      color: theme.textColor.withValues(
-                                        alpha: 0.3,
-                                      ),
+                                      color: theme.secondaryTextColor,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),

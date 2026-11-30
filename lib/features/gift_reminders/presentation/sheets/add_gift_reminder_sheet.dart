@@ -273,7 +273,7 @@ class _AddGiftReminderSheetState extends ConsumerState<AddGiftReminderSheet> {
                                       : _selectedTime!.format(context),
                                   style: AppTypography.body(
                                     color: _selectedDate == null
-                                        ? theme.textColor.withValues(alpha: 0.3)
+                                        ? theme.secondaryTextColor
                                         : theme.textColor,
                                     fontSize: 14,
                                   ),

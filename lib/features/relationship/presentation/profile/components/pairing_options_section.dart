@@ -317,7 +317,7 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
                 Text(
                   _errorMessage!,
                   style: AppTypography.body(
-                    color: Colors.redAccent,
+                    color: theme.errorTextColor,
                     fontSize: 13,
                   ),
                 ),

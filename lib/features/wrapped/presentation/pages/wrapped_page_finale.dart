@@ -206,7 +206,9 @@ class _WrappedPageFinaleState extends State<WrappedPageFinale>
                               : const Icon(Icons.share_rounded, size: 18),
                           label: Text(_isSharing ? 'Sharing…' : 'Share Story'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF43F5E),
+                            // Wrapped's rose (0xFFF43F5E) deepened so the
+                            // white label reads at 4.5:1 (it was 3.7:1).
+                            backgroundColor: const Color(0xFFD53753),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             elevation: 0,

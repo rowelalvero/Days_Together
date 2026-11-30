@@ -354,7 +354,7 @@ class ChatBubble extends StatelessWidget {
                     DateFormat('MM/dd h:mm a').format(message.createdAt),
                     style: AppTypography.caption(
                       fontSize: 11,
-                      color: theme.textColor.withValues(alpha: 0.3),
+                      color: theme.secondaryTextColor,
                     ),
                   ),
                 ],
@@ -399,7 +399,7 @@ class ChatBubble extends StatelessWidget {
                       DateFormat('h:mm a').format(message.createdAt),
                       style: AppTypography.caption(
                         fontSize: 11,
-                        color: theme.textColor.withValues(alpha: 0.38),
+                        color: theme.secondaryTextColor,
                       ),
                     ),
                   )

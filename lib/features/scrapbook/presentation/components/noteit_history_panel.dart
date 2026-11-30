@@ -243,7 +243,7 @@ Future<bool> confirmNoteitDelete(
           child: Text(
             'Delete',
             style: AppTypography.button(
-              color: theme.semantic.error,
+              color: theme.errorTextColor,
               fontWeight: FontWeight.w600,
             ),
           ),

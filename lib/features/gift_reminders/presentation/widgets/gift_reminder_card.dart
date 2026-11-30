@@ -109,7 +109,7 @@ class GiftReminderCard extends StatelessWidget {
                       fontSize: 20,
                       color: reminder.isEnabled
                           ? Colors.white
-                          : theme.textColor.withValues(alpha: 0.24),
+                          : theme.disabledTextColor,
                     ),
                   ),
                 ),
@@ -124,7 +124,7 @@ class GiftReminderCard extends StatelessWidget {
                             AppTypography.body(
                               color: reminder.isEnabled
                                   ? theme.textColor
-                                  : theme.textColor.withValues(alpha: 0.38),
+                                  : theme.disabledTextColor,
                               fontWeight: FontWeight.w600,
                               fontSize: 16,
                             ).copyWith(
@@ -139,7 +139,7 @@ class GiftReminderCard extends StatelessWidget {
                         style: AppTypography.caption(
                           color: reminder.isEnabled
                               ? theme.secondaryTextColor
-                              : theme.textColor.withValues(alpha: 0.24),
+                              : theme.disabledTextColor,
                           fontSize: 12,
                         ),
                       ),
@@ -178,9 +178,9 @@ class GiftReminderCard extends StatelessWidget {
                     style: AppTypography.caption(
                       color: reminder.isEnabled
                           ? (daysLeft <= 14
-                                ? theme.semantic.error
-                                : theme.accentColor)
-                          : theme.textColor.withValues(alpha: 0.3),
+                                ? theme.errorTextColor
+                                : theme.accentTextColor)
+                          : theme.disabledTextColor,
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),

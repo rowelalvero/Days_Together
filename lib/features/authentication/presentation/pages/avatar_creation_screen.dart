@@ -12,6 +12,7 @@ import 'package:days_together/features/authentication/presentation/widgets/compl
 import 'package:days_together/features/authentication/presentation/widgets/name_field.dart';
 import 'package:days_together/core/constants/profile_defaults.dart';
 import 'package:days_together/core/permissions/permission_service.dart';
+import 'package:days_together/app/theme/theme_manager.dart';
 
 /// Onboarding screen where a new user picks an avatar and enters their
 /// name.
@@ -201,7 +202,7 @@ class _AvatarCreationScreenState extends ConsumerState<AvatarCreationScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to complete setup: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: LoveStorySemantic.errorFill,
           ),
         );
       }

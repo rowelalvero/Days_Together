@@ -77,7 +77,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
             style: AppTypography.caption(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: widget.theme.textColor.withValues(alpha: 0.35),
+              color: widget.theme.secondaryTextColor,
             ),
           ),
         ],
@@ -176,7 +176,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
                       style: AppTypography.caption(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: widget.theme.textColor.withValues(alpha: 0.35),
+                        color: widget.theme.secondaryTextColor,
                       ),
                     ),
                   ],
@@ -200,7 +200,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
                       style: AppTypography.caption(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: widget.theme.textColor.withValues(alpha: 0.35),
+                        color: widget.theme.secondaryTextColor,
                       ),
                     ),
                   ],

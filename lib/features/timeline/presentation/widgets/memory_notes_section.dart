@@ -542,7 +542,7 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
                 ),
                 title: Text(
                   'Delete Note',
-                  style: AppTypography.body(color: theme.semantic.error),
+                  style: AppTypography.body(color: theme.errorTextColor),
                 ),
                 onTap: () {
                   provider.deleteCommentFromItem(widget.item.id, note.id);

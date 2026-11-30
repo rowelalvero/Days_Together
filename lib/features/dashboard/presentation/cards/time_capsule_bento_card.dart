@@ -192,9 +192,7 @@ class TimeCapsuleBentoCard extends StatelessWidget {
                                           style: AppTypography.captionMono(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600,
-                                            color: theme.textColor.withValues(
-                                              alpha: 0.35,
-                                            ),
+                                            color: theme.secondaryTextColor,
                                           ),
                                         ),
                                       ],
@@ -220,7 +218,7 @@ class TimeCapsuleBentoCard extends StatelessWidget {
                           '$sealedCount Sealed Lockboxes',
                           style: AppTypography.button(
                             fontSize: 11,
-                            color: theme.textColor.withValues(alpha: 0.35),
+                            color: theme.secondaryTextColor,
                             fontWeight: FontWeight.w500,
                           ),
                         ),

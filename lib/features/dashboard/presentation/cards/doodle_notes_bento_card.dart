@@ -150,9 +150,7 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.captionMono(
                               fontSize: 11,
-                              color: widget.theme.textColor.withValues(
-                                alpha: 0.35,
-                              ),
+                              color: widget.theme.secondaryTextColor,
                               fontWeight: FontWeight.w500,
                             ),
                           ),

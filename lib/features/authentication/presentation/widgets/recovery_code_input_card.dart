@@ -109,7 +109,10 @@ class RecoveryCodeInputCard extends StatelessWidget {
                 color: theme.secondaryTextColor,
                 fontSize: 14,
               ),
-              errorStyle: AppTypography.body(color: error, fontSize: 13),
+              errorStyle: AppTypography.body(
+                color: theme.errorTextColor,
+                fontSize: 13,
+              ),
               errorMaxLines: 3,
               border: border(theme.textColor.withValues(alpha: 0.18)),
               enabledBorder: border(

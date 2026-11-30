@@ -88,7 +88,7 @@ class MoodLoggerCard extends StatelessWidget {
                   style: AppTypography.caption(
                     color: (currentScore.toInt() == i + 1)
                         ? theme.textColor
-                        : theme.textColor.withValues(alpha: 0.38),
+                        : theme.secondaryTextColor,
                     fontWeight: (currentScore.toInt() == i + 1)
                         ? FontWeight.w600
                         : FontWeight.normal,

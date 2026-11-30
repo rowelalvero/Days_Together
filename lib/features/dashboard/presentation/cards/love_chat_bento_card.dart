@@ -115,7 +115,7 @@ class LoveChatBentoCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.captionMono(
                               fontSize: 11,
-                              color: theme.textColor.withValues(alpha: 0.35),
+                              color: theme.secondaryTextColor,
                               fontWeight: FontWeight.w500,
                             ),
                           ),

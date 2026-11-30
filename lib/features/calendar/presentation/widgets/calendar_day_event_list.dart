@@ -94,7 +94,7 @@ class CalendarDayEventList extends ConsumerWidget {
                 child: Text(
                   'No events for this day.',
                   style: AppTypography.body(
-                    color: theme.textColor.withValues(alpha: 0.3),
+                    color: theme.secondaryTextColor,
                   ).copyWith(fontStyle: FontStyle.italic),
                 ),
               ),

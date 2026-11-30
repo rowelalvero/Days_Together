@@ -253,7 +253,7 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to update profile image: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: LoveStorySemantic.errorFill,
             ),
           );
         }

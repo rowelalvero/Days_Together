@@ -124,7 +124,7 @@ class _HexColorInputState extends State<HexColorInput> {
                   _error!,
                   style: AppTypography.caption(
                     fontSize: 12,
-                    color: theme.semantic.error,
+                    color: theme.errorTextColor,
                   ),
                 ),
               ],

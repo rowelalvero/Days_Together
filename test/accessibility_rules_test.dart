@@ -7,10 +7,13 @@
 // "button". (The UI audit found 57 of 74 unlabeled.)
 //
 // Rule A2 -- text styles use the contrast-safe tokens. Inside a TextStyle
-// or AppTypography call, `textColor.withValues(alpha: 0.4-0.6)` and a bare
-// `accentColor` measured below 4.5:1 on several themes (2.2:1 at worst);
-// `secondaryTextColor` / `accentTextColor` are computed to meet it. Icons,
-// borders and fills keep the raw colors -- they aren't text.
+// or AppTypography call, `textColor.withValues(alpha: <0.7)` (0.6 is
+// 4.4:1 on Keepsake Paper, 0.3 under 2.5:1 everywhere), a bare
+// `accentColor`, and the raw semantic/red tones (the error red is 3.6:1 on
+// Keepsake Paper) all measured below 4.5:1; `secondaryTextColor`,
+// `accentTextColor`, `errorTextColor` and `readableText(...)` are computed
+// to meet it, and `disabledTextColor` marks intentionally faint disabled
+// text. Icons, borders and fills keep the raw colors -- they aren't text.
 //
 // Rule A3 -- every custom tap handler is accounted for in semantics. A
 // GestureDetector/InkWell/InkResponse with onTap must sit inside Semantics,
@@ -175,9 +178,14 @@ void main() {
     // branches of `color: cond ? x : y` (a ternary adds no parens, so its
     // innermost enclosing call is still the text style).
     final dimText = RegExp(
-      r'[\w.]*\btextColor\.withValues\(\s*alpha:\s*0?\.(4|45|5|55|6)\d*\s*,?\s*\)',
+      r'[\w.]*\btextColor\.withValues\(\s*alpha:\s*0?\.[0-6]\d*\s*,?\s*\)',
     );
     final bareAccent = RegExp(r'[\w.]*\baccentColor(?![\w.(])');
+    final rawStatus = RegExp(
+      r'[\w.]*\bsemantic\.(error|success|warning|info)(?![\w(])'
+      r'|\bLoveStorySemantic\.errorDefault\b'
+      r'|\bColors\.red(Accent)?\b',
+    );
     var textStyles = 0;
     final violations = <String>[];
     for (final file in _dartFilesUnder('lib')) {
@@ -188,6 +196,7 @@ void main() {
       for (final m in [
         ...dimText.allMatches(source),
         ...bareAccent.allMatches(source),
+        ...rawStatus.allMatches(source),
       ]) {
         if (textCall.hasMatch(_enclosingCallee(source, m.start))) {
           final line = '\n'.allMatches(source.substring(0, m.start)).length + 1;
@@ -202,7 +211,9 @@ void main() {
       isEmpty,
       reason:
           'Text colored with a low-contrast theme color -- use '
-          'theme.secondaryTextColor or theme.accentTextColor: $violations',
+          'theme.secondaryTextColor, accentTextColor, errorTextColor, '
+          'readableText(...) or (disabled only) disabledTextColor: '
+          '$violations',
     );
   });
 

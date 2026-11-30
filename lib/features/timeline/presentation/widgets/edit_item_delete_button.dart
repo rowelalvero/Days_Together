@@ -71,7 +71,7 @@ class EditItemDeleteButton extends StatelessWidget {
         label: Text(
           'Delete Memory',
           style: AppTypography.bodyLarge(
-            color: theme.semantic.error,
+            color: theme.errorTextColor,
             fontWeight: FontWeight.w600,
           ),
         ),

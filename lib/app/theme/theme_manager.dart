@@ -281,6 +281,12 @@ class LoveStorySemantic {
   /// scope (it matches every theme's [error]).
   static const Color errorDefault = Color(0xFFE5484D);
 
+  /// A red fill behind white text (destructive buttons, error snackbars).
+  /// [errorDefault] darkened ~10%: white on it is 4.7:1, where white on
+  /// [errorDefault] is 3.9:1, on `Colors.red` 3.7:1 and on
+  /// `Colors.redAccent` 3.2:1. Theme-independent, since the ink is white.
+  static const Color errorFill = Color(0xFFCF4146);
+
   const LoveStorySemantic({
     this.success = const Color(0xFF4CC38A),
     this.warning = const Color(0xFFE0A040),
@@ -357,6 +363,22 @@ class LoveStoryTheme extends ThemeExtension<LoveStoryTheme> {
   /// Fills, icons and borders keep using [accentColor] itself.
   Color get accentTextColor =>
       ThemeContrast.readable(accentColor, _textSurfaces, toward: textColor);
+
+  /// [LoveStorySemantic.error] for text (error messages, destructive
+  /// actions). The raw red is 3.6:1 on Keepsake Paper and ~4.2:1 on the
+  /// dark themes; fills, borders and icons keep using the raw tone.
+  Color get errorTextColor => readableText(semantic.error);
+
+  /// Any status color ([semantic] success/warning/info, a category color)
+  /// for text: unchanged where it already reads at 4.5:1, deepened toward
+  /// [textColor] where it doesn't.
+  Color readableText(Color color) =>
+      ThemeContrast.readable(color, _textSurfaces, toward: textColor);
+
+  /// Text in a disabled or switched-off state. Deliberately faint and
+  /// exempt from the 4.5:1 rule (WCAG 1.4.3 excludes inactive components);
+  /// anything a user should read uses [secondaryTextColor] instead.
+  Color get disabledTextColor => textColor.withValues(alpha: 0.38);
 
   @override
   LoveStoryTheme copyWith({

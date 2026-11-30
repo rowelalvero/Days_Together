@@ -122,7 +122,7 @@ class DailyMoodBentoCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.captionMono(
                               fontSize: 11,
-                              color: theme.textColor.withValues(alpha: 0.35),
+                              color: theme.secondaryTextColor,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -216,7 +216,7 @@ class DailyMoodBentoCard extends StatelessWidget {
               style: AppTypography.cardCategory(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: theme.textColor.withValues(alpha: 0.35),
+                color: theme.secondaryTextColor,
               ),
             ),
             const SizedBox(height: 4),
@@ -270,7 +270,7 @@ class DailyMoodBentoCard extends StatelessWidget {
               style: AppTypography.cardCategory(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: theme.textColor.withValues(alpha: 0.35),
+                color: theme.secondaryTextColor,
               ),
             ),
             const SizedBox(height: 4),

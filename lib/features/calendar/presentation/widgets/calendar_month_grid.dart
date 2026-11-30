@@ -74,7 +74,7 @@ class CalendarMonthGrid extends ConsumerWidget {
                   (d) => Text(
                     d,
                     style: AppTypography.caption(
-                      color: theme.textColor.withValues(alpha: 0.38),
+                      color: theme.secondaryTextColor,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),

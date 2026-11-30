@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:days_together/features/relationship/presentation/license/flippable_license_preview.dart';
 import 'package:days_together/features/relationship/profile_controller.dart';
 import 'package:days_together/features/relationship/workspace_controller.dart';
-import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 
 /// A pinch-to-zoom, tap-to-flip enlarged view of one partner's license
@@ -66,11 +65,9 @@ class EnlargedLicenseDialog extends ConsumerWidget {
             style: AppTypography.body(
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              color: ref
-                  .watch(themeControllerProvider)
-                  .currentLoveTheme
-                  .textColor
-                  .withValues(alpha: 0.7),
+              // Drawn on the dialog's dark barrier, not the page: theme
+              // ink is near-black on Keepsake Paper (2.5:1 there).
+              color: Colors.white,
             ),
           ),
         ],

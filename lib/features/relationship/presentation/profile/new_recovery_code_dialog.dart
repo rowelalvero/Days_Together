@@ -115,7 +115,7 @@ class _NewRecoveryCodeDialogState extends ConsumerState<NewRecoveryCodeDialog> {
               child: Text(
                 'This code will not be shown again',
                 style: AppTypography.caption(
-                  color: LoveStorySemantic.errorDefault,
+                  color: theme.errorTextColor,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),

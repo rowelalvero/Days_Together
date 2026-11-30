@@ -151,7 +151,7 @@ class EmotionalMapBentoCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.captionMono(
                               fontSize: 11,
-                              color: theme.textColor.withValues(alpha: 0.35),
+                              color: theme.secondaryTextColor,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -204,7 +204,7 @@ class EmotionalMapBentoCard extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppTypography.caption(
             fontSize: 11,
-            color: theme.textColor.withValues(alpha: 0.38),
+            color: theme.secondaryTextColor,
           ).copyWith(fontStyle: FontStyle.italic),
         ),
       );

@@ -248,7 +248,7 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
                                         ).format(_selectedDate!),
                                   style: AppTypography.body(
                                     color: _selectedDate == null
-                                        ? theme.textColor.withValues(alpha: 0.3)
+                                        ? theme.secondaryTextColor
                                         : theme.textColor,
                                     fontSize: 14,
                                   ),
@@ -320,9 +320,7 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
                                         : _selectedTime!.format(context),
                                     style: AppTypography.body(
                                       color: _selectedTime == null
-                                          ? theme.textColor.withValues(
-                                              alpha: 0.3,
-                                            )
+                                          ? theme.secondaryTextColor
                                           : theme.textColor,
                                       fontSize: 14,
                                     ),

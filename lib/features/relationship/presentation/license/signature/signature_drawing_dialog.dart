@@ -80,7 +80,7 @@ class _SignatureDrawingDialogState extends State<SignatureDrawingDialog> {
               'Clear',
 
               style: AppTypography.body(
-                color: Colors.redAccent,
+                color: widget.theme.errorTextColor,
                 fontWeight: FontWeight.w600,
               ),
             ),

@@ -204,7 +204,7 @@ class _ProfileAvatarPlaceholder extends StatelessWidget {
           style: AppTypography.body(
             fontSize: 15,
             fontWeight: FontWeight.w500,
-            color: theme.textColor.withValues(alpha: 0.38),
+            color: theme.secondaryTextColor,
           ),
         ),
       ],

@@ -62,7 +62,7 @@ class MoodChartCard extends StatelessWidget {
                 'Log your mood for a few days to see the trend',
                 textAlign: TextAlign.center,
                 style: AppTypography.body(
-                  color: theme.textColor.withValues(alpha: 0.38),
+                  color: theme.secondaryTextColor,
                   fontSize: 13,
                 ).copyWith(fontStyle: FontStyle.italic),
               ),
@@ -89,7 +89,7 @@ class MoodChartCard extends StatelessWidget {
                           return Text(
                             value.toInt().toString(),
                             style: AppTypography.caption(
-                              color: theme.textColor.withValues(alpha: 0.3),
+                              color: theme.secondaryTextColor,
                               fontWeight: FontWeight.w600,
                               fontSize: 10,
                             ),
@@ -112,7 +112,7 @@ class MoodChartCard extends StatelessWidget {
                               child: Text(
                                 DateFormat('MM/dd').format(date),
                                 style: AppTypography.caption(
-                                  color: theme.textColor.withValues(alpha: 0.3),
+                                  color: theme.secondaryTextColor,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 9,
                                 ),

@@ -17,6 +17,11 @@ class ChatMessageActionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // No theme is passed in; read the active one from the app's
+    // ThemeExtension (the raw red falls short of 4.5:1 as text).
+    final errorText =
+        Theme.of(context).extension<LoveStoryTheme>()?.errorTextColor ??
+        LoveStorySemantic.errorDefault;
     return GlassContainer(
       borderRadius: 16,
       opacity: 0.15,
@@ -33,9 +38,7 @@ class ChatMessageActionsSheet extends StatelessWidget {
               ),
               title: Text(
                 'Delete Message',
-                style: AppTypography.body(
-                  color: LoveStorySemantic.errorDefault,
-                ),
+                style: AppTypography.body(color: errorText),
               ),
               onTap: () {
                 onDelete();

@@ -133,6 +133,20 @@ void main() {
           worst(theme.accentTextColor, theme),
           greaterThanOrEqualTo(ThemeContrast.minBodyText),
         );
+        expect(
+          worst(theme.errorTextColor, theme),
+          greaterThanOrEqualTo(ThemeContrast.minBodyText),
+        );
+        for (final status in [
+          theme.semantic.success,
+          theme.semantic.warning,
+          theme.semantic.info,
+        ]) {
+          expect(
+            worst(theme.readableText(status), theme),
+            greaterThanOrEqualTo(ThemeContrast.minBodyText),
+          );
+        }
         // Still visibly secondary: never the full-strength text color.
         expect(theme.secondaryTextColor.a, lessThan(1.0));
       });

@@ -53,7 +53,7 @@ class TopicCardBack extends StatelessWidget {
           TextButton(
             child: Text(
               'Delete',
-              style: AppTypography.button(color: theme.semantic.error),
+              style: AppTypography.button(color: theme.errorTextColor),
             ),
             onPressed: () {
               Navigator.pop(ctx);

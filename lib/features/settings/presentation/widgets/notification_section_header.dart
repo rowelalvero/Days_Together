@@ -29,7 +29,7 @@ class NotificationSectionHeader extends StatelessWidget {
       child: Text(
         title.toUpperCase(),
         style: AppTypography.caption(
-          color: theme.textColor.withValues(alpha: 0.3),
+          color: theme.secondaryTextColor,
           fontSize: 11,
           fontWeight: FontWeight.w600,
         ),

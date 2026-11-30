@@ -150,7 +150,7 @@ class _RelationshipLicenseScreenState
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to update avatar: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: LoveStorySemantic.errorFill,
             ),
           );
         }
@@ -411,7 +411,7 @@ class _RelationshipLicenseScreenState
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Enter your name first'),
-              backgroundColor: Colors.redAccent,
+              backgroundColor: LoveStorySemantic.errorFill,
             ),
           );
           return;

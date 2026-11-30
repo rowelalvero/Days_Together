@@ -258,9 +258,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                                 fontWeight: FontWeight.w700,
                                 color: isSelected
                                     ? widget.theme.textColor
-                                    : widget.theme.textColor.withValues(
-                                        alpha: 0.3,
-                                      ),
+                                    : widget.theme.secondaryTextColor,
                               ),
                             ),
                           ),
@@ -307,7 +305,9 @@ class _MilestoneCardState extends State<MilestoneCard> {
                             style: AppTypography.body(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
-                              color: widget.theme.semantic.success,
+                              color: widget.theme.readableText(
+                                widget.theme.semantic.success,
+                              ),
                             ),
                           ),
                         ],
@@ -416,7 +416,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                         style: AppTypography.body(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: widget.theme.textColor.withValues(alpha: 0.3),
+                          color: widget.theme.secondaryTextColor,
                         ),
                       ),
                     ],

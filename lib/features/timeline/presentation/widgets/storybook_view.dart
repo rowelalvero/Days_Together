@@ -72,7 +72,7 @@ class _StorybookViewState extends ConsumerState<StorybookView> {
         child: Text(
           'No chapters written yet.',
           style: AppTypography.body(
-            color: theme.textColor.withValues(alpha: 0.3),
+            color: theme.secondaryTextColor,
             fontSize: 16,
           ),
         ),
@@ -93,7 +93,7 @@ class _StorybookViewState extends ConsumerState<StorybookView> {
             : theme.textColor.withValues(alpha: 0.7);
         final cardMutedTextColor = hasImage
             ? Colors.white54
-            : theme.textColor.withValues(alpha: 0.54);
+            : theme.secondaryTextColor;
 
         // Calculate card scale and translation offset for tactile transition
         double difference = index - _currentPageValue;

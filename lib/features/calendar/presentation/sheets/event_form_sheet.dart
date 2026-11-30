@@ -411,7 +411,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                               : _selectedTime!.format(context),
                           style: AppTypography.body(
                             color: _selectedTime == null
-                                ? theme.textColor.withValues(alpha: 0.3)
+                                ? theme.secondaryTextColor
                                 : theme.textColor,
                           ),
                         ),
@@ -435,7 +435,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                       child: OutlinedButton(
                         onPressed: _delete,
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: theme.semantic.error,
+                          foregroundColor: theme.errorTextColor,
                           side: BorderSide(color: theme.semantic.error),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(15),

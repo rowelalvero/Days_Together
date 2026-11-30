@@ -31,6 +31,6 @@ InputDecoration authInputDecoration({
       borderRadius: BorderRadius.circular(16),
       borderSide: BorderSide(color: theme.accentColor, width: 1.5),
     ),
-    errorStyle: AppTypography.caption(color: Colors.redAccent),
+    errorStyle: AppTypography.caption(color: theme.errorTextColor),
   );
 }

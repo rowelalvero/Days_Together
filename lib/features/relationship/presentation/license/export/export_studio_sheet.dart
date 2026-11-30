@@ -94,7 +94,7 @@ class _ExportStudioBottomSheetState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to share: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: LoveStorySemantic.errorFill,
           ),
         );
       }
@@ -126,7 +126,7 @@ class _ExportStudioBottomSheetState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to save photo: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: LoveStorySemantic.errorFill,
           ),
         );
       }
@@ -327,7 +327,7 @@ class _ExportStudioBottomSheetState
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: widget.theme.accentColor,
+                      foregroundColor: widget.theme.accentTextColor,
                       side: BorderSide(
                         color: widget.theme.accentColor,
                         width: 2,
