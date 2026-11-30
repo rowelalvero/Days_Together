@@ -106,7 +106,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.text('✍️ Writing your love story...'), findsOneWidget);
+      expect(find.text('Writing your letter…'), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
@@ -130,7 +130,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.copy_rounded));
       await tester.pump();
 
-      expect(find.text('Copied to clipboard!'), findsOneWidget);
+      expect(find.text('Copied to clipboard'), findsOneWidget);
     });
 
     testWidgets(

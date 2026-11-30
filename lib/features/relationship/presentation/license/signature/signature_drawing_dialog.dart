@@ -52,7 +52,7 @@ class _SignatureDrawingDialogState extends State<SignatureDrawingDialog> {
           widget.title,
 
           style: AppTypography.heading(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: widget.theme.textColor,
           ),
         ),
@@ -81,7 +81,7 @@ class _SignatureDrawingDialogState extends State<SignatureDrawingDialog> {
 
               style: AppTypography.body(
                 color: Colors.redAccent,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -185,7 +185,7 @@ class _SignatureDrawingDialogState extends State<SignatureDrawingDialog> {
                     'Save Signature',
 
                     style: AppTypography.body(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       fontSize: 16,
                     ),
                   ),

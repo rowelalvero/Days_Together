@@ -62,7 +62,7 @@ class EnlargedLicenseDialog extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            '💡 Pinch to zoom • Tap card to flip',
+            'Pinch to zoom · Tap the card to flip it',
             style: AppTypography.body(
               fontSize: 13,
               fontWeight: FontWeight.w500,

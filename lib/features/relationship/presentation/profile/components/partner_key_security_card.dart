@@ -99,7 +99,7 @@ class _PartnerKeySecurityCardState
                       : 'Encryption safety number',
                   style: AppTypography.body(
                     color: theme.textColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
                 ),
@@ -134,7 +134,7 @@ class _PartnerKeySecurityCardState
                 style: AppTypography.bodyMono(
                   color: theme.textColor,
                   fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                 ).copyWith(letterSpacing: 1.5),
               );
             },

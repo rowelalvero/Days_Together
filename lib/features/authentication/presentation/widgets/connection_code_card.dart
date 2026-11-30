@@ -88,7 +88,7 @@ class ConnectionCodeCard extends StatelessWidget {
                             maxLines: 1,
                             style: AppTypography.bodyMono(
                               fontSize: 34,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w500,
                               color: theme.textColor,
                             ).copyWith(letterSpacing: 4),
                           ),

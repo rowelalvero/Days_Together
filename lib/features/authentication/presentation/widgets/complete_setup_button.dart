@@ -21,31 +21,32 @@ class CompleteSetupButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 56,
+      height: 48,
       child: ElevatedButton(
         onPressed: isSaving ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: theme.accentColor,
-          foregroundColor: Colors.white,
+          foregroundColor: theme.onAccentColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(10),
           ),
           elevation: 0,
         ),
         child: isSaving
-            ? const SizedBox(
-                width: 24,
-                height: 24,
+            ? SizedBox(
+                width: 20,
+                height: 20,
                 child: CircularProgressIndicator(
-                  color: Colors.white,
+                  color: theme.onAccentColor,
                   strokeWidth: 2,
                 ),
               )
             : Text(
                 'Complete Setup',
                 style: AppTypography.button(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: theme.onAccentColor,
                 ),
               ),
       ),

@@ -72,7 +72,7 @@ void main() {
 
       expect(find.text("Let's add a face\nto your name."), findsOneWidget);
       expect(find.text('Add Photo'), findsOneWidget);
-      expect(find.text('YOUR NAME'), findsOneWidget);
+      expect(find.text('Your name'), findsOneWidget);
       expect(find.text('Complete Setup'), findsOneWidget);
     });
 

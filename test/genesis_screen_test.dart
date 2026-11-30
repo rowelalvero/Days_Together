@@ -39,8 +39,8 @@ void main() {
 
       final now = DateTime.now();
       expect(find.text('When did your\nstory begin?'), findsOneWidget);
-      expect(find.text('DATE'), findsOneWidget);
-      expect(find.text('TIME'), findsOneWidget);
+      expect(find.text('Date'), findsOneWidget);
+      expect(find.text('Time'), findsOneWidget);
       expect(
         find.text(DateFormat('MMMM dd, yyyy').format(now)),
         findsOneWidget,
@@ -51,7 +51,7 @@ void main() {
     testWidgets('tapping the date tile opens the date picker', (tester) async {
       await _pump(tester);
 
-      await tester.tap(find.text('DATE'));
+      await tester.tap(find.text('Date'));
       await tester.pumpAndSettle();
 
       expect(find.byType(DatePickerDialog), findsOneWidget);
@@ -60,7 +60,7 @@ void main() {
     testWidgets('tapping the time tile opens the time picker', (tester) async {
       await _pump(tester);
 
-      await tester.tap(find.text('TIME'));
+      await tester.tap(find.text('Time'));
       await tester.pumpAndSettle();
 
       expect(find.byType(TimePickerDialog), findsOneWidget);

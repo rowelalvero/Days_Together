@@ -66,10 +66,10 @@ class _DangerZoneDivider extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'DANGER ZONE',
+                'Danger zone',
                 style: AppTypography.captionMono(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: Colors.redAccent,
                 ).copyWith(letterSpacing: 1.5),
               ),
@@ -112,7 +112,7 @@ class _UnlinkButton extends StatelessWidget {
           'Unlink Relationship',
           style: AppTypography.body(
             color: Colors.redAccent,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
         ),
@@ -146,7 +146,7 @@ class _DeleteAccountButton extends StatelessWidget {
           'Delete Account',
           style: AppTypography.body(
             color: Colors.redAccent,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
         ),

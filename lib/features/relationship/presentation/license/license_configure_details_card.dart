@@ -46,7 +46,7 @@ class LicenseConfigureDetailsCard extends StatelessWidget {
                   style: AppTypography.body(
                     fontSize: 14,
                     color: theme.textColor.withValues(alpha: 0.8),
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],

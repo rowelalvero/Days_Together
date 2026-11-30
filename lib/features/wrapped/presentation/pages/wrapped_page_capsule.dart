@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/features/wrapped/presentation/widgets/wrapped_animated_counter.dart';
@@ -24,7 +25,11 @@ class WrappedPageCapsule extends StatelessWidget {
               tween: Tween(begin: 0, end: 1),
               duration: const Duration(milliseconds: 600),
               builder: (_, v, c) => Opacity(opacity: v, child: c),
-              child: const Text('🎁', style: TextStyle(fontSize: 56)),
+              child: Icon(
+                Icons.mark_email_unread_outlined,
+                size: 40,
+                color: WrappedInk.accent,
+              ),
             ),
             const SizedBox(height: 20),
             TweenAnimationBuilder<double>(
@@ -36,7 +41,7 @@ class WrappedPageCapsule extends StatelessWidget {
                 style: AppTypography.display(
                   fontSize: 36,
                   color: Colors.white,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -51,7 +56,7 @@ class WrappedPageCapsule extends StatelessWidget {
                   fontSize: 18,
                   color: Colors.white.withValues(alpha: 0.6),
                   fontWeight: FontWeight.w400,
-                ).copyWith(fontStyle: FontStyle.italic),
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -99,7 +104,11 @@ class WrappedPageCapsule extends StatelessWidget {
                     ),
                     child: Column(
                       children: [
-                        const Text('✨', style: TextStyle(fontSize: 28)),
+                        Icon(
+                          Icons.star_outline_rounded,
+                          size: 24,
+                          color: WrappedInk.accent,
+                        ),
                         const SizedBox(height: 10),
                         Text(
                           'You have ${data.upcomingCapsules} surprise${data.upcomingCapsules == 1 ? '' : 's'} waiting to be opened.',
@@ -143,7 +152,7 @@ class WrappedPageCapsule extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 24)),
+              WrappedGlyph(emoji, size: 19),
               const SizedBox(height: 8),
               WrappedAnimatedCounter(
                 endValue: value,
@@ -151,7 +160,7 @@ class WrappedPageCapsule extends StatelessWidget {
                 style: AppTypography.display(
                   fontSize: 32,
                   color: Colors.white,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 4),
@@ -178,7 +187,7 @@ class WrappedPageCapsule extends StatelessWidget {
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
       ),
       child: Column(

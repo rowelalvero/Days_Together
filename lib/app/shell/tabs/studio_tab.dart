@@ -10,7 +10,7 @@ import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/features/relationship/workspace_controller.dart';
 import 'package:days_together/app/router/route_names.dart';
 
-/// The "Studio" tab: AI-powered feature list plus the local premium
+/// The "Studio" tab: the love-letter, time-capsule and insights features plus the local premium
 /// paywall.
 ///
 /// Its `_buildX` methods and inline `_showPremiumPaywall` bottom sheet
@@ -45,48 +45,42 @@ class StudioTab extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Love Studio',
-              style: AppTypography.cormorant(
+              style: AppTypography.display(
                 fontSize: 32,
-                fontWeight: FontWeight.bold,
                 color: theme.textColor,
               ),
             ),
-            Row(
-              children: [
-                Text(
-                  'Powered by AI',
-                  style: AppTypography.spectral(
-                    fontSize: 16,
-                    color: theme.secondaryTextColor,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                const Icon(Icons.auto_awesome, color: Colors.amber, size: 16),
-              ],
+            const SizedBox(height: 4),
+            Text(
+              'Letters, time capsules and insights',
+              style: AppTypography.body(
+                fontSize: 14,
+                color: theme.secondaryTextColor,
+              ),
             ),
             const SizedBox(height: 24),
-            if (!isPremium)
+            if (!isPremium) ...[
               PremiumBanner(
                 theme: theme,
                 onUpgrade: () => _showPremiumPaywall(context, ref, theme),
               ),
-            const SizedBox(height: 20),
+              const SizedBox(height: 24),
+            ],
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.only(bottom: 120),
-                physics: const BouncingScrollPhysics(),
                 children: [
                   StudioCard(
                     icon: Icons.edit_note_rounded,
                     title: 'AI Love Letter Generator',
                     desc:
-                        'Select a memory and let AI draft a gorgeous love letter for your partner.',
+                        'Pick a memory and get a draft letter to edit and send',
                     isPremium: true,
                     isUnlocked: isPremium,
                     theme: theme,
@@ -98,12 +92,11 @@ class StudioTab extends ConsumerWidget {
                       }
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   StudioCard(
-                    icon: Icons.alarm_rounded,
+                    icon: Icons.mark_email_unread_outlined,
                     title: 'Future Time Capsule',
-                    desc:
-                        'Write letters to be locked away. Pick a date to unlock them in the future.',
+                    desc: 'Seal a letter today and choose the day it opens',
                     isPremium: false,
                     isUnlocked: true,
                     theme: theme,
@@ -111,12 +104,11 @@ class StudioTab extends ConsumerWidget {
                       context.push(Routes.timeCapsule);
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   StudioCard(
                     icon: Icons.query_stats_rounded,
                     title: 'Relationship Insights',
-                    desc:
-                        'Fun statistics, shared milestones, and emotional dashboard charts.',
+                    desc: 'Milestones, moods and shared stats over time',
                     isPremium: true,
                     isUnlocked: isPremium,
                     theme: theme,

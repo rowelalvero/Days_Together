@@ -31,7 +31,7 @@ class MemoryPicker extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: theme.primaryColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => MemoryPickerSheet(selectedId: selected?.id, theme: theme),
     );
@@ -132,7 +132,7 @@ class MemoryPickerSheet extends ConsumerWidget {
                     style: AppTypography.heading(
                       color: theme.textColor,
                       fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 );
@@ -154,7 +154,7 @@ class MemoryPickerSheet extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.body(
                     color: theme.textColor,
-                    fontWeight: isSelected ? FontWeight.bold : null,
+                    fontWeight: isSelected ? FontWeight.w600 : null,
                   ),
                 ),
                 trailing: isSelected

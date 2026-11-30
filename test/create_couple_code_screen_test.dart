@@ -143,7 +143,7 @@ void main() {
       await tester.tap(find.text('Copy Recovery Code'));
       await tester.pump();
 
-      expect(find.text('Copied!'), findsOneWidget);
+      expect(find.text('Copied'), findsOneWidget);
 
       // Let the 2-second revert timer fire so it isn't still pending when
       // the test ends.

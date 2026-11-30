@@ -20,33 +20,34 @@ class CalendarEventCard extends StatelessWidget {
   final LoveStoryTheme theme;
   final VoidCallback onTap;
 
+  /// The event type's category color, used only as a small dot.
   static Color colorFor(CalendarEventType type, LoveStoryTheme theme) {
     switch (type) {
       case CalendarEventType.anniversary:
-        return Colors.pinkAccent;
-      case CalendarEventType.birthday:
-        return Colors.orangeAccent;
-      case CalendarEventType.date:
-        return Colors.redAccent;
-      case CalendarEventType.travel:
-        return Colors.lightBlueAccent;
-      case CalendarEventType.other:
         return theme.accentColor;
+      case CalendarEventType.birthday:
+        return theme.semantic.warning;
+      case CalendarEventType.date:
+        return theme.semantic.error;
+      case CalendarEventType.travel:
+        return theme.semantic.info;
+      case CalendarEventType.other:
+        return theme.secondaryTextColor;
     }
   }
 
-  static String emojiFor(CalendarEventType type) {
+  static IconData iconFor(CalendarEventType type) {
     switch (type) {
       case CalendarEventType.anniversary:
-        return '💑';
+        return Icons.favorite_outline_rounded;
       case CalendarEventType.birthday:
-        return '🎂';
+        return Icons.cake_outlined;
       case CalendarEventType.date:
-        return '🌹';
+        return Icons.local_florist_outlined;
       case CalendarEventType.travel:
-        return '✈️';
+        return Icons.flight_outlined;
       case CalendarEventType.other:
-        return '✨';
+        return Icons.event_outlined;
     }
   }
 
@@ -57,8 +58,8 @@ class CalendarEventCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.textColor.withValues(alpha: 0.08)),
       ),
       child: MergeSemantics(
         child: Semantics(
@@ -68,17 +69,36 @@ class CalendarEventCard extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
-                    color: colorFor(event.type, theme).withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(12),
+                    color: theme.textColor.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text(
-                    emojiFor(event.type),
-                    style: AppTypography.body(fontSize: 18),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Icon(
+                        iconFor(event.type),
+                        size: 18,
+                        color: theme.secondaryTextColor,
+                      ),
+                      Positioned(
+                        right: 5,
+                        top: 5,
+                        child: Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: colorFor(event.type, theme),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,7 +107,7 @@ class CalendarEventCard extends StatelessWidget {
                         event.title,
                         style: AppTypography.body(
                           color: theme.textColor,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       if (event.description?.isNotEmpty ?? false)
@@ -106,9 +126,8 @@ class CalendarEventCard extends StatelessWidget {
                 if (event.time != null)
                   Text(
                     event.time!.format(context),
-                    style: AppTypography.caption(
-                      color: theme.accentTextColor,
-                      fontWeight: FontWeight.bold,
+                    style: AppTypography.captionMono(
+                      color: theme.secondaryTextColor,
                       fontSize: 12,
                     ),
                   ),

@@ -40,16 +40,16 @@ class AuthModeToggle extends StatelessWidget {
                     duration: const Duration(milliseconds: 250),
                     decoration: BoxDecoration(
                       color: !isSignUp ? theme.accentColor : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       'Log In',
                       style: AppTypography.button(
                         color: !isSignUp
-                            ? Colors.white
+                            ? theme.onAccentColor
                             : theme.secondaryTextColor,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
@@ -68,16 +68,16 @@ class AuthModeToggle extends StatelessWidget {
                     duration: const Duration(milliseconds: 250),
                     decoration: BoxDecoration(
                       color: isSignUp ? theme.accentColor : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       'Sign Up',
                       style: AppTypography.button(
                         color: isSignUp
-                            ? Colors.white
+                            ? theme.onAccentColor
                             : theme.secondaryTextColor,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),

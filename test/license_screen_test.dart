@@ -134,7 +134,7 @@ void main() {
         await tester.tap(find.text('Generate Relationship License ID'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Please enter Your Name first! ✍️'), findsOneWidget);
+        expect(find.text('Enter your name first'), findsOneWidget);
       },
     );
 

@@ -10,7 +10,7 @@ import 'package:days_together/features/dashboard/presentation/cards/time_capsule
 import 'package:days_together/app/theme/theme_manager.dart';
 
 /// Bento Grid dashboard layout orchestrator.
-/// Arranges responsive glassmorphic cards for all core couple experiences.
+/// Arranges responsive cards for all core couple experiences.
 class BentoGrid extends StatelessWidget {
   final LoveStoryTheme theme;
 
@@ -21,19 +21,19 @@ class BentoGrid extends StatelessWidget {
     return Column(
       children: [
         DoodleNotesBentoCard(theme: theme),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         SharedCalendarBentoCard(theme: theme),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         DailyMoodBentoCard(theme: theme),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         EmotionalMapBentoCard(theme: theme),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         DailySyncBentoCard(theme: theme),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         BucketListBentoCard(theme: theme),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         TimeCapsuleBentoCard(theme: theme),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         LoveChatBentoCard(theme: theme),
       ],
     );

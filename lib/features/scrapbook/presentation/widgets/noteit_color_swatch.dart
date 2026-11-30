@@ -182,9 +182,9 @@ class NoteitPanelLabel extends StatelessWidget {
         softWrap: false,
         style: AppTypography.caption(
           fontSize: 11,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
           color: theme.textColor.withValues(alpha: 0.7),
-        ).copyWith(letterSpacing: 1.2),
+        ),
       ),
     );
   }

@@ -25,12 +25,12 @@ class NameField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label.toUpperCase(),
+          label,
           style: AppTypography.caption(
             color: theme.secondaryTextColor,
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ).copyWith(letterSpacing: 1.5),
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
         ),
         const SizedBox(height: 8),
         TextField(
@@ -38,28 +38,29 @@ class NameField extends StatelessWidget {
           style: AppTypography.body(color: theme.textColor, fontSize: 16),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: AppTypography.body(
-              color: theme.textColor.withValues(alpha: 0.3),
-            ),
+            hintStyle: AppTypography.body(color: theme.secondaryTextColor),
             filled: true,
             fillColor: theme.textColor.withValues(alpha: 0.05),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide(
-                color: theme.textColor.withValues(alpha: 0.1),
+                color: theme.textColor.withValues(alpha: 0.08),
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide(
-                color: theme.textColor.withValues(alpha: 0.1),
+                color: theme.textColor.withValues(alpha: 0.08),
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide(color: theme.accentColor, width: 1.5),
             ),
-            contentPadding: const EdgeInsets.all(20),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 16,
+            ),
           ),
         ),
       ],

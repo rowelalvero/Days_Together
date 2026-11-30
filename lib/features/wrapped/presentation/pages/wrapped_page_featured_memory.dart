@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 import 'package:intl/intl.dart';
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -96,7 +97,7 @@ class WrappedPageFeaturedMemory extends StatelessWidget {
                       fontSize: 11,
                       color: Colors.white.withValues(alpha: 0.85),
                       fontWeight: FontWeight.w600,
-                    ).copyWith(letterSpacing: 0.5),
+                    ),
                   ),
                 ),
               ),
@@ -171,7 +172,7 @@ class WrappedPageFeaturedMemory extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('📷', style: TextStyle(fontSize: 64)),
+          Icon(Icons.photo_camera_outlined, size: 40, color: WrappedInk.accent),
           const SizedBox(height: 20),
           Text(
             'Your most beautiful memory',

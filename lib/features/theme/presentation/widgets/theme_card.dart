@@ -37,7 +37,7 @@ class ThemeCard extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: isSelected
                         ? parentTheme.textColor
@@ -55,7 +55,7 @@ class ThemeCard extends StatelessWidget {
                       : [],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(16),
                   child: Stack(
                     children: [
                       Positioned.fill(

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:intl/intl.dart';
 import 'package:days_together/app/router/route_names.dart';
+import 'package:days_together/shared/widgets/date_stamp.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/features/relationship/workspace_state.dart';
 import 'package:days_together/core/utils/date_helper.dart';
@@ -60,103 +61,66 @@ class _DetailedDaysCounterState extends State<DetailedDaysCounter> {
             // applies here even though this call site no longer specifies it.
             context.push(Routes.duration);
           },
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(16),
           child: GlassContainer(
             width: double.infinity,
-            padding: const EdgeInsets.all(24),
-            borderRadius: 28,
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            borderRadius: 16,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Top Badge
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.auto_awesome,
-                      color: widget.theme.accentColor,
-                      size: 14,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'LOVED WITHOUT LIMITS SINCE ${startDate.year}',
-                      style: AppTypography.captionMono(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: widget.theme.accentTextColor,
-                      ).copyWith(letterSpacing: 1.5),
-                    ),
-                  ],
+                // The signature: the day it started, set as a postmark.
+                DateStamp(
+                  label: 'Since ${DateFormat('d MMM yyyy').format(startDate)}',
+                  theme: widget.theme,
                 ),
                 const SizedBox(height: 16),
-                // Large Counter
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ShaderMask(
-                      shaderCallback: (bounds) => LinearGradient(
-                        colors: [
-                          widget.theme.accentColor,
-                          widget.theme.accentColor.withValues(alpha: 0.6),
-                        ],
-                      ).createShader(bounds),
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween<double>(
-                          begin: 0,
-                          end: totalDays.toDouble(),
-                        ),
-                        duration: const Duration(milliseconds: 1600),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, value, child) {
-                          return Text(
-                            NumberFormat('#,###').format(value.toInt()),
-                            style: AppTypography.display(
-                              fontSize: 72,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Days Together',
-                      style: AppTypography.cormorant(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: widget.theme.textColor.withValues(alpha: 0.8),
-                      ).copyWith(letterSpacing: 1.2),
-                    ),
-                  ],
+                // The screen's one bright element: the count itself, solid
+                // accent, tweening up once on first build.
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: totalDays.toDouble()),
+                  duration: const Duration(milliseconds: 1200),
+                  curve: LoveStoryMotion.easeOut,
+                  builder: (context, value, child) {
+                    return Text(
+                      NumberFormat('#,###').format(value.toInt()),
+                      style: AppTypography.display(
+                        fontSize: 72,
+                        fontWeight: FontWeight.w400,
+                        height: 1.0,
+                        color: widget.theme.accentTextColor,
+                      ).copyWith(letterSpacing: -1.5),
+                    );
+                  },
                 ),
-                const SizedBox(height: 24),
-                // Ticking stopwatch horizontal bar
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 8,
+                const SizedBox(height: 4),
+                Text(
+                  'days together',
+                  style: AppTypography.heading(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w400,
+                    color: widget.theme.secondaryTextColor,
                   ),
+                ),
+                const SizedBox(height: 20),
+                // The precise age, ticking: figures in mono on one hairline.
+                Container(
+                  padding: const EdgeInsets.only(top: 12),
                   decoration: BoxDecoration(
-                    color: widget.theme.textColor.withValues(alpha: 0.03),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: widget.theme.textColor.withValues(alpha: 0.05),
-                      width: 1,
+                    border: Border(
+                      top: BorderSide(
+                        color: widget.theme.textColor.withValues(alpha: 0.08),
+                      ),
                     ),
                   ),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildAnimatedUnit('Yr', age['years'] ?? 0, delay: 0),
-                      _buildAnimatedUnit('Mo', age['months'] ?? 0, delay: 80),
-                      _buildAnimatedUnit('Day', age['days'] ?? 0, delay: 160),
-                      _buildAnimatedUnit('Hr', age['hours'] ?? 0, delay: 240),
-                      _buildAnimatedUnit(
-                        'Min',
-                        age['minutes'] ?? 0,
-                        delay: 320,
-                      ),
-                      _buildLiveUnit('Sec', age['seconds'] ?? 0),
+                      _buildAnimatedUnit('yr', age['years'] ?? 0),
+                      _buildAnimatedUnit('mo', age['months'] ?? 0),
+                      _buildAnimatedUnit('day', age['days'] ?? 0),
+                      _buildAnimatedUnit('hr', age['hours'] ?? 0),
+                      _buildAnimatedUnit('min', age['minutes'] ?? 0),
+                      _buildLiveUnit('sec', age['seconds'] ?? 0),
                     ],
                   ),
                 ),
@@ -168,33 +132,25 @@ class _DetailedDaysCounterState extends State<DetailedDaysCounter> {
     );
   }
 
-  Widget _buildAnimatedUnit(String label, int endValue, {int delay = 0}) {
+  Widget _unit(String label, String value) {
     return Expanded(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0, end: endValue.toDouble()),
-            duration: Duration(milliseconds: 1200 + delay),
-            curve: Curves.easeOutCubic,
-            builder: (context, value, _) {
-              return Text(
-                value.toInt().toString(),
-                style: AppTypography.body(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: widget.theme.textColor,
-                ),
-              );
-            },
+          Text(
+            value,
+            style: AppTypography.captionMono(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: widget.theme.textColor,
+            ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 2),
           Text(
             label,
-            style: AppTypography.body(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: widget.theme.textColor.withValues(alpha: 0.3),
+            style: AppTypography.caption(
+              fontSize: 12,
+              color: widget.theme.secondaryTextColor,
             ),
           ),
         ],
@@ -202,30 +158,15 @@ class _DetailedDaysCounterState extends State<DetailedDaysCounter> {
     );
   }
 
-  Widget _buildLiveUnit(String label, int val) {
-    return Expanded(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            val.toString(),
-            style: AppTypography.body(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: widget.theme.textColor,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: AppTypography.body(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: widget.theme.textColor.withValues(alpha: 0.3),
-            ),
-          ),
-        ],
-      ),
+  Widget _buildAnimatedUnit(String label, int endValue) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: endValue.toDouble()),
+      duration: const Duration(milliseconds: 1200),
+      curve: LoveStoryMotion.easeOut,
+      builder: (context, value, _) => _unit(label, value.toInt().toString()),
     );
   }
+
+  Widget _buildLiveUnit(String label, int val) =>
+      _unit(label, val.toString().padLeft(2, '0'));
 }

@@ -155,7 +155,7 @@ void main() {
       await tester.tap(find.text('Dinner date'));
       await tester.pumpAndSettle();
 
-      expect(find.text('📝 Edit Event'), findsOneWidget);
+      expect(find.text('Edit Event'), findsOneWidget);
       expect(find.text('Save Changes'), findsOneWidget);
       expect(find.text('Delete'), findsOneWidget);
       expect(
@@ -187,7 +187,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.add_rounded));
       await tester.pumpAndSettle();
 
-      expect(find.text('✨ New Event'), findsOneWidget);
+      expect(find.text('New Event'), findsOneWidget);
 
       await tester.enterText(
         find.widgetWithText(TextField, 'Event Title (e.g. First Date)'),
@@ -196,7 +196,7 @@ void main() {
       await tester.tap(find.text('Add Event'));
       await tester.pumpAndSettle();
 
-      expect(find.text('✨ New Event'), findsNothing);
+      expect(find.text('New Event'), findsNothing);
       expect(find.text('Anniversary trip'), findsOneWidget);
     });
   });

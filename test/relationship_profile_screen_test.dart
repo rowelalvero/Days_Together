@@ -99,7 +99,7 @@ void main() {
 
       expect(find.text('Relationship Profile'), findsOneWidget);
       expect(find.text('Alex & Sam'), findsOneWidget);
-      expect(find.text('CONNECTED & IN LOVE'), findsOneWidget);
+      expect(find.text('Connected & in love'), findsOneWidget);
       expect(find.text('Unlink Relationship'), findsOneWidget);
     });
 
@@ -121,7 +121,7 @@ void main() {
           find.text('Waiting for your partner to connect...'),
           findsOneWidget,
         );
-        expect(find.text('PROVIDE YOUR CODE'), findsOneWidget);
+        expect(find.text('Provide your code'), findsOneWidget);
         expect(find.text('ABC123'), findsOneWidget);
         expect(find.text('Unlink Relationship'), findsNothing);
       },
@@ -143,7 +143,7 @@ void main() {
           workspace: const WorkspaceState(),
         );
 
-        expect(find.text('PROVIDE YOUR CODE'), findsOneWidget);
+        expect(find.text('Provide your code'), findsOneWidget);
         expect(
           find.textContaining('Regenerate Recovery Code" below'),
           findsOneWidget,

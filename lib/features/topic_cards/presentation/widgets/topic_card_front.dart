@@ -20,7 +20,7 @@ class TopicCardFront extends StatelessWidget {
       height: 400,
       decoration: BoxDecoration(
         color: theme.backgroundColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: const Color(0xFFD4AF37), // elegant gold border
           width: 2.0,
@@ -98,9 +98,9 @@ class TopicCardFront extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: AppTypography.caption(
                       fontSize: 11,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       color: const Color(0xFFD4AF37),
-                    ).copyWith(letterSpacing: 2),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -108,7 +108,7 @@ class TopicCardFront extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: AppTypography.heading(
                       fontSize: 24,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       color: theme.textColor,
                     ),
                   ),
@@ -125,12 +125,12 @@ class TopicCardFront extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'TAP TO REVEAL',
+                      'Tap to reveal',
                       style: AppTypography.caption(
                         fontSize: 11,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                         color: theme.secondaryTextColor,
-                      ).copyWith(letterSpacing: 1.5),
+                      ),
                     ),
                   ),
                 ],

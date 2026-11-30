@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/features/wrapped/presentation/widgets/wrapped_animated_counter.dart';
@@ -21,7 +22,11 @@ class WrappedPageCalendar extends StatelessWidget {
               tween: Tween(begin: 0, end: 1),
               duration: const Duration(milliseconds: 600),
               builder: (_, v, c) => Opacity(opacity: v, child: c),
-              child: const Text('📅', style: TextStyle(fontSize: 56)),
+              child: Icon(
+                Icons.calendar_today_outlined,
+                size: 40,
+                color: WrappedInk.accent,
+              ),
             ),
             const SizedBox(height: 20),
             TweenAnimationBuilder<double>(
@@ -33,7 +38,7 @@ class WrappedPageCalendar extends StatelessWidget {
                 style: AppTypography.display(
                   fontSize: 38,
                   color: Colors.white,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -48,28 +53,19 @@ class WrappedPageCalendar extends StatelessWidget {
                   fontSize: 18,
                   color: Colors.white.withValues(alpha: 0.6),
                   fontWeight: FontWeight.w400,
-                ).copyWith(fontStyle: FontStyle.italic),
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
             const SizedBox(height: 36),
             if (hasEvents) ...[
-              ShaderMask(
-                shaderCallback: (b) => const LinearGradient(
-                  colors: [
-                    Color(0xFFE91E63),
-                    Color(0xFFF06292),
-                    Color(0xFFF48FB1),
-                  ],
-                ).createShader(b),
-                child: WrappedAnimatedCounter(
-                  endValue: data.calendarEventsThisYear.toDouble(),
-                  duration: const Duration(milliseconds: 1400),
-                  style: AppTypography.display(
-                    fontSize: 80,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w900,
-                  ),
+              WrappedAnimatedCounter(
+                endValue: data.calendarEventsThisYear.toDouble(),
+                duration: const Duration(milliseconds: 1400),
+                style: AppTypography.display(
+                  fontSize: 80,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               Text(
@@ -118,10 +114,7 @@ class WrappedPageCalendar extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Text(
-                icons[index % icons.length],
-                style: const TextStyle(fontSize: 20),
-              ),
+              WrappedGlyph(icons[index % icons.length], size: 18),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
@@ -150,7 +143,7 @@ class WrappedPageCalendar extends StatelessWidget {
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
       ),
       child: Column(

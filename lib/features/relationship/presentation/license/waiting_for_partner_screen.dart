@@ -27,7 +27,7 @@ class WaitingForPartnerScreen extends ConsumerWidget {
         title: Text(
           'Relationship License',
           style: AppTypography.heading(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.textColor,
           ),
         ),
@@ -51,7 +51,7 @@ class WaitingForPartnerScreen extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 40),
               child: GlassContainer(
-                borderRadius: 24,
+                borderRadius: 16,
                 padding: const EdgeInsets.all(32),
                 opacity: 0.1,
                 child: Column(
@@ -76,7 +76,7 @@ class WaitingForPartnerScreen extends ConsumerWidget {
                           : 'Waiting for Partner to Join',
                       style: AppTypography.heading(
                         fontSize: 20,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                         color: theme.textColor,
                       ),
                       textAlign: TextAlign.center,

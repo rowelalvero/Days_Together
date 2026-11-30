@@ -333,7 +333,7 @@ class _EditLicenseSheetState extends ConsumerState<EditLicenseSheet> {
       decoration: BoxDecoration(
         color: widget.theme.primaryColor,
 
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
 
       child: Column(
@@ -359,7 +359,7 @@ class _EditLicenseSheetState extends ConsumerState<EditLicenseSheet> {
 
             style: AppTypography.heading(
               fontSize: 22,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               color: widget.theme.textColor,
             ),
           ),
@@ -393,7 +393,7 @@ class _EditLicenseSheetState extends ConsumerState<EditLicenseSheet> {
                   'Save Changes',
 
                   style: AppTypography.body(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 16,
                   ),
                 ),

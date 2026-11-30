@@ -284,7 +284,7 @@ class _SendButton extends StatelessWidget {
                         isSaving ? 'Sending' : 'Send',
                         style: AppTypography.button(
                           color: onAccent,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],

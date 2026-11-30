@@ -79,7 +79,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
             child: Text(
               'Discard',
               style: AppTypography.body(
-                color: Colors.redAccent,
+                color: theme.semantic.error,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -182,7 +182,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
             style: AppTypography.display(
               color: theme.textColor,
               fontSize: 22,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
             ),
           ),
           IconButton(
@@ -208,7 +208,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
     return GlassContainer(
       height: 220,
       width: double.infinity,
-      borderRadius: 28,
+      borderRadius: 16,
       padding: EdgeInsets.zero,
       child: _isImageCard
           ? _buildImagePreview(theme)
@@ -228,7 +228,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
                 onTap: _isSaving ? null : _pickImage,
                 child: ClipRRect(
                   borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(28),
+                    top: Radius.circular(20),
                   ),
                   child: _imagePath != null && File(_imagePath!).existsSync()
                       ? Container(
@@ -281,7 +281,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
                       : _titleController.text,
                   style: AppTypography.bodyLarge(
                     color: theme.textColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
                   maxLines: 1,
@@ -315,7 +315,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
             _titleController.text.isEmpty ? 'Title' : _titleController.text,
             style: AppTypography.bodyLarge(
               color: theme.textColor,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               fontSize: 16,
             ),
           ),
@@ -345,8 +345,8 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
           style: AppTypography.bodyLarge(
             color: theme.textColor.withValues(alpha: 0.7),
             fontSize: 11,
-            fontWeight: FontWeight.bold,
-          ).copyWith(letterSpacing: 1.5),
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(height: 12),
         Row(
@@ -507,8 +507,8 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
           style: AppTypography.bodyLarge(
             color: theme.textColor.withValues(alpha: 0.7),
             fontSize: 11,
-            fontWeight: FontWeight.bold,
-          ).copyWith(letterSpacing: 1.5),
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(height: 12),
         Row(
@@ -567,12 +567,12 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            label.toUpperCase(),
+            label,
             style: AppTypography.bodyLarge(
               color: theme.textColor.withValues(alpha: 0.7),
               fontSize: 11,
-              fontWeight: FontWeight.bold,
-            ).copyWith(letterSpacing: 1.5),
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 12),
           GlassContainer(
@@ -589,9 +589,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
               decoration: InputDecoration(
                 hintText: hint,
                 errorText: errorText,
-                hintStyle: AppTypography.body(
-                  color: theme.textColor.withValues(alpha: 0.24),
-                ),
+                hintStyle: AppTypography.body(color: theme.secondaryTextColor),
                 border: InputBorder.none,
               ),
             ),

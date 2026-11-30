@@ -26,8 +26,8 @@ class FeatureBullet extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.amber, size: 24),
-          const SizedBox(width: 16),
+          Icon(icon, color: theme.secondaryTextColor, size: 20),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,15 +35,16 @@ class FeatureBullet extends StatelessWidget {
                 Text(
                   title,
                   style: AppTypography.body(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w500,
                     color: theme.textColor,
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
                   desc,
                   style: AppTypography.bodyMedium(
                     color: theme.secondaryTextColor,
-                    fontSize: 12,
+                    fontSize: 13,
                   ),
                 ),
               ],

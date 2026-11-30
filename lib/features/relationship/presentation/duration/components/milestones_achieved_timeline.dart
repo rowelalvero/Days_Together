@@ -62,7 +62,7 @@ class MilestonesAchievedTimeline extends StatelessWidget {
               'Milestones Achieved',
               style: AppTypography.title(
                 fontSize: 16,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor,
               ),
             ),
@@ -168,7 +168,7 @@ class MilestonesAchievedTimeline extends StatelessWidget {
                                     : '${item.targetDays}d',
                                 style: AppTypography.captionMono(
                                   fontSize: 11,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w600,
                                   color: theme.secondaryTextColor,
                                 ),
                               ),

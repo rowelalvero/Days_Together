@@ -52,7 +52,7 @@ class ChatHeader extends StatelessWidget {
                   partnerJoined ? partnerName : 'Waiting for Partner...',
                   style: AppTypography.bodyLarge(
                     fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                 ),
@@ -64,7 +64,7 @@ class ChatHeader extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: partnerJoined && isPartnerOnline
-                            ? Colors.greenAccent
+                            ? theme.semantic.success
                             : Colors.grey,
                       ),
                     ),

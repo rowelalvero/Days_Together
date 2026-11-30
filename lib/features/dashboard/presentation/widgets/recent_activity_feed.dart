@@ -72,31 +72,34 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
     }
   }
 
-  Color _featureColor(String feature) {
+  /// One line icon per feature. Activity rows carry a stored emoji
+  /// (`LocalActivity.icon`), which stays in the data; the feed renders the
+  /// feature's line icon instead so the list reads as one set.
+  IconData _featureIcon(String feature) {
     switch (feature) {
       case 'chat':
-        return const Color(0xFF6366F1); // Indigo
+        return Icons.chat_bubble_outline_rounded;
       case 'doodle_notes':
       case 'love_notes':
-        return const Color(0xFFF59E0B); // Amber
+        return Icons.sticky_note_2_outlined;
       case 'timeline':
-        return const Color(0xFF8B5CF6); // Purple
+        return Icons.photo_library_outlined;
       case 'bucket_list':
-        return const Color(0xFF14B8A6); // Teal
+        return Icons.checklist_rounded;
       case 'calendar':
-        return const Color(0xFF3B82F6); // Blue
+        return Icons.calendar_today_outlined;
       case 'time_capsule':
-        return const Color(0xFFF97316); // Orange
+        return Icons.mark_email_unread_outlined;
       case 'topic_cards':
-        return const Color(0xFFEC4899); // Pink
+        return Icons.style_outlined;
       case 'gifts':
-        return const Color(0xFFEF4444); // Red
+        return Icons.card_giftcard_outlined;
       case 'love_meter':
-        return const Color(0xFFE11D48); // Rose
+        return Icons.monitor_heart_outlined;
       case 'relationship_profile':
-        return const Color(0xFFFF69B4); // Hot Pink
+        return Icons.favorite_outline_rounded;
       default:
-        return const Color(0xFF6366F1);
+        return Icons.circle_outlined;
     }
   }
 
@@ -196,7 +199,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
     if (activityState.isLoading && allActivities.isEmpty) {
       return GlassContainer(
         padding: const EdgeInsets.all(20),
-        borderRadius: 28,
+        borderRadius: 16,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -226,7 +229,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
     if (displayActivities.isEmpty) {
       return GlassContainer(
         padding: const EdgeInsets.all(20),
-        borderRadius: 28,
+        borderRadius: 16,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -238,7 +241,11 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Column(
                   children: [
-                    const Text('✨', style: TextStyle(fontSize: 28)),
+                    Icon(
+                      Icons.history_rounded,
+                      size: 20,
+                      color: theme.secondaryTextColor,
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       'Your story is just beginning',
@@ -267,7 +274,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
 
     return GlassContainer(
       padding: const EdgeInsets.all(20),
-      borderRadius: 28,
+      borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -327,33 +334,26 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
               decoration: BoxDecoration(
                 color: theme.accentColor,
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: theme.accentColor.withValues(alpha: 0.5),
-                    blurRadius: 8,
-                    spreadRadius: 2,
-                  ),
-                ],
               ),
             ),
             const SizedBox(width: 8),
             Text(
-              'Recent Activities',
-              style: AppTypography.body(
+              'Recent activity',
+              style: AppTypography.title(
                 fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
                 color: theme.textColor,
               ),
             ),
           ],
         ),
         Text(
-          'TIMELINE',
+          'Timeline',
           style: AppTypography.caption(
             fontSize: 11,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
             color: theme.textColor.withValues(alpha: 0.38),
-          ).copyWith(letterSpacing: 1.2),
+          ),
         ),
       ],
     );
@@ -365,8 +365,8 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
     int index,
     int totalCount,
   ) {
-    final featureColor = _featureColor(activity.route ?? '');
-    final icon = activity.icon;
+    final featureIcon = _featureIcon(activity.route ?? '');
+    final dotColor = theme.textColor.withValues(alpha: 0.24);
 
     return IntrinsicHeight(
       child: Row(
@@ -392,15 +392,8 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
                     width: 6,
                     height: 6,
                     decoration: BoxDecoration(
-                      color: featureColor,
+                      color: dotColor,
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: featureColor.withValues(alpha: 0.5),
-                          blurRadius: 6,
-                          spreadRadius: 1.5,
-                        ),
-                      ],
                     ),
                   ),
                 ),
@@ -416,8 +409,8 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
                 child: InkWell(
                   onTap: () => _navigateToFeature(context, activity),
                   borderRadius: BorderRadius.circular(16),
-                  splashColor: featureColor.withValues(alpha: 0.1),
-                  highlightColor: featureColor.withValues(alpha: 0.05),
+                  splashColor: theme.textColor.withValues(alpha: 0.06),
+                  highlightColor: theme.textColor.withValues(alpha: 0.04),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       vertical: 8.0,
@@ -428,24 +421,16 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
                       children: [
                         // Icon badge
                         Container(
-                          width: 38,
-                          height: 38,
+                          width: 36,
+                          height: 36,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            gradient: LinearGradient(
-                              colors: [
-                                featureColor,
-                                featureColor.withValues(alpha: 0.7),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
+                            borderRadius: BorderRadius.circular(10),
+                            color: theme.textColor.withValues(alpha: 0.06),
                           ),
-                          child: Center(
-                            child: Text(
-                              icon,
-                              style: const TextStyle(fontSize: 18),
-                            ),
+                          child: Icon(
+                            featureIcon,
+                            size: 18,
+                            color: theme.secondaryTextColor,
                           ),
                         ),
                         const SizedBox(width: 12),

@@ -57,7 +57,7 @@ void main() {
 
       // The card front, face up by default.
       expect(find.text('Conversation Deck'), findsOneWidget);
-      expect(find.text('TAP TO REVEAL'), findsOneWidget);
+      expect(find.text('Tap to reveal'), findsOneWidget);
 
       // Previous / shuffle / next controls.
       expect(find.byIcon(Icons.skip_previous_rounded), findsOneWidget);
@@ -127,10 +127,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Create Custom Card'), findsNothing);
-        expect(
-          find.text('Custom prompt added to your deck! 🃏'),
-          findsOneWidget,
-        );
+        expect(find.text('Prompt added to your deck'), findsOneWidget);
       },
     );
   });

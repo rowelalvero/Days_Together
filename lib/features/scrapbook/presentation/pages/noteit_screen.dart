@@ -465,7 +465,7 @@ class _NoteitScreenState extends ConsumerState<NoteitScreen>
           'Clear the canvas?',
           style: AppTypography.heading(
             color: theme.textColor,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
           ),
         ),
         content: Text(
@@ -496,7 +496,7 @@ class _NoteitScreenState extends ConsumerState<NoteitScreen>
               'Clear',
               style: AppTypography.button(
                 color: theme.semantic.error,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -620,7 +620,7 @@ class _NoteitScreenState extends ConsumerState<NoteitScreen>
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: const Text('Sent to your partner 💌'),
+                content: const Text('Sent to your partner'),
                 backgroundColor: theme.semantic.success,
               ),
             );
@@ -823,7 +823,7 @@ class _NoteitScreenState extends ConsumerState<NoteitScreen>
           'Scrapbook',
           style: AppTypography.cormorant(
             fontSize: 26,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.textColor,
           ),
         ),
@@ -914,7 +914,7 @@ class _NoteitScreenState extends ConsumerState<NoteitScreen>
           unselectedLabelColor: theme.textColor.withValues(alpha: 0.75),
           indicatorSize: TabBarIndicatorSize.label,
           dividerColor: Colors.transparent,
-          labelStyle: AppTypography.body(fontWeight: FontWeight.bold),
+          labelStyle: AppTypography.body(fontWeight: FontWeight.w600),
           unselectedLabelStyle: AppTypography.body(),
           tabs: const [
             Tab(

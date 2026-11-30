@@ -15,7 +15,7 @@ InputDecoration authInputDecoration({
   return InputDecoration(
     labelText: label,
     labelStyle: AppTypography.body(color: theme.secondaryTextColor),
-    prefixIcon: Icon(icon, color: theme.textColor.withValues(alpha: 0.4)),
+    prefixIcon: Icon(icon, color: theme.secondaryTextColor),
     suffixIcon: suffixIcon,
     filled: true,
     fillColor: theme.textColor.withValues(alpha: 0.05),

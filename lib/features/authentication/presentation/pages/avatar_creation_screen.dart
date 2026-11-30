@@ -80,7 +80,7 @@ class _AvatarCreationScreenState extends ConsumerState<AvatarCreationScreen> {
                   style: AppTypography.cormorant(
                     fontSize: 36,
                     color: theme.textColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     height: 1.2,
                   ),
                 ),
@@ -100,7 +100,7 @@ class _AvatarCreationScreenState extends ConsumerState<AvatarCreationScreen> {
                 ),
                 const SizedBox(height: 40),
                 NameField(
-                  label: 'Your Name',
+                  label: 'Your name',
                   controller: _yourNameController,
                   hint: 'Enter your name',
                   theme: theme,

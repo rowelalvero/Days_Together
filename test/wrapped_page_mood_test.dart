@@ -85,11 +85,11 @@ void main() {
       );
 
       expect(find.text('Mood Journey'), findsOneWidget);
-      expect(find.text('😊 Most common'), findsOneWidget);
+      expect(find.text('Most common'), findsOneWidget);
       expect(find.text('😊 Happy'), findsOneWidget);
-      expect(find.text('🌟 Best month'), findsOneWidget);
+      expect(find.text('Best month'), findsOneWidget);
       expect(find.text('February'), findsOneWidget);
-      expect(find.text('💕 Avg mood score'), findsOneWidget);
+      expect(find.text('Average mood'), findsOneWidget);
       expect(find.text('7.8 / 10'), findsOneWidget);
     });
 
@@ -103,7 +103,7 @@ void main() {
         ),
       );
 
-      expect(find.text('🌟 Best month'), findsNothing);
+      expect(find.text('Best month'), findsNothing);
     });
   });
 }

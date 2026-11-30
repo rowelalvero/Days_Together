@@ -31,8 +31,8 @@ class NotificationSectionHeader extends StatelessWidget {
         style: AppTypography.caption(
           color: theme.textColor.withValues(alpha: 0.3),
           fontSize: 11,
-          fontWeight: FontWeight.w900,
-        ).copyWith(letterSpacing: 2),
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

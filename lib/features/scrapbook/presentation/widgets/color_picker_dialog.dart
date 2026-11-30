@@ -68,7 +68,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: widget.theme.backgroundColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.all(24.0),
         child: Column(
@@ -80,7 +80,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
               style: AppTypography.heading(
                 color: widget.theme.textColor,
                 fontSize: 22,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 16),
@@ -113,7 +113,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                     'Hex: #${_selectedColor.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase().substring(2)}',
                     style: AppTypography.bodyLarge(
                       color: widget.theme.textColor,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

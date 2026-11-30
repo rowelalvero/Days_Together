@@ -13,15 +13,13 @@ class CalendarIntegratedCard extends ConsumerWidget {
     super.key,
     required this.title,
     required this.subtitle,
-    required this.emoji,
-    required this.color,
+    required this.icon,
     required this.onTap,
   });
 
   final String title;
   final String subtitle;
-  final String emoji;
-  final Color color;
+  final IconData icon;
   final VoidCallback onTap;
 
   @override
@@ -31,28 +29,33 @@ class CalendarIntegratedCard extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.textColor.withValues(alpha: 0.08)),
       ),
       child: MergeSemantics(
         child: Semantics(
           button: true,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    width: 36,
+                    height: 36,
                     decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
+                      color: theme.textColor.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Text(emoji, style: AppTypography.body(fontSize: 18)),
+                    child: Icon(
+                      icon,
+                      size: 18,
+                      color: theme.secondaryTextColor,
+                    ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,7 +64,7 @@ class CalendarIntegratedCard extends ConsumerWidget {
                           title,
                           style: AppTypography.body(
                             color: theme.textColor,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                         Row(
@@ -75,9 +78,9 @@ class CalendarIntegratedCard extends ConsumerWidget {
                             ),
                             const SizedBox(width: 4),
                             Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 8,
-                              color: color.withValues(alpha: 0.5),
+                              Icons.chevron_right_rounded,
+                              size: 14,
+                              color: theme.secondaryTextColor,
                             ),
                           ],
                         ),

@@ -61,7 +61,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: const Text(
-                'Verification link sent! Please check your email to activate your account.',
+                'Verification link sent. Check your email to activate your account.',
               ),
               backgroundColor: theme.accentColor,
             ),
@@ -147,7 +147,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: theme.textColor.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(32),
+                      borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: theme.textColor.withValues(alpha: 0.1),
                       ),

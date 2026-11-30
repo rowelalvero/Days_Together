@@ -70,7 +70,7 @@ void main() {
       await _pump(tester);
 
       expect(find.text('Love Studio'), findsOneWidget);
-      expect(find.text('Powered by AI'), findsOneWidget);
+      expect(find.text('Letters, time capsules and insights'), findsOneWidget);
       expect(find.text('AI Love Letter Generator'), findsOneWidget);
       expect(find.text('Future Time Capsule'), findsOneWidget);
       expect(find.text('Relationship Insights'), findsOneWidget);
@@ -81,7 +81,7 @@ void main() {
     ) async {
       await _pump(tester, isPremium: false);
 
-      expect(find.text('Unlock Love Studio Premium'), findsOneWidget);
+      expect(find.text('See Premium'), findsOneWidget);
       expect(find.byIcon(Icons.lock_outline_rounded), findsNWidgets(2));
     });
 
@@ -90,7 +90,7 @@ void main() {
     ) async {
       await _pump(tester, isPremium: true);
 
-      expect(find.text('Unlock Love Studio Premium'), findsNothing);
+      expect(find.text('See Premium'), findsNothing);
       expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
       expect(find.byIcon(Icons.star_rounded), findsNWidgets(2));
     });
@@ -103,7 +103,10 @@ void main() {
       await tester.tap(find.text('AI Love Letter Generator'));
       await tester.pumpAndSettle();
 
-      expect(find.text('✨ Love Studio Premium'), findsOneWidget);
+      expect(
+        find.text('Everything in Love Studio, without limits'),
+        findsOneWidget,
+      );
       expect(find.text('AI Love Letter Generator'), findsNWidgets(2));
       expect(find.text('Deep Relationship Insights'), findsOneWidget);
       expect(find.text('Unlimited Future Time Capsules'), findsOneWidget);
@@ -115,10 +118,13 @@ void main() {
     ) async {
       await _pump(tester, isPremium: false);
 
-      await tester.tap(find.text('Upgrade Now'));
+      await tester.tap(find.text('See Premium'));
       await tester.pumpAndSettle();
 
-      expect(find.text('✨ Love Studio Premium'), findsOneWidget);
+      expect(
+        find.text('Everything in Love Studio, without limits'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('unlocking premium writes through and shows a confirmation', (
@@ -127,7 +133,7 @@ void main() {
       final session = CoupleSession();
       await _pump(tester, session: session, isPremium: false);
 
-      await tester.tap(find.text('Upgrade Now'));
+      await tester.tap(find.text('See Premium'));
       await tester.pumpAndSettle();
 
       expect(session.isPremium, isFalse);
@@ -136,8 +142,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(session.isPremium, isTrue);
-      expect(find.text('✨ Welcome to Love Studio Premium!'), findsOneWidget);
-      expect(find.text('✨ Love Studio Premium'), findsNothing);
+      expect(find.text('Love Studio Premium is on'), findsOneWidget);
+      expect(
+        find.text('Everything in Love Studio, without limits'),
+        findsNothing,
+      );
     });
   });
 }

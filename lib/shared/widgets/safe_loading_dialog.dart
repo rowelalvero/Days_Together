@@ -202,11 +202,11 @@ class _SafeLoadingDialogContentState extends State<_SafeLoadingDialogContent> {
             color: isDark
                 ? Colors.grey.shade900.withValues(alpha: 0.95)
                 : Colors.white.withValues(alpha: 0.95),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 30,
+                blurRadius: 24,
                 spreadRadius: 2,
               ),
             ],

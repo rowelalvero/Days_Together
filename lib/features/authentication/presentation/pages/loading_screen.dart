@@ -105,7 +105,7 @@ class _LoadingScreenState extends ConsumerState<LoadingScreen>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               ScaleTransition(
-                scale: Tween<double>(begin: 0.9, end: 1.1).animate(
+                scale: Tween<double>(begin: 0.96, end: 1.04).animate(
                   CurvedAnimation(
                     parent: _pulseController,
                     curve: Curves.easeInOut,
@@ -114,18 +114,17 @@ class _LoadingScreenState extends ConsumerState<LoadingScreen>
                 child: Icon(
                   Icons.favorite_rounded,
                   color: theme.accentColor,
-                  size: 80,
+                  size: 48,
                 ),
               ),
               const SizedBox(height: 24),
               Text(
                 _isOffline
                     ? 'You appear to be offline'
-                    : 'A little magic is loading...',
-                style: AppTypography.spectral(
-                  fontSize: 16,
-                  fontStyle: FontStyle.italic,
-                  color: theme.textColor,
+                    : 'Opening your timeline…',
+                style: AppTypography.body(
+                  fontSize: 15,
+                  color: theme.secondaryTextColor,
                 ),
               ),
 
@@ -156,19 +155,19 @@ class _LoadingScreenState extends ConsumerState<LoadingScreen>
                                 onPressed: _handleRetry,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: theme.accentColor,
-                                  foregroundColor: Colors.white,
+                                  foregroundColor: theme.onAccentColor,
+                                  elevation: 0,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 14,
                                   ),
-                                  elevation: 0,
                                 ),
                                 child: Text(
                                   _isOffline ? 'Retry' : 'Continue Anyway',
                                   style: AppTypography.body(
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),

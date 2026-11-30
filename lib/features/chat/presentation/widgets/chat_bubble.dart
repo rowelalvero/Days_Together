@@ -277,7 +277,7 @@ class ChatBubble extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.body(
                     fontSize: 11,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor.withValues(alpha: 0.8),
                   ),
                 ),
@@ -345,7 +345,7 @@ class ChatBubble extends StatelessWidget {
                     isMe ? 'Me' : message.senderName,
                     style: AppTypography.bodyLarge(
                       fontSize: 11,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       color: theme.textColor.withValues(alpha: 0.7),
                     ),
                   ),

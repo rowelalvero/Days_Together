@@ -180,7 +180,7 @@ void main() {
       );
 
       expect(find.byIcon(Icons.home_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.auto_awesome_motion_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.photo_library_outlined), findsOneWidget);
       expect(find.byIcon(Icons.favorite_outline_rounded), findsOneWidget);
       expect(find.byIcon(Icons.palette_outlined), findsOneWidget);
       expect(find.byIcon(Icons.person_outline_rounded), findsOneWidget);

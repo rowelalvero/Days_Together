@@ -157,7 +157,7 @@ class _Sample extends StatelessWidget {
               'Aa',
               style: AppTypography.heading(
                 fontSize: 20,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: ink,
               ),
             ),

@@ -1,6 +1,17 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 
+/// The app's card surface.
+///
+/// Despite the historical name, this is no longer frosted glass: it is one
+/// flat raised surface from the active theme's neutral ramp with a quiet
+/// hairline, so content (photos, the license, the days counter) carries the
+/// color instead of the chrome. Depth on dark themes comes from that surface
+/// step, not from blur or shadow.
+///
+/// `blur` and `opacity` are accepted for source compatibility and ignored:
+/// every card in the app shares one fill, so equal things look equal.
+/// A caller-supplied [gradient] is still honored, for the few places where
+/// a card *is* the content (a rendered object), not chrome.
 class GlassContainer extends StatelessWidget {
   final Widget child;
   final double blur;
@@ -16,9 +27,9 @@ class GlassContainer extends StatelessWidget {
   const GlassContainer({
     super.key,
     required this.child,
-    this.blur = 15.0,
+    this.blur = 0.0,
     this.opacity = 0.1,
-    this.borderRadius = 24.0,
+    this.borderRadius = 16.0,
     this.width,
     this.height,
     this.padding,
@@ -27,58 +38,36 @@ class GlassContainer extends StatelessWidget {
     this.gradient,
   });
 
+  /// The shared card fill for [brightness]: a lighter step over the page on
+  /// dark themes, near-white paper on light ones.
+  static Color fillFor(Brightness brightness) => brightness == Brightness.light
+      ? Colors.white.withValues(alpha: 0.72)
+      : Colors.white.withValues(alpha: 0.05);
+
+  /// The shared hairline: the ink at ~8%.
+  static Color hairlineFor(Brightness brightness) =>
+      brightness == Brightness.light
+      ? Colors.black.withValues(alpha: 0.08)
+      : Colors.white.withValues(alpha: 0.08);
+
   @override
   Widget build(BuildContext context) {
-    final isLight = Theme.of(context).brightness == Brightness.light;
-    final overlayColor = isLight ? Colors.black : Colors.white;
-    final borderColor = isLight
-        ? Colors.black.withValues(alpha: 0.08)
-        : Colors.white.withValues(alpha: 0.2);
+    final brightness = Theme.of(context).brightness;
 
-    final decoration = BoxDecoration(
-      color: overlayColor.withValues(alpha: opacity),
-      borderRadius: BorderRadius.circular(borderRadius),
-      border: border ?? Border.all(color: borderColor, width: 1.5),
-      gradient:
-          gradient ??
-          LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              overlayColor.withValues(alpha: opacity * 1.5),
-              overlayColor.withValues(alpha: opacity * 0.7),
-            ],
-          ),
-    );
-
-    // Fast-path: simulated glass (zero GPU saveLayer overhead)
-    if (blur <= 0.0) {
-      return Container(
-        width: width,
-        height: height,
-        margin: margin,
-        padding: padding,
-        decoration: decoration,
-        child: child,
-      );
-    }
-
-    // Live blur path for high-end rendering when explicitly requested
     return Container(
       width: width,
       height: height,
       margin: margin,
-      child: ClipRRect(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: gradient == null ? fillFor(brightness) : null,
+        gradient: gradient,
         borderRadius: BorderRadius.circular(borderRadius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-          child: Container(
-            padding: padding,
-            decoration: decoration,
-            child: child,
-          ),
-        ),
+        border: border ?? Border.all(color: hairlineFor(brightness)),
       ),
+      // A transparent Material inside the fill, so ListTiles and InkWells in
+      // a card paint their ripple on the card rather than under it.
+      child: Material(type: MaterialType.transparency, child: child),
     );
   }
 }

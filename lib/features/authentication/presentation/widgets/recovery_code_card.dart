@@ -100,7 +100,7 @@ class RecoveryCodeCard extends StatelessWidget {
                 size: 18,
               ),
               label: Text(
-                copied ? 'Copied!' : 'Copy Recovery Code',
+                copied ? 'Copied' : 'Copy Recovery Code',
                 style: AppTypography.body(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,

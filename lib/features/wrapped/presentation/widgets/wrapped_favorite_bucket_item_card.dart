@@ -33,7 +33,7 @@ class WrappedFavoriteBucketItemCard extends StatelessWidget {
                 fontSize: 11,
                 color: Colors.white.withValues(alpha: 0.4),
                 fontWeight: FontWeight.w600,
-              ).copyWith(letterSpacing: 0.5),
+              ),
             ),
             const SizedBox(height: 6),
             Text(

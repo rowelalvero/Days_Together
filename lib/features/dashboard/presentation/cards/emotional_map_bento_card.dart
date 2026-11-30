@@ -29,10 +29,10 @@ class EmotionalMapBentoCard extends StatelessWidget {
             button: true,
             child: InkWell(
               onTap: () => context.push(Routes.loveMeter),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(16),
               child: GlassContainer(
                 padding: const EdgeInsets.all(20),
-                borderRadius: 24,
+                borderRadius: 16,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -49,12 +49,12 @@ class EmotionalMapBentoCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            'EMOTIONAL TREND',
+                            'Mood trend',
                             style: AppTypography.cardCategory(
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: theme.accentTextColor,
-                            ).copyWith(letterSpacing: 0.5),
+                            ),
                           ),
                         ),
                         Container(

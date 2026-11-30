@@ -64,7 +64,7 @@ class AvatarPickerCircle extends StatelessWidget {
                           style: AppTypography.caption(
                             color: theme.accentTextColor,
                             fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],

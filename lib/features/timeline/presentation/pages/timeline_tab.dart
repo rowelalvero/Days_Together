@@ -152,9 +152,7 @@ class TimelineTabState extends ConsumerState<TimelineTab> {
           style: AppTypography.body(color: theme.textColor),
           decoration: InputDecoration(
             hintText: 'e.g. Our Love Story',
-            hintStyle: AppTypography.body(
-              color: theme.textColor.withValues(alpha: 0.3),
-            ),
+            hintStyle: AppTypography.body(color: theme.secondaryTextColor),
             enabledBorder: UnderlineInputBorder(
               borderSide: BorderSide(color: theme.accentColor),
             ),
@@ -284,7 +282,7 @@ class TimelineTabState extends ConsumerState<TimelineTab> {
                                     child: Text(
                                       storyTitle,
                                       style: AppTypography.display(
-                                        fontWeight: FontWeight.bold,
+                                        fontWeight: FontWeight.w600,
                                         color: theme.textColor,
                                         fontSize: 24,
                                       ),
@@ -366,7 +364,7 @@ class TimelineTabState extends ConsumerState<TimelineTab> {
                                 // Only once paging actually happened.
                                 endLabel:
                                     items.length > TimelineController.pageSize
-                                    ? "That's every memory 💕"
+                                    ? "That's every memory"
                                     : null,
                               ),
                             ),
@@ -436,7 +434,7 @@ class TimelineTabState extends ConsumerState<TimelineTab> {
                           foregroundColor: Colors.white,
                           child: Icon(
                             _isStorybookMode
-                                ? Icons.auto_awesome_motion_rounded
+                                ? Icons.photo_library_outlined
                                 : Icons.auto_stories_rounded,
                           ),
                         ),

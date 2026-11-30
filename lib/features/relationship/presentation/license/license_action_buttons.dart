@@ -25,7 +25,7 @@ class LicenseActionButtons extends StatelessWidget {
     return Column(
       children: [
         Text(
-          '💡 Tap any license card directly to flip it!',
+          'Tap the card to flip it',
           style: AppTypography.body(
             fontSize: 12,
             fontWeight: FontWeight.w500,
@@ -91,7 +91,7 @@ class LicenseActionButtons extends StatelessWidget {
             label: Text(
               'Share License',
               style: AppTypography.body(
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 fontSize: 15,
               ),
             ),
@@ -102,7 +102,7 @@ class LicenseActionButtons extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
               ),
-              elevation: 6,
+              elevation: 0,
               shadowColor: theme.accentColor.withValues(alpha: 0.3),
             ),
           ),

@@ -151,12 +151,12 @@ void main() {
       await Future.delayed(Duration.zero);
       final notifier = container.read(themeControllerProvider.notifier);
 
-      await notifier.toggleFavoriteTheme('Midnight Glass');
+      await notifier.toggleFavoriteTheme('Midnight Ink');
       expect(container.read(themeControllerProvider).settings.favoriteThemes, [
-        'Midnight Glass',
+        'Midnight Ink',
       ]);
 
-      await notifier.toggleFavoriteTheme('Midnight Glass');
+      await notifier.toggleFavoriteTheme('Midnight Ink');
       expect(
         container.read(themeControllerProvider).settings.favoriteThemes,
         isEmpty,

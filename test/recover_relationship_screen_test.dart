@@ -40,7 +40,7 @@ void main() {
       await _pump(tester);
 
       expect(find.text('Recover your workspace'), findsOneWidget);
-      expect(find.text('RECOVERY CODE'), findsOneWidget);
+      expect(find.text('Recovery code'), findsOneWidget);
       expect(find.byType(TextFormField), findsOneWidget);
       expect(find.text('Recover Workspace'), findsOneWidget);
     });

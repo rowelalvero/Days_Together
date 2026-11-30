@@ -51,18 +51,6 @@ class DurationHeroAppBar extends StatelessWidget {
         background: Stack(
           alignment: Alignment.center,
           children: [
-            // Decorative circle
-            Positioned(
-              top: 40,
-              child: Container(
-                width: 140,
-                height: 140,
-                decoration: BoxDecoration(
-                  color: theme.accentColor.withValues(alpha: 0.05),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -77,12 +65,12 @@ class DurationHeroAppBar extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      'TOGETHER FOR',
+                      'Together for',
                       style: AppTypography.cardCategory(
                         fontSize: 11,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: theme.secondaryTextColor,
-                        letterSpacing: 2.0,
+                        letterSpacing: 0,
                       ),
                     ),
                   ],
@@ -93,28 +81,24 @@ class DurationHeroAppBar extends StatelessWidget {
                   duration: const Duration(milliseconds: 1600),
                   curve: Curves.easeOutCubic,
                   builder: (context, value, child) {
-                    return ShaderMask(
-                      shaderCallback: (bounds) => LinearGradient(
-                        colors: [theme.accentColor, Colors.amberAccent],
-                      ).createShader(bounds),
-                      child: Text(
-                        NumberFormat('#,###').format(value.toInt()),
-                        style: AppTypography.display(
-                          fontSize: 64,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                        ),
-                      ),
+                    return Text(
+                      NumberFormat('#,###').format(value.toInt()),
+                      style: AppTypography.display(
+                        fontSize: 64,
+                        fontWeight: FontWeight.w400,
+                        height: 1.0,
+                        color: theme.accentTextColor,
+                      ).copyWith(letterSpacing: -1.5),
                     );
                   },
                 ),
                 Text(
-                  'Days',
-                  style: AppTypography.cormorant(
+                  'days',
+                  style: AppTypography.heading(
                     fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: theme.textColor.withValues(alpha: 0.8),
-                  ).copyWith(letterSpacing: 1.0),
+                    fontWeight: FontWeight.w400,
+                    color: theme.secondaryTextColor,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Container(

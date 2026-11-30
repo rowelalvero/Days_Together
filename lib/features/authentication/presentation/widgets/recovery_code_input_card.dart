@@ -62,10 +62,10 @@ class RecoveryCodeInputCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'RECOVERY CODE',
+            'Recovery code',
             style: AppTypography.caption(
               color: theme.textColor.withValues(alpha: 0.75),
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               fontSize: 12,
             ).copyWith(letterSpacing: 1.2),
           ),

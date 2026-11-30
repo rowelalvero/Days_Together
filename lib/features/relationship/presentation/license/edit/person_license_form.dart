@@ -448,9 +448,9 @@ class PersonLicenseForm extends StatelessWidget {
 
         style: AppTypography.body(
           fontSize: 11,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w600,
           color: theme.secondaryTextColor,
-        ).copyWith(letterSpacing: 1),
+        ),
       ),
     );
   }
@@ -511,7 +511,7 @@ class PersonLicenseForm extends StatelessWidget {
                     value,
 
                     style: AppTypography.body(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       color: isSelected
                           ? theme.accentTextColor
                           : theme.textColor,

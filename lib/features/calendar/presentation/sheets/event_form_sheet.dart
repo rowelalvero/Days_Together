@@ -67,16 +67,14 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
       errorText: errorText,
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: Colors.redAccent),
+        borderSide: BorderSide(color: theme.semantic.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: Colors.redAccent, width: 2),
+        borderSide: BorderSide(color: theme.semantic.error, width: 2),
       ),
 
-      hintStyle: AppTypography.body(
-        color: theme.textColor.withValues(alpha: 0.3),
-      ),
+      hintStyle: AppTypography.body(color: theme.secondaryTextColor),
       filled: true,
       fillColor: theme.textColor.withValues(alpha: 0.05),
       border: OutlineInputBorder(
@@ -253,8 +251,8 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
         decoration: BoxDecoration(
           color: theme.primaryColor,
           borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(32),
-            topRight: Radius.circular(32),
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
           ),
           border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
         ),
@@ -267,10 +265,10 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  existingEvent == null ? '✨ New Event' : '📝 Edit Event',
+                  existingEvent == null ? 'New Event' : 'Edit Event',
                   style: AppTypography.display(
                     fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                 ),
@@ -374,7 +372,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                           ? Colors.white
                           : theme.textColor.withValues(alpha: 0.7),
                       fontWeight: isSelected
-                          ? FontWeight.bold
+                          ? FontWeight.w600
                           : FontWeight.normal,
                     ),
                     shape: RoundedRectangleBorder(
@@ -437,8 +435,8 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                       child: OutlinedButton(
                         onPressed: _delete,
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.redAccent,
-                          side: const BorderSide(color: Colors.redAccent),
+                          foregroundColor: theme.semantic.error,
+                          side: BorderSide(color: theme.semantic.error),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(15),
                           ),
@@ -463,7 +461,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                     child: Text(
                       existingEvent == null ? 'Add Event' : 'Save Changes',
                       style: AppTypography.button(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                         color: Colors.white,
                         fontSize: 14,
                       ),

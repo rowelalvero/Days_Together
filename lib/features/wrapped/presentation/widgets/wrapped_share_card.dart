@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 import 'package:intl/intl.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -24,7 +25,7 @@ class WrappedShareCard extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [Color(0xFF1a0033), Color(0xFF3d0066), Color(0xFF0a001a)],
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.15),
           width: 1,
@@ -36,7 +37,7 @@ class WrappedShareCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text('❤️', style: TextStyle(fontSize: 22)),
+              Icon(Icons.favorite_rounded, size: 24, color: WrappedInk.accent),
               const SizedBox(width: 8),
               Text(
                 'Days Together',
@@ -53,7 +54,7 @@ class WrappedShareCard extends StatelessWidget {
                   fontSize: 11,
                   color: Colors.white.withValues(alpha: 0.4),
                   fontWeight: FontWeight.w600,
-                ).copyWith(letterSpacing: 0.5),
+                ),
               ),
             ],
           ),

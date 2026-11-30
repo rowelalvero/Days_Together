@@ -86,7 +86,7 @@ void main() {
       (tester) async {
         await _pump(tester, items: []);
 
-        expect(find.text('Your story begins here.'), findsOneWidget);
+        expect(find.text('Your story begins here'), findsOneWidget);
         expect(find.text('Capture first memory'), findsOneWidget);
         expect(find.byIcon(Icons.arrow_upward_rounded), findsNothing);
         expect(find.byIcon(Icons.auto_stories_rounded), findsNothing);
@@ -125,7 +125,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.auto_stories_rounded));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.auto_awesome_motion_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.photo_library_outlined), findsOneWidget);
     });
 
     testWidgets('editing the story title writes through to CoupleSession', (

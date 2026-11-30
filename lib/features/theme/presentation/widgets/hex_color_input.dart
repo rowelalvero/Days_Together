@@ -59,7 +59,7 @@ class _HexColorInputState extends State<HexColorInput> {
                 '#',
                 style: AppTypography.bodyMono(
                   fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: theme.accentTextColor,
                 ),
               ),

@@ -29,7 +29,7 @@ class FirstTimeLicenseWelcomeScreen extends ConsumerWidget {
           'Relationship License',
           style: AppTypography.cormorant(
             fontSize: 28,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.textColor,
           ),
         ),
@@ -93,10 +93,10 @@ class FirstTimeLicenseWelcomeScreen extends ConsumerWidget {
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                'OFFICIAL LOVE LICENSE',
+                                'Official love license',
                                 style: AppTypography.body(
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w900,
+                                  fontWeight: FontWeight.w600,
                                   color: const Color(0xFFD4AF37),
                                 ).copyWith(letterSpacing: 2),
                               ),
@@ -111,7 +111,7 @@ class FirstTimeLicenseWelcomeScreen extends ConsumerWidget {
                     'No License Found',
                     style: AppTypography.heading(
                       fontSize: 26,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       color: theme.textColor,
                     ),
                   ),
@@ -119,7 +119,7 @@ class FirstTimeLicenseWelcomeScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
-                      'Create your official Relationship License to certify your bond! Fill in your details, draw your signatures, and generate printable & shareable license cards.',
+                      'Fill in your details, sign it together, and get a license card you can print or share.',
                       textAlign: TextAlign.center,
                       style: AppTypography.body(
                         fontSize: 14,
@@ -140,7 +140,7 @@ class FirstTimeLicenseWelcomeScreen extends ConsumerWidget {
                         'Create License ID',
                         style: AppTypography.body(
                           fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
@@ -149,7 +149,7 @@ class FirstTimeLicenseWelcomeScreen extends ConsumerWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        elevation: 4,
+                        elevation: 0,
                       ),
                     ),
                   ),

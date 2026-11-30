@@ -21,7 +21,7 @@ class LoveLetterCard extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
       ),
       child: Column(
@@ -39,7 +39,7 @@ class LoveLetterCard extends StatelessWidget {
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: letter));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Copied to clipboard!')),
+                    const SnackBar(content: Text('Copied to clipboard')),
                   );
                 },
               ),

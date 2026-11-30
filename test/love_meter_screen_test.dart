@@ -135,7 +135,7 @@ void main() {
 
       expect(find.text('Your Answer:'), findsOneWidget);
       expect(find.text('Your good morning text'), findsOneWidget);
-      expect(find.text('⏳ Waiting for partner to reply...'), findsOneWidget);
+      expect(find.text('Waiting for your partner to answer…'), findsOneWidget);
     });
 
     testWidgets('shows both answers once the partner has replied too', (
@@ -156,7 +156,7 @@ void main() {
 
       expect(find.text('Coffee in bed'), findsOneWidget);
       expect(find.text('Our morning call'), findsOneWidget);
-      expect(find.text("Partner's Answer:"), findsOneWidget);
+      expect(find.text("Partner's answer"), findsOneWidget);
     });
 
     testWidgets('shows the placeholder when fewer than 2 moods are logged', (

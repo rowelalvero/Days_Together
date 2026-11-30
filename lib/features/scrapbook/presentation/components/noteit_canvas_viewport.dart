@@ -284,7 +284,7 @@ class _OverlayPill extends StatelessWidget {
                     label,
                     style: AppTypography.button(
                       color: foreground,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],

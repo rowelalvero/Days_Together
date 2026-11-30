@@ -102,8 +102,8 @@ void main() {
       expect(find.text('Settings'), findsOneWidget);
       expect(find.text('Alex'), findsOneWidget);
       expect(find.text('Sam'), findsOneWidget);
-      expect(find.text('EXPERIENCE'), findsOneWidget);
-      expect(find.text('CONNECTION'), findsOneWidget);
+      expect(find.text('Experience'), findsOneWidget);
+      expect(find.text('Connection'), findsOneWidget);
     });
 
     testWidgets('shows "Waiting..." for the partner avatar when unpaired', (
@@ -111,7 +111,7 @@ void main() {
     ) async {
       await _pump(tester);
 
-      expect(find.text('Waiting...'), findsOneWidget);
+      expect(find.text('Waiting…'), findsOneWidget);
     });
 
     testWidgets(

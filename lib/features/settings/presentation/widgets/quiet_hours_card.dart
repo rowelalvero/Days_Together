@@ -68,7 +68,7 @@ class QuietHoursCard extends StatelessWidget {
           time,
           style: AppTypography.body(
             fontSize: 14,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.accentTextColor,
           ),
         ),

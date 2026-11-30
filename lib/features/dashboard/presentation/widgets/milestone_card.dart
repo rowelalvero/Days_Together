@@ -81,7 +81,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
     if (milestones.isEmpty) {
       return GlassContainer(
         padding: const EdgeInsets.all(24),
-        borderRadius: 24,
+        borderRadius: 16,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -125,7 +125,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
               padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
               alignment: Alignment.center,
               child: Text(
-                'Connect with your partner to start tracking milestones! 💖',
+                'Connect with your partner to start tracking milestones',
                 textAlign: TextAlign.center,
                 style: AppTypography.bodyMedium(
                   fontSize: 12.5,
@@ -166,7 +166,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
 
     return GlassContainer(
       padding: const EdgeInsets.all(24),
-      borderRadius: 24,
+      borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -296,18 +296,18 @@ class _MilestoneCardState extends State<MilestoneCard> {
                     if (isCompleted)
                       Row(
                         children: [
-                          const Icon(
-                            Icons.check_circle_rounded,
-                            color: Color(0xFF10B981),
+                          Icon(
+                            Icons.check_circle_outline_rounded,
+                            color: widget.theme.semantic.success,
                             size: 16,
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 8),
                           Text(
-                            'Milestone Achieved! 🎉',
+                            'Milestone reached',
                             style: AppTypography.body(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF10B981),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: widget.theme.semantic.success,
                             ),
                           ),
                         ],
@@ -403,7 +403,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                             '${value.toInt()}%',
                             style: AppTypography.body(
                               fontSize: 15,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: isCompleted
                                   ? const Color(0xFF10B981)
                                   : const Color(0xFFF43F5E),
@@ -412,12 +412,12 @@ class _MilestoneCardState extends State<MilestoneCard> {
                         },
                       ),
                       Text(
-                        'DONE',
+                        'Done',
                         style: AppTypography.body(
                           fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: widget.theme.textColor.withValues(alpha: 0.3),
-                        ).copyWith(letterSpacing: 0.5),
+                        ),
                       ),
                     ],
                   ),
@@ -430,28 +430,14 @@ class _MilestoneCardState extends State<MilestoneCard> {
             height: 32,
             thickness: 1,
           ),
-          // Sparkle Footer Message
-          Row(
-            children: [
-              Icon(
-                Icons.auto_awesome,
-                color: isCompleted
-                    ? const Color(0xFF10B981)
-                    : const Color(0xFFF43F5E), // Pink/Green Sparkle
-                size: 13,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                isCompleted
-                    ? 'A grand celebration awaits!'
-                    : 'You are $percentComplete% of the way there',
-                style: AppTypography.button(
-                  fontSize: 11,
-                  color: widget.theme.secondaryTextColor,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
+          Text(
+            isCompleted
+                ? 'Time to celebrate'
+                : '$percentComplete% of the way there',
+            style: AppTypography.caption(
+              fontSize: 12,
+              color: widget.theme.secondaryTextColor,
+            ),
           ),
         ],
       ),

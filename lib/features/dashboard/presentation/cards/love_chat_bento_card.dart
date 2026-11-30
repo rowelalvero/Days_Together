@@ -38,10 +38,10 @@ class LoveChatBentoCard extends StatelessWidget {
             button: true,
             child: InkWell(
               onTap: () => context.push(Routes.chat),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(16),
               child: GlassContainer(
                 padding: const EdgeInsets.all(20),
-                borderRadius: 24,
+                borderRadius: 16,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -58,12 +58,12 @@ class LoveChatBentoCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            'CHAT',
+                            'Chat',
                             style: AppTypography.cardCategory(
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: theme.accentTextColor,
-                            ).copyWith(letterSpacing: 0.5),
+                            ),
                           ),
                         ),
                         Container(
@@ -156,7 +156,7 @@ class LoveChatBentoCard extends StatelessWidget {
 
     if (messages.isEmpty) {
       return Text(
-        'Send sweet notes and real-time love taps to your partner! 💓',
+        'Send notes and love taps to your partner',
         style: AppTypography.bodyMedium(
           fontSize: 12,
           color: theme.textColor.withValues(alpha: 0.7),
@@ -170,9 +170,9 @@ class LoveChatBentoCard extends StatelessWidget {
 
     String displayContent = latest.content;
     if (ScrapbookRef.fromChatPayload(displayContent) != null) {
-      displayContent = 'Shared a scrapbook doodle 🎨';
+      displayContent = 'Shared a scrapbook doodle';
     } else if (displayContent.trim().startsWith('{')) {
-      displayContent = 'Shared a scrapbook doodle 🎨';
+      displayContent = 'Shared a scrapbook doodle';
     }
 
     return Row(

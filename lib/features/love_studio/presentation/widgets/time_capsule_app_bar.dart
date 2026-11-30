@@ -33,7 +33,7 @@ class TimeCapsuleAppBar extends StatelessWidget {
                   'Time Capsules',
                   style: AppTypography.cormorant(
                     fontSize: 28,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                 ),

@@ -34,7 +34,7 @@ class EditItemAppBar extends StatelessWidget {
             style: AppTypography.heading(
               color: theme.textColor,
               fontSize: 20,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
             ),
           ),
           IconButton(

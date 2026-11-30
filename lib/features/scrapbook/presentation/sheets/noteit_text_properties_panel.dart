@@ -229,7 +229,7 @@ class NoteitTextPropertiesPanel extends StatelessWidget {
                     color: chipColor,
                     fontSize: 14,
                     fontWeight: isSelected
-                        ? FontWeight.bold
+                        ? FontWeight.w600
                         : FontWeight.normal,
                   );
                 } catch (_) {

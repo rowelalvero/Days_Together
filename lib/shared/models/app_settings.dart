@@ -3,6 +3,16 @@
 /// previously-set nullable field.
 const Object _unset = Object();
 
+/// Display names the preset themes shipped under before the flat-ramp
+/// redesign. Favorites are persisted by display name, so they are mapped
+/// forward on load instead of silently dropping out of a user's favorites.
+const Map<String, String> legacyThemeNames = {
+  'Midnight Glass': 'Midnight Ink',
+  'Azure Liquid': 'Harbor Blue',
+  'Neon Violet': 'Violet Dusk',
+  'Lovely Off-White': 'Keepsake Paper',
+};
+
 enum ThemeType { midnightRose, liquidGlass, pink, deepPurple, offWhite, custom }
 
 class AppSettings {
@@ -93,7 +103,9 @@ class AppSettings {
       backgroundMusicEnabled: json['backgroundMusicEnabled'] as bool? ?? false,
       musicVolume: (json['musicVolume'] as num?)?.toDouble() ?? 0.5,
       selectedMusicPath: json['selectedMusicPath'] as String?,
-      favoriteThemes: List<String>.from(json['favoriteThemes'] as List? ?? []),
+      favoriteThemes: List<String>.from(
+        json['favoriteThemes'] as List? ?? [],
+      ).map((name) => legacyThemeNames[name] ?? name).toSet().toList(),
       relationshipStartDate: json['relationshipStartDate'] != null
           ? DateTime.parse(json['relationshipStartDate'] as String)
           : null,

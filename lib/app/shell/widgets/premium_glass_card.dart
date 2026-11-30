@@ -21,54 +21,49 @@ class PremiumGlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassContainer(
-      borderRadius: 24,
-      padding: const EdgeInsets.all(4),
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Colors.amber.withValues(alpha: 0.15),
-          Colors.amber.withValues(alpha: 0.05),
-        ],
-      ),
+      borderRadius: 16,
       // Its own Material: the decoration above would otherwise hide the
       // ripple (no tap feedback), which Flutter now also asserts on.
       child: Material(
         type: MaterialType.transparency,
         child: ListTile(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
           ),
+          contentPadding: const EdgeInsets.only(left: 16, right: 8),
+          horizontalTitleGap: 12,
           leading: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: const BoxDecoration(
-              color: Colors.amber,
-              shape: BoxShape.circle,
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: theme.textColor.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
-              Icons.star_rounded,
-              color: Colors.white,
-              size: 20,
+            child: Icon(
+              Icons.star_outline_rounded,
+              color: theme.secondaryTextColor,
+              size: 18,
             ),
           ),
           title: Text(
             'Premium Studio',
             style: AppTypography.body(
               color: theme.textColor,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w500,
+              fontSize: 15,
             ),
           ),
           subtitle: Text(
-            'Unlock exclusive liquid glass themes',
+            'Demo switch for Love Studio Premium',
             style: AppTypography.caption(
               color: theme.secondaryTextColor,
-              fontSize: 11,
+              fontSize: 12,
             ),
           ),
           trailing: Switch.adaptive(
             value: isPremium,
             onChanged: onChanged,
-            activeTrackColor: Colors.amber,
+            activeTrackColor: theme.accentColor,
           ),
         ),
       ),

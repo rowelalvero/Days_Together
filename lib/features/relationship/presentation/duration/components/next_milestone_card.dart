@@ -38,7 +38,7 @@ class NextMilestoneCard extends StatelessWidget {
 
     return GlassContainer(
       padding: const EdgeInsets.all(20),
-      borderRadius: 24,
+      borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -49,10 +49,10 @@ class NextMilestoneCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'NEXT MILESTONE',
+                    'Next milestone',
                     style: AppTypography.cardCategory(
                       fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: theme.accentTextColor,
                     ),
                   ),
@@ -85,7 +85,7 @@ class NextMilestoneCard extends StatelessWidget {
                       '${value.toInt()}%',
                       style: AppTypography.captionMono(
                         fontSize: 11,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                         color: theme.accentTextColor,
                       ),
                     ),
@@ -140,7 +140,7 @@ class NextMilestoneCard extends StatelessWidget {
               'Upcoming Milestones',
               style: AppTypography.captionMono(
                 fontSize: 11,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.secondaryTextColor,
               ),
             ),

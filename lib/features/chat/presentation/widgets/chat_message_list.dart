@@ -92,7 +92,7 @@ class ChatMessageList extends StatelessWidget {
             onRetry: notifier.retryLoad,
             color: theme.textColor,
             endLabel: messages.length > LoveChatController.maxLocalMessages
-                ? 'This is where your story began 💕'
+                ? 'This is where your story began'
                 : null,
           );
         }

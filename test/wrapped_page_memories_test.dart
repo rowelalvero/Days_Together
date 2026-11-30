@@ -98,10 +98,7 @@ void main() {
         find.text(DateFormat('MMM d, y').format(DateTime(2024, 6, 15))),
         findsOneWidget,
       );
-      expect(
-        find.text('12 memories in your timeline total 📸'),
-        findsOneWidget,
-      );
+      expect(find.text('12 memories in your timeline'), findsOneWidget);
     });
 
     testWidgets('uses singular copy for exactly one new memory', (

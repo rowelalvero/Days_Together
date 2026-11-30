@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -20,7 +21,11 @@ class WrappedArchiveEmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('📦', style: TextStyle(fontSize: 56)),
+            Icon(
+              Icons.inventory_2_outlined,
+              size: 40,
+              color: WrappedInk.accent,
+            ),
             const SizedBox(height: 24),
             Text(
               'No archives yet',

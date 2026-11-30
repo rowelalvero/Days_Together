@@ -76,7 +76,7 @@ class NoteitHistoryPanel extends StatelessWidget {
               onRetry: notifier.retryLoad,
               color: theme.textColor,
               endLabel: list.length > NoteitController.pageSize
-                  ? "That's every note 💌"
+                  ? "That's every note"
                   : null,
             ),
           ),
@@ -221,7 +221,7 @@ Future<bool> confirmNoteitDelete(
         'Delete canvas?',
         style: AppTypography.heading(
           color: theme.textColor,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w600,
         ),
       ),
       content: Text(
@@ -244,7 +244,7 @@ Future<bool> confirmNoteitDelete(
             'Delete',
             style: AppTypography.button(
               color: theme.semantic.error,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -287,7 +287,7 @@ class _EmptyHistory extends StatelessWidget {
               textAlign: TextAlign.center,
               style: AppTypography.heading(
                 fontSize: 20,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor,
               ),
             ),
@@ -314,7 +314,7 @@ class _EmptyHistory extends StatelessWidget {
                   'Make the first one',
                   style: AppTypography.button(
                     color: theme.onAccentColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -430,7 +430,7 @@ class NoteitSyncStatusBadge extends StatelessWidget {
           'Couldn\'t send',
           style: AppTypography.heading(
             color: theme.textColor,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
           ),
         ),
         content: Text(
@@ -456,7 +456,7 @@ class NoteitSyncStatusBadge extends StatelessWidget {
               'Retry now',
               style: AppTypography.button(
                 color: theme.accentTextColor,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -527,7 +527,7 @@ void showNoteitEnlargeDialog(
                       style: AppTypography.bodyLarge(
                         color: theme.textColor,
                         fontSize: 13,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

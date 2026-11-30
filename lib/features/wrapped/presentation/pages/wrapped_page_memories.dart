@@ -32,26 +32,17 @@ class WrappedPageMemories extends StatelessWidget {
                   fontSize: 26,
                   color: Colors.white.withValues(alpha: 0.7),
                   fontWeight: FontWeight.w400,
-                ).copyWith(fontStyle: FontStyle.italic),
+                ),
               ),
             ),
             const SizedBox(height: 12),
-            ShaderMask(
-              shaderCallback: (b) => const LinearGradient(
-                colors: [
-                  Color(0xFFE040FB),
-                  Color(0xFFEA80FC),
-                  Color(0xFFCE93D8),
-                ],
-              ).createShader(b),
-              child: WrappedAnimatedCounter(
-                endValue: data.memoriesThisYear.toDouble(),
-                duration: const Duration(milliseconds: 1600),
-                style: AppTypography.display(
-                  fontSize: 88,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                ),
+            WrappedAnimatedCounter(
+              endValue: data.memoriesThisYear.toDouble(),
+              duration: const Duration(milliseconds: 1600),
+              style: AppTypography.display(
+                fontSize: 88,
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
               ),
             ),
             TweenAnimationBuilder<double>(
@@ -85,7 +76,7 @@ class WrappedPageMemories extends StatelessWidget {
                 curve: Curves.easeOut,
                 builder: (_, v, child) => Opacity(opacity: v, child: child),
                 child: Text(
-                  '${data.totalMemories} memories in your timeline total 📸',
+                  '${data.totalMemories} memories in your timeline',
                   style: AppTypography.body(
                     fontSize: 13,
                     color: Colors.white.withValues(alpha: 0.45),

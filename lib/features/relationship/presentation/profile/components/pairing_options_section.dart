@@ -59,7 +59,7 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
       if (success) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Successfully linked with your partner! 💞'),
+            content: Text('Linked with your partner'),
             backgroundColor: Colors.green,
           ),
         );
@@ -103,10 +103,10 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
                   Icon(Icons.share_rounded, color: theme.accentColor, size: 20),
                   const SizedBox(width: 10),
                   Text(
-                    'PROVIDE YOUR CODE',
+                    'Provide your code',
                     style: AppTypography.captionMono(
                       fontSize: 11,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       color: theme.accentTextColor,
                     ).copyWith(letterSpacing: 1.5),
                   ),
@@ -152,7 +152,7 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
                         code,
                         style: AppTypography.bodyMono(
                           fontSize: 22,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: theme.textColor,
                         ).copyWith(letterSpacing: 4),
                       ),
@@ -164,9 +164,7 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
                             onTap: () {
                               Clipboard.setData(ClipboardData(text: code));
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Code copied to clipboard!'),
-                                ),
+                                const SnackBar(content: Text('Code copied')),
                               );
                             },
                             theme: theme,
@@ -204,10 +202,10 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
                   Icon(Icons.link_rounded, color: theme.accentColor, size: 20),
                   const SizedBox(width: 10),
                   Text(
-                    'JOIN PARTNER\'S RELATIONSHIP',
+                    'JOIN PARTNER\'S relationship',
                     style: AppTypography.captionMono(
                       fontSize: 11,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       color: theme.accentTextColor,
                     ).copyWith(letterSpacing: 1.5),
                   ),
@@ -232,7 +230,7 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
                       textCapitalization: TextCapitalization.characters,
                       style: AppTypography.bodyMono(
                         fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                         color: theme.textColor,
                       ).copyWith(letterSpacing: 2),
                       decoration: InputDecoration(
@@ -240,7 +238,7 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
                         hintText: 'CODE1234',
                         hintStyle: AppTypography.bodyMono(
                           fontSize: 18,
-                          color: theme.textColor.withValues(alpha: 0.25),
+                          color: theme.secondaryTextColor,
                         ).copyWith(letterSpacing: 2),
                         filled: true,
                         fillColor: theme.textColor.withValues(alpha: 0.05),
@@ -306,7 +304,7 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
                           : Text(
                               'Link',
                               style: AppTypography.body(
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w600,
                                 fontSize: 15,
                               ),
                             ),

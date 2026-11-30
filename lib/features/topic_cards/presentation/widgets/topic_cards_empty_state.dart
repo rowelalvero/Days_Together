@@ -63,8 +63,8 @@ class TopicCardsEmptyState extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             isFav
-                ? 'Tap the heart icon on any card to save meaningful prompts for later!'
-                : 'Add your own custom prompts to personalize your deck!',
+                ? 'Tap the heart on any card to save it here'
+                : 'Add your own prompts to the deck',
             style: AppTypography.body(
               fontSize: 14,
               color: theme.secondaryTextColor,

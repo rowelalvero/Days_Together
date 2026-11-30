@@ -45,12 +45,12 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
   ];
 
   final List<String> _successMessages = [
-    'You both thought of each other ❤️',
+    'You both thought of each other',
     'Love Tap completed.',
     'Connection made.',
     'Your hearts met today.',
-    'Linked in love 💖',
-    'Shared heartbeat captured!',
+    'Linked in love',
+    'Shared heartbeat captured',
   ];
 
   late String _successMessage;
@@ -134,7 +134,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
             bottom: MediaQuery.of(ctx).viewInsets.bottom,
           ),
           child: GlassContainer(
-            borderRadius: 32,
+            borderRadius: 16,
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -196,7 +196,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                           ),
                           side: BorderSide.none,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           onPressed: () {
                             controller.text = act;
@@ -262,7 +262,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
       final coupleCode = ref.watch(workspaceControllerProvider).coupleCode;
       return GlassContainer(
         padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 18),
-        borderRadius: 24,
+        borderRadius: 16,
         border: Border.all(color: theme.textColor.withValues(alpha: 0.08)),
         child: PartnerInvitePrompt(
           theme: theme,
@@ -303,10 +303,10 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
         );
 
         return Container(
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(24)),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
           child: GlassContainer(
             padding: const EdgeInsets.all(18),
-            borderRadius: 24,
+            borderRadius: 16,
             border: Border.fromBorderSide(borderSide),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -473,23 +473,17 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                       Row(
                         children: [
                           Text(
-                            '🔥',
-                            style: AppTypography.caption(fontSize: 13),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${currently.history.currentStreak} Day Streak',
-                            style: AppTypography.caption(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: theme.textColor.withValues(alpha: 0.8),
+                            '${currently.history.currentStreak}-day streak',
+                            style: AppTypography.captionMono(
+                              fontSize: 12,
+                              color: theme.secondaryTextColor,
                             ),
                           ),
                         ],
                       )
                     else
                       Text(
-                        'Tap to connect today ❤️',
+                        'Tap to connect today',
                         style: AppTypography.caption(
                           fontSize: 11,
                           color: theme.secondaryTextColor,
@@ -581,14 +575,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
       final pulseColor = theme.accentColor.withValues(
         alpha: 0.3 + 0.3 * sin(pulseVal * pi),
       );
-      buttonBorder = Border.all(color: pulseColor, width: 1.5);
-      buttonShadows = [
-        BoxShadow(
-          color: theme.accentColor.withValues(alpha: 0.1 + 0.1 * pulseVal),
-          blurRadius: 8 + 6 * pulseVal,
-          spreadRadius: 1,
-        ),
-      ];
+      buttonBorder = Border.all(color: pulseColor);
     } else {
       buttonBorder = Border.all(color: theme.textColor.withValues(alpha: 0.04));
     }
@@ -621,8 +608,11 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
     );
 
     Widget animatedButton = ScaleTransition(
-      scale: Tween<double>(begin: 1.0, end: 1.2).animate(
-        CurvedAnimation(parent: _heartController, curve: Curves.elasticOut),
+      scale: Tween<double>(begin: 1.0, end: 1.06).animate(
+        CurvedAnimation(
+          parent: _heartController,
+          curve: LoveStoryMotion.easeOut,
+        ),
       ),
       child: MergeSemantics(
         child: Semantics(

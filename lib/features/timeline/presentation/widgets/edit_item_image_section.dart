@@ -36,13 +36,13 @@ class EditItemImageSection extends StatelessWidget {
           child: GlassContainer(
             height: 200,
             width: double.infinity,
-            borderRadius: 28,
+            borderRadius: 16,
             padding: EdgeInsets.zero,
             child: Stack(
               children: [
                 Positioned.fill(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(16),
                     child: StorageImageBuilder(
                       bucket: StorageBuckets.timeline,
                       storageRef: networkImageUrl,
@@ -67,7 +67,7 @@ class EditItemImageSection extends StatelessWidget {
                 Positioned.fill(
                   child: Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(16),
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,

@@ -67,7 +67,7 @@ class AuthPageFrame extends StatelessWidget {
                           title,
                           style: AppTypography.cormorant(
                             fontSize: 34,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                             color: theme.textColor,
                             height: 1.15,
                           ),
@@ -134,7 +134,7 @@ class AuthStepHeader extends StatelessWidget {
               '$number',
               style: AppTypography.body(
                 fontSize: 14,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.onAccentColor,
               ),
             ),
@@ -145,7 +145,7 @@ class AuthStepHeader extends StatelessWidget {
               title,
               style: AppTypography.body(
                 fontSize: 17,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor,
               ),
             ),

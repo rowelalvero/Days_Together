@@ -33,7 +33,7 @@ class RegenerateRecoveryCodeButton extends StatelessWidget {
           'Regenerate Recovery Code',
           style: AppTypography.body(
             color: theme.textColor,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
         ),

@@ -21,7 +21,7 @@ class MemoryDescriptionCard extends StatelessWidget {
     return GlassContainer(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
-      borderRadius: 30,
+      borderRadius: 16,
       opacity: 0.08,
       child: Text(
         description,

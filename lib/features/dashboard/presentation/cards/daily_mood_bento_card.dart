@@ -44,10 +44,10 @@ class DailyMoodBentoCard extends StatelessWidget {
             button: true,
             child: InkWell(
               onTap: () => context.push(Routes.loveMeter),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(16),
               child: GlassContainer(
                 padding: const EdgeInsets.all(20),
-                borderRadius: 24,
+                borderRadius: 16,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -64,12 +64,12 @@ class DailyMoodBentoCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            'DAILY MOOD',
+                            'Daily mood',
                             style: AppTypography.cardCategory(
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: theme.accentTextColor,
-                            ).copyWith(letterSpacing: 0.5),
+                            ),
                           ),
                         ),
                         Container(
@@ -189,9 +189,9 @@ class DailyMoodBentoCard extends StatelessWidget {
     // it, an unlabelled quote would be ambiguous about who wrote it.
     final author = partnerNote != null
         ? ((partnerName == null || partnerName.trim().isEmpty)
-              ? 'PARTNER'
-              : partnerName.trim().toUpperCase())
-        : 'YOU';
+              ? 'Partner'
+              : partnerName.trim())
+        : 'You';
 
     return [
       const SizedBox(height: 10),
@@ -215,7 +215,7 @@ class DailyMoodBentoCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTypography.cardCategory(
                 fontSize: 11,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor.withValues(alpha: 0.35),
               ),
             ),
@@ -269,7 +269,7 @@ class DailyMoodBentoCard extends StatelessWidget {
               label,
               style: AppTypography.cardCategory(
                 fontSize: 11,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor.withValues(alpha: 0.35),
               ),
             ),
@@ -302,7 +302,7 @@ class DailyMoodBentoCard extends StatelessWidget {
     }
 
     if (!isPaired) {
-      return buildMoodBox('YOU', myEmoji, myScore, myToday != null);
+      return buildMoodBox('You', myEmoji, myScore, myToday != null);
     }
 
     final partnerScore = partnerToday != null
@@ -314,11 +314,11 @@ class DailyMoodBentoCard extends StatelessWidget {
 
     return Row(
       children: [
-        Expanded(child: buildMoodBox('YOU', myEmoji, myScore, myToday != null)),
+        Expanded(child: buildMoodBox('You', myEmoji, myScore, myToday != null)),
         const SizedBox(width: 12),
         Expanded(
           child: buildMoodBox(
-            'PARTNER',
+            'Partner',
             partnerEmoji,
             partnerScore,
             partnerToday != null,

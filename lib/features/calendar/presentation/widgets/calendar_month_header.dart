@@ -46,7 +46,7 @@ class CalendarMonthHeader extends StatelessWidget {
             DateFormat('MMMM yyyy').format(focusedMonth),
             style: AppTypography.display(
               fontSize: 24,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               color: theme.textColor,
             ),
           ),

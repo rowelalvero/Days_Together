@@ -27,7 +27,7 @@ class AuthHeader extends StatelessWidget {
           isSignUp ? 'Create Your Shared Space' : 'Welcome Back',
           style: AppTypography.cormorant(
             fontSize: 32,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.textColor,
           ),
         ),

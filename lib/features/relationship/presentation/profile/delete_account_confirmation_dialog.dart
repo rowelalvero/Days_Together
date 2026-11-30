@@ -63,7 +63,7 @@ class _DeleteAccountConfirmationDialogState
       child: Dialog(
         backgroundColor: Colors.transparent,
         child: GlassContainer(
-          borderRadius: 28,
+          borderRadius: 16,
           padding: const EdgeInsets.all(28),
           opacity: theme.isDark ? 0.1 : 0.85,
           gradient: theme.isDark
@@ -96,7 +96,7 @@ class _DeleteAccountConfirmationDialogState
                 'Delete Account',
                 style: AppTypography.heading(
                   fontSize: 20,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: theme.textColor,
                 ),
                 textAlign: TextAlign.center,
@@ -135,7 +135,7 @@ class _DeleteAccountConfirmationDialogState
                           'Cancel',
                           style: AppTypography.body(
                             color: theme.secondaryTextColor,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -155,7 +155,7 @@ class _DeleteAccountConfirmationDialogState
                         child: Text(
                           'Delete',
                           style: AppTypography.body(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),

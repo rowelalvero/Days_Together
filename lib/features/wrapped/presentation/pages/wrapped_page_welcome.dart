@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/shared/widgets/reduced_motion.dart';
@@ -49,7 +50,11 @@ class _WrappedPageWelcomeState extends State<WrappedPageWelcome>
               scale: Tween<double>(begin: 0.92, end: 1.08).animate(
                 CurvedAnimation(parent: _pulse, curve: Curves.easeInOut),
               ),
-              child: const Text('❤️', style: TextStyle(fontSize: 64)),
+              child: Icon(
+                Icons.favorite_rounded,
+                size: 40,
+                color: WrappedInk.accent,
+              ),
             ),
             const SizedBox(height: 32),
             // Label
@@ -72,7 +77,7 @@ class _WrappedPageWelcomeState extends State<WrappedPageWelcome>
                   ),
                 ),
                 child: Text(
-                  'DAYS TOGETHER',
+                  'Days together',
                   style: AppTypography.captionMono(
                     fontSize: 11,
                     color: Colors.white.withValues(alpha: 0.8),
@@ -93,7 +98,7 @@ class _WrappedPageWelcomeState extends State<WrappedPageWelcome>
                 style: AppTypography.display(
                   fontSize: 52,
                   color: Colors.white,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -110,7 +115,7 @@ class _WrappedPageWelcomeState extends State<WrappedPageWelcome>
                   fontSize: 22,
                   color: Colors.white.withValues(alpha: 0.85),
                   fontWeight: FontWeight.w400,
-                ).copyWith(fontStyle: FontStyle.italic),
+                ),
                 textAlign: TextAlign.center,
               ),
             ),

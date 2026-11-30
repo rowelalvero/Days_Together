@@ -4,55 +4,65 @@ import 'package:days_together/shared/models/app_settings.dart';
 import 'package:flutter/material.dart';
 
 class ThemeManager {
+  // Each preset is one flat, faintly tinted neutral ramp plus a single
+  // accent that carries the theme's personality. Field roles:
+  //   backgroundColor -- the page
+  //   secondaryColor  -- a solid card surface (one step up from the page)
+  //   primaryColor    -- sheets, dialogs and pickers (one more step up)
+  //   cardColor       -- translucent card fill composited over the page
+  //   textColor       -- primary ink; secondary/muted ink derive from it
+  //   accentColor     -- selection, the primary action, the one key figure
+  // Surfaces never carry hue on their own; the color lives in the accent
+  // and in the couple's own content (photos, the license, the counter).
   static Map<ThemeType, LoveStoryTheme> themes = {
     ThemeType.midnightRose: const LoveStoryTheme(
-      name: 'Midnight Glass',
-      primaryColor: Color(0xFF10122B),
-      secondaryColor: Color(0xFF1A1B41),
-      backgroundColor: Color(0xFF0A0B1A),
-      textColor: Colors.white,
-      cardColor: Color(0x1AFFFFFF),
-      accentColor: Color(0xFFFF4D6D),
+      name: 'Midnight Ink',
+      primaryColor: Color(0xFF1A1E28),
+      secondaryColor: Color(0xFF11141C),
+      backgroundColor: Color(0xFF0B0D14),
+      textColor: Color(0xFFEEF0F5),
+      cardColor: Color(0x0DFFFFFF),
+      accentColor: Color(0xFFFF5C7A),
       isDark: true,
     ),
     ThemeType.liquidGlass: const LoveStoryTheme(
-      name: 'Azure Liquid',
-      primaryColor: Color(0xFF00B4D8),
-      secondaryColor: Color(0xFF0077B6),
-      backgroundColor: Color(0xFF03045E),
-      textColor: Colors.white,
-      cardColor: Color(0x26FFFFFF),
-      accentColor: Color(0xFFADE8F4),
+      name: 'Harbor Blue',
+      primaryColor: Color(0xFF18212B),
+      secondaryColor: Color(0xFF10171F),
+      backgroundColor: Color(0xFF0A0F15),
+      textColor: Color(0xFFEAF1F6),
+      cardColor: Color(0x0DFFFFFF),
+      accentColor: Color(0xFF7CC4E4),
       isDark: true,
     ),
     ThemeType.pink: const LoveStoryTheme(
       name: 'Rose Quartz',
-      primaryColor: Color(0xFFFF85A1),
-      secondaryColor: Color(0xFFFFB3C1),
-      backgroundColor: Color(0xFF590D22),
-      textColor: Colors.white,
-      cardColor: Color(0x1AFFFFFF),
-      accentColor: Color(0xFFFFC4D6),
+      primaryColor: Color(0xFF271F22),
+      secondaryColor: Color(0xFF1D1719),
+      backgroundColor: Color(0xFF161113),
+      textColor: Color(0xFFF3ECEE),
+      cardColor: Color(0x0DFFFFFF),
+      accentColor: Color(0xFFF2A0B4),
       isDark: true,
     ),
     ThemeType.deepPurple: const LoveStoryTheme(
-      name: 'Neon Violet',
-      primaryColor: Color(0xFF7B2CBF),
-      secondaryColor: Color(0xFF9D4EDD),
-      backgroundColor: Color(0xFF10002B),
-      textColor: Colors.white,
-      cardColor: Color(0x1AFFFFFF),
-      accentColor: Color(0xFFE0AAFF),
+      name: 'Violet Dusk',
+      primaryColor: Color(0xFF201E2A),
+      secondaryColor: Color(0xFF16151E),
+      backgroundColor: Color(0xFF100F16),
+      textColor: Color(0xFFEFEDF5),
+      cardColor: Color(0x0DFFFFFF),
+      accentColor: Color(0xFFC4A8F0),
       isDark: true,
     ),
     ThemeType.offWhite: const LoveStoryTheme(
-      name: 'Lovely Off-White',
-      primaryColor: Color(0xFFFFF0F5),
-      secondaryColor: Color(0xFFFFE4EC),
-      backgroundColor: Color(0xFFFFF8FA),
-      textColor: Color(0xFF3D2C3E),
-      cardColor: Color(0x15D4778A),
-      accentColor: Color(0xFFE8477E),
+      name: 'Keepsake Paper',
+      primaryColor: Color(0xFFFDFBF7),
+      secondaryColor: Color(0xFFFDFBF7),
+      backgroundColor: Color(0xFFF7F4EE),
+      textColor: Color(0xFF1F1B16),
+      cardColor: Color(0xB3FFFFFF),
+      accentColor: Color(0xFFC8436F),
       isDark: false,
     ),
   };
@@ -92,7 +102,7 @@ class ThemeManager {
       secondaryColor: surfaces[1],
       backgroundColor: surfaces[2],
       textColor: isDark ? ThemeContrast.lightInk : ThemeContrast.darkInk,
-      cardColor: isDark ? const Color(0x1AFFFFFF) : const Color(0x15D4778A),
+      cardColor: isDark ? const Color(0x0DFFFFFF) : const Color(0xB3FFFFFF),
       accentColor: Color(settings.customAccentColor),
       isDark: isDark,
     );
@@ -106,16 +116,26 @@ class ThemeManager {
     return getTheme(type);
   }
 
+  /// The page background. Presets are flat: the "gradient" is a single
+  /// color, so every screen that paints `currentGradient` gets one calm
+  /// surface. Only the Custom theme keeps a real three-stop gradient,
+  /// because there the user chose those colors themselves.
   static LinearGradient getGradient(ThemeType type, {AppSettings? settings}) {
-    final theme = (type == ThemeType.custom && settings != null)
-        ? buildCustomTheme(settings)
-        : getTheme(type);
-    return LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [theme.primaryColor, theme.secondaryColor, theme.backgroundColor],
-      stops: const [0.0, 0.5, 1.0],
-    );
+    if (type == ThemeType.custom && settings != null) {
+      final theme = buildCustomTheme(settings);
+      return LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          theme.primaryColor,
+          theme.secondaryColor,
+          theme.backgroundColor,
+        ],
+        stops: const [0.0, 0.5, 1.0],
+      );
+    }
+    final bg = getTheme(type).backgroundColor;
+    return LinearGradient(colors: [bg, bg]);
   }
 }
 
@@ -123,7 +143,7 @@ class ThemeManager {
 /// colors readable and to pick the ink drawn on top of an accent fill.
 abstract final class ThemeContrast {
   static const Color lightInk = Colors.white;
-  static const Color darkInk = Color(0xFF3D2C3E);
+  static const Color darkInk = Color(0xFF1F1B16);
 
   /// WCAG minimum for body text.
   static const double minBodyText = 4.5;
@@ -207,8 +227,8 @@ class LoveStoryRadii {
 
   const LoveStoryRadii({
     this.sm = 8,
-    this.md = 16,
-    this.lg = 24,
+    this.md = 12,
+    this.lg = 16,
     this.pill = 999,
   });
 }
@@ -233,12 +253,15 @@ class LoveStoryMotion {
   final Duration fast, normal, slow;
   final Curve standard, emphasized;
 
+  /// The one easing curve the app uses: a soft ease-out with no overshoot.
+  static const Curve easeOut = Cubic(0.22, 1, 0.36, 1);
+
   const LoveStoryMotion({
     this.fast = const Duration(milliseconds: 150),
     this.normal = const Duration(milliseconds: 300),
     this.slow = const Duration(milliseconds: 500),
-    this.standard = Curves.easeInOut,
-    this.emphasized = Curves.easeOutCubic,
+    this.standard = LoveStoryMotion.easeOut,
+    this.emphasized = LoveStoryMotion.easeOut,
   });
 }
 
@@ -254,11 +277,15 @@ class LoveStoryMotion {
 class LoveStorySemantic {
   final Color success, warning, error, info;
 
+  /// The error tone as a constant, for the few call sites with no theme in
+  /// scope (it matches every theme's [error]).
+  static const Color errorDefault = Color(0xFFE5484D);
+
   const LoveStorySemantic({
-    this.success = const Color(0xFF10B981),
-    this.warning = const Color(0xFFF59E0B),
-    this.error = const Color(0xFFEF4444),
-    this.info = const Color(0xFF3B82F6),
+    this.success = const Color(0xFF4CC38A),
+    this.warning = const Color(0xFFE0A040),
+    this.error = errorDefault,
+    this.info = const Color(0xFF6E9BE8),
   });
 }
 
@@ -319,14 +346,14 @@ class LoveStoryTheme extends ThemeExtension<LoveStoryTheme> {
 
   /// Muted text (captions, metadata, helper copy). Replaces ad-hoc
   /// `textColor.withValues(alpha: 0.4-0.6)`, which measured as low as
-  /// 2.2:1 on Lovely Off-White and 3:1 on every dark theme at 0.4: this is
+  /// 2.2:1 on the old light theme and 3:1 on every dark theme at 0.4: this is
   /// [textColor] dimmed only as far as 4.5:1 allows on both surfaces.
   Color get secondaryTextColor =>
       ThemeContrast.dimmed(textColor, _textSurfaces);
 
   /// [accentColor] for text (links, highlighted labels, accented headings).
   /// Unchanged where the accent already reads at 4.5:1; deepened toward
-  /// [textColor] where it doesn't (Lovely Off-White's rose measured 3.3:1).
+  /// [textColor] where it doesn't (Keepsake Paper's rose on paper).
   /// Fills, icons and borders keep using [accentColor] itself.
   Color get accentTextColor =>
       ThemeContrast.readable(accentColor, _textSurfaces, toward: textColor);

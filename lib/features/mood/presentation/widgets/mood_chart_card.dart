@@ -26,7 +26,7 @@ class MoodChartCard extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
       ),
       child: Column(
@@ -36,7 +36,7 @@ class MoodChartCard extends StatelessWidget {
             'Emotional Map',
             style: AppTypography.body(
               fontSize: 18,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               color: theme.textColor,
             ),
           ),
@@ -59,7 +59,7 @@ class MoodChartCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
-                'Log your mood for a few days to visualize your emotional connection 📈',
+                'Log your mood for a few days to see the trend',
                 textAlign: TextAlign.center,
                 style: AppTypography.body(
                   color: theme.textColor.withValues(alpha: 0.38),
@@ -90,7 +90,7 @@ class MoodChartCard extends StatelessWidget {
                             value.toInt().toString(),
                             style: AppTypography.caption(
                               color: theme.textColor.withValues(alpha: 0.3),
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w600,
                               fontSize: 10,
                             ),
                           );
@@ -113,7 +113,7 @@ class MoodChartCard extends StatelessWidget {
                                 DateFormat('MM/dd').format(date),
                                 style: AppTypography.caption(
                                   color: theme.textColor.withValues(alpha: 0.3),
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w600,
                                   fontSize: 9,
                                 ),
                               ),

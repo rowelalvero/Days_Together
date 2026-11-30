@@ -18,9 +18,9 @@ class SectionLabel extends StatelessWidget {
       text.toUpperCase(),
       style: AppTypography.caption(
         fontSize: 11,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w600,
         color: theme.secondaryTextColor,
-      ).copyWith(letterSpacing: 1.5),
+      ),
     );
   }
 }

@@ -43,7 +43,7 @@ class UnlinkConfirmationDialog extends ConsumerWidget {
     return Dialog(
       backgroundColor: Colors.transparent,
       child: GlassContainer(
-        borderRadius: 28,
+        borderRadius: 16,
         padding: const EdgeInsets.all(28),
         opacity: theme.isDark ? 0.1 : 0.85,
         gradient: theme.isDark
@@ -76,7 +76,7 @@ class UnlinkConfirmationDialog extends ConsumerWidget {
               partnerJoined ? 'Disconnect Relationship' : 'Cancel Invitation',
               style: AppTypography.heading(
                 fontSize: 20,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor,
               ),
               textAlign: TextAlign.center,
@@ -103,7 +103,7 @@ class UnlinkConfirmationDialog extends ConsumerWidget {
                       'Stay Connected',
                       style: AppTypography.body(
                         color: theme.secondaryTextColor,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -130,7 +130,7 @@ class UnlinkConfirmationDialog extends ConsumerWidget {
                     ),
                     child: Text(
                       partnerJoined ? 'Disconnect' : 'Cancel Code',
-                      style: AppTypography.body(fontWeight: FontWeight.bold),
+                      style: AppTypography.body(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),

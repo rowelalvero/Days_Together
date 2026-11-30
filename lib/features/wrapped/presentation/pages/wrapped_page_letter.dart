@@ -70,7 +70,7 @@ class _WrappedPageLetterState extends State<WrappedPageLetter>
                     style: AppTypography.display(
                       fontSize: 40,
                       color: Colors.white,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -80,7 +80,7 @@ class _WrappedPageLetterState extends State<WrappedPageLetter>
                       fontSize: 22,
                       color: Colors.white.withValues(alpha: 0.7),
                       fontWeight: FontWeight.w400,
-                    ).copyWith(fontStyle: FontStyle.italic),
+                    ),
                   ),
                 ],
               ),
@@ -132,11 +132,11 @@ class _WrappedPageLetterState extends State<WrappedPageLetter>
                       fontSize: 16,
                       color: Colors.white.withValues(alpha: 0.5),
                       fontWeight: FontWeight.w400,
-                    ).copyWith(fontStyle: FontStyle.italic),
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Days Together ❤️',
+                    'Days Together',
                     style: AppTypography.heading(
                       fontSize: 22,
                       color: Colors.white.withValues(alpha: 0.85),

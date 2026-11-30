@@ -102,7 +102,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.add));
       await tester.pumpAndSettle();
 
-      expect(find.text('🎁 New Gift Reminder'), findsOneWidget);
+      expect(find.text('New Gift Reminder'), findsOneWidget);
 
       await tester.enterText(
         find.widgetWithText(
@@ -119,7 +119,7 @@ void main() {
       await tester.tap(find.text('Add Reminder'));
       await tester.pumpAndSettle();
 
-      expect(find.text('🎁 New Gift Reminder'), findsNothing);
+      expect(find.text('New Gift Reminder'), findsNothing);
       expect(find.text('Anniversary Dinner'), findsOneWidget);
     });
 
@@ -140,7 +140,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
 
-      expect(find.text('🎁 Edit Gift Reminder'), findsOneWidget);
+      expect(find.text('Edit Gift Reminder'), findsOneWidget);
       expect(
         find.widgetWithText(TextField, "Partner's Birthday"),
         findsOneWidget,

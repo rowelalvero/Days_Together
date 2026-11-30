@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/features/wrapped/presentation/widgets/wrapped_animated_counter.dart';
@@ -33,7 +34,7 @@ class WrappedPageStats extends StatelessWidget {
                 style: AppTypography.display(
                   fontSize: 28,
                   color: Colors.white,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -109,7 +110,7 @@ class _StatTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min, // don't force expand
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(stat.emoji, style: const TextStyle(fontSize: 20)),
+          WrappedGlyph(stat.emoji, size: 18),
           const SizedBox(height: 4),
           WrappedAnimatedCounter(
             endValue: stat.value,
@@ -117,7 +118,7 @@ class _StatTile extends StatelessWidget {
             style: AppTypography.display(
               fontSize: 26,
               color: Colors.white,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 2),

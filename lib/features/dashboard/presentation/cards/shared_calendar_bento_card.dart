@@ -28,10 +28,10 @@ class SharedCalendarBentoCard extends StatelessWidget {
             button: true,
             child: InkWell(
               onTap: () => context.push(Routes.calendar),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(16),
               child: GlassContainer(
                 padding: const EdgeInsets.all(20),
-                borderRadius: 24,
+                borderRadius: 16,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -48,12 +48,12 @@ class SharedCalendarBentoCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            'CALENDAR',
+                            'Calendar',
                             style: AppTypography.cardCategory(
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: theme.accentTextColor,
-                            ).copyWith(letterSpacing: 0.5),
+                            ),
                           ),
                         ),
                         Container(
@@ -157,7 +157,7 @@ class SharedCalendarBentoCard extends StatelessWidget {
 
     if (upcoming.isEmpty) {
       return Text(
-        'No upcoming dates or anniversaries. Plan a romantic day together! 📅',
+        'No upcoming dates. Add an anniversary or a plan',
         style: AppTypography.bodyMedium(
           fontSize: 12,
           color: theme.textColor.withValues(alpha: 0.7),
@@ -218,12 +218,12 @@ class SharedCalendarBentoCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    'SOON',
+                    'Soon',
                     style: AppTypography.bodyMono(
                       fontSize: 11,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       color: Colors.white,
-                    ).copyWith(letterSpacing: 0.5),
+                    ),
                   ),
                 ],
               ),

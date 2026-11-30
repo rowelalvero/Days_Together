@@ -62,7 +62,7 @@ class CalendarMonthGrid extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
       ),
       child: Column(
@@ -76,7 +76,7 @@ class CalendarMonthGrid extends ConsumerWidget {
                     style: AppTypography.caption(
                       color: theme.textColor.withValues(alpha: 0.38),
                       fontSize: 12,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 )
@@ -167,7 +167,7 @@ class CalendarMonthGrid extends ConsumerWidget {
                                             alpha: 0.7,
                                           )),
                               fontWeight: (isSelected || isToday)
-                                  ? FontWeight.bold
+                                  ? FontWeight.w600
                                   : FontWeight.normal,
                             ),
                           ),
@@ -179,8 +179,8 @@ class CalendarMonthGrid extends ConsumerWidget {
                                 height: 4,
                                 decoration: BoxDecoration(
                                   color: isAnniversary
-                                      ? Colors.pinkAccent
-                                      : theme.accentColor,
+                                      ? theme.accentColor
+                                      : theme.secondaryTextColor,
                                   shape: BoxShape.circle,
                                 ),
                               ),

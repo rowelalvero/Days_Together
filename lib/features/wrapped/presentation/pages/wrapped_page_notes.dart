@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/features/wrapped/presentation/widgets/wrapped_animated_counter.dart';
@@ -21,7 +22,11 @@ class WrappedPageNotes extends StatelessWidget {
               tween: Tween(begin: 0, end: 1),
               duration: const Duration(milliseconds: 600),
               builder: (_, v, child) => Opacity(opacity: v, child: child),
-              child: const Text('💌', style: TextStyle(fontSize: 56)),
+              child: Icon(
+                Icons.mail_outline_rounded,
+                size: 40,
+                color: WrappedInk.accent,
+              ),
             ),
             const SizedBox(height: 24),
             TweenAnimationBuilder<double>(
@@ -34,27 +39,18 @@ class WrappedPageNotes extends StatelessWidget {
                   fontSize: 26,
                   color: Colors.white.withValues(alpha: 0.7),
                   fontWeight: FontWeight.w400,
-                ).copyWith(fontStyle: FontStyle.italic),
+                ),
               ),
             ),
             if (hasNotes) ...[
               const SizedBox(height: 12),
-              ShaderMask(
-                shaderCallback: (b) => const LinearGradient(
-                  colors: [
-                    Color(0xFFFF6B6B),
-                    Color(0xFFFF8E8E),
-                    Color(0xFFFFB3B3),
-                  ],
-                ).createShader(b),
-                child: WrappedAnimatedCounter(
-                  endValue: data.notesThisYear.toDouble(),
-                  duration: const Duration(milliseconds: 1600),
-                  style: AppTypography.display(
-                    fontSize: 88,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w900,
-                  ),
+              WrappedAnimatedCounter(
+                endValue: data.notesThisYear.toDouble(),
+                duration: const Duration(milliseconds: 1600),
+                style: AppTypography.display(
+                  fontSize: 88,
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               TweenAnimationBuilder<double>(
@@ -111,7 +107,7 @@ class WrappedPageNotes extends StatelessWidget {
                                 fontSize: 11,
                                 color: Colors.white.withValues(alpha: 0.4),
                                 fontWeight: FontWeight.w600,
-                              ).copyWith(letterSpacing: 0.5),
+                              ),
                             ),
                           ],
                         ),
@@ -123,7 +119,7 @@ class WrappedPageNotes extends StatelessWidget {
                             color: Colors.white.withValues(alpha: 0.75),
                             fontWeight: FontWeight.w400,
                             height: 1.6,
-                          ).copyWith(fontStyle: FontStyle.italic),
+                          ),
                         ),
                       ],
                     ),
@@ -148,7 +144,7 @@ class WrappedPageNotes extends StatelessWidget {
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
       ),
       child: Column(

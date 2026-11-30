@@ -31,7 +31,7 @@ class ChatEmptyState extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Send a sweet note to start the conversation!',
+            'Send a note to start the conversation',
             style: AppTypography.bodyMedium(
               color: theme.accentColor.withValues(alpha: 0.4),
               fontSize: 12,

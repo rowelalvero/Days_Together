@@ -51,13 +51,13 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
       return GlassContainer(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
-        borderRadius: 24,
+        borderRadius: 16,
         child: Column(
           children: [
             Icon(
-              Icons.auto_awesome_motion_rounded,
-              color: theme.accentColor.withValues(alpha: 0.4),
-              size: 44,
+              Icons.photo_library_outlined,
+              color: theme.secondaryTextColor,
+              size: 24,
             ),
             const SizedBox(height: 16),
             Text(
@@ -167,11 +167,11 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
   Widget _buildImageCard(TimelineItemData item, LoveStoryTheme theme) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         color: theme.textColor.withValues(alpha: 0.05),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -279,7 +279,7 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
   Widget _buildTextCard(TimelineItemData item, LoveStoryTheme theme) {
     return GlassContainer(
       padding: const EdgeInsets.all(16),
-      borderRadius: 24,
+      borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -380,7 +380,7 @@ class OpenContainerWrapper extends StatelessWidget {
         button: true,
         child: InkWell(
           onTap: () => context.push(Routes.memory(item.id)),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(16),
           child: child,
         ),
       ),

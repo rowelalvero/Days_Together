@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/app/router/route_names.dart';
-import 'package:days_together/shared/widgets/reduced_motion.dart';
+import 'package:days_together/shared/widgets/date_stamp.dart';
 
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
@@ -14,31 +14,8 @@ class WelcomeScreen extends ConsumerStatefulWidget {
   ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
 }
 
-class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _pulseController;
+class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   bool _isNavigating = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulseController = AnimationController(
-      duration: const Duration(milliseconds: 2000),
-      vsync: this,
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _pulseController.repeatUnlessReducedMotion(context, reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _pulseController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,100 +27,66 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
         width: double.infinity,
         decoration: BoxDecoration(gradient: themeProvider.currentGradient),
         child: SafeArea(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Spacer(),
-              // Pulsing Infinity Logo
-              AnimatedBuilder(
-                animation: _pulseController,
-                builder: (context, child) {
-                  final scale = 1.0 + (_pulseController.value * 0.08);
-                  final glowOpacity = 0.15 + (_pulseController.value * 0.2);
-                  return Transform.scale(
-                    scale: scale,
-                    child: Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: theme.textColor.withValues(alpha: 0.05),
-                        border: Border.all(
-                          color: theme.textColor.withValues(alpha: 0.1),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: theme.accentColor.withValues(
-                              alpha: glowOpacity,
-                            ),
-                            blurRadius: 40,
-                            spreadRadius: 4,
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Icon(
-                          Icons.all_inclusive,
-                          size: 60,
-                          color: theme.accentColor,
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 40),
-              Text(
-                'A dedicated space for the two of you.',
-                style: AppTypography.cormorant(
-                  fontSize: 26,
-                  fontStyle: FontStyle.italic,
-                  color: theme.textColor,
-                  fontWeight: FontWeight.w300,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Your story continues here.',
-                style: AppTypography.spectral(
-                  fontSize: 18,
-                  color: theme.textColor.withValues(alpha: 0.7),
-                ).copyWith(letterSpacing: 1.2),
-              ),
-              const Spacer(),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 40),
-                child: Column(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 48, 24, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    _buildActionButton(
-                      label: 'Begin Your Story',
-                      onPressed: () {
-                        if (_isNavigating) return;
-                        _isNavigating = true;
-                        // The custom fade transition moved to
-                        // app_router.dart's Routes.auth route (a
-                        // CustomTransitionPage), so it still applies here.
-                        context.push(Routes.auth).then((_) {
-                          if (mounted) _isNavigating = false;
-                        });
-                      },
-                      isPrimary: true,
-                      theme: theme,
+                    Icon(
+                      Icons.all_inclusive,
+                      size: 20,
+                      color: theme.accentColor,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(width: 8),
                     Text(
-                      'Made with love for couples.',
-                      style: AppTypography.spectral(
-                        fontSize: 13,
-                        fontStyle: FontStyle.italic,
-                        color: theme.secondaryTextColor,
+                      'Days Together',
+                      style: AppTypography.title(
+                        fontSize: 16,
+                        color: theme.textColor,
                       ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 60),
-            ],
+                const SizedBox(height: 48),
+                Text(
+                  'A private timeline for the two of you',
+                  style: AppTypography.display(
+                    fontSize: 36,
+                    color: theme.textColor,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Keep your dates, notes, letters and photos in one '
+                  'place only you and your partner can open.',
+                  style: AppTypography.body(
+                    fontSize: 16,
+                    height: 1.5,
+                    color: theme.secondaryTextColor,
+                  ),
+                ),
+                const Spacer(),
+                // The moment: a preview of what the couple will see first.
+                Center(child: _CounterPreview(theme: theme)),
+                const Spacer(),
+                _buildActionButton(
+                  label: 'Begin Your Story',
+                  onPressed: () {
+                    if (_isNavigating) return;
+                    _isNavigating = true;
+                    // The custom fade transition moved to app_router.dart's
+                    // Routes.auth route (a CustomTransitionPage), so it
+                    // still applies here.
+                    context.push(Routes.auth).then((_) {
+                      if (mounted) _isNavigating = false;
+                    });
+                  },
+                  theme: theme,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -153,28 +96,84 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
   Widget _buildActionButton({
     required String label,
     required VoidCallback onPressed,
-    required bool isPrimary,
     required LoveStoryTheme theme,
   }) {
     return SizedBox(
       width: double.infinity,
-      height: 56,
+      height: 48,
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: theme.accentColor,
-          foregroundColor: Colors.white,
+          foregroundColor: theme.onAccentColor,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
         child: Text(
           label,
-          style: AppTypography.button(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ).copyWith(letterSpacing: 1.1),
+          style: AppTypography.button(fontSize: 15, color: theme.onAccentColor),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small, slightly turned print of the home screen's days counter --
+/// what the couple sees once they're paired. Illustrative figures only.
+class _CounterPreview extends StatelessWidget {
+  const _CounterPreview({required this.theme});
+
+  final LoveStoryTheme theme;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Transform.rotate(
+        angle: -0.035,
+        child: Container(
+          width: 248,
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          decoration: BoxDecoration(
+            color: theme.secondaryColor,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: theme.textColor.withValues(alpha: 0.08)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(
+                  alpha: theme.isDark ? 0.32 : 0.08,
+                ),
+                blurRadius: 24,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DateStamp(label: 'Since 14 Feb 2023', theme: theme),
+              const SizedBox(height: 12),
+              Text(
+                '1,384',
+                style: AppTypography.display(
+                  fontSize: 56,
+                  fontWeight: FontWeight.w400,
+                  height: 1.0,
+                  color: theme.accentTextColor,
+                ).copyWith(letterSpacing: -1),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'days together',
+                style: AppTypography.heading(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w400,
+                  color: theme.secondaryTextColor,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

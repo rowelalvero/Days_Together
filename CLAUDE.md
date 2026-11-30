@@ -133,7 +133,7 @@ Photo uploads are end-to-end encrypted: X25519 key agreement + HKDF-SHA256 with 
 ### Native platform integration
 
 - [lib/core/notifications/notification_service.dart](lib/core/notifications/notification_service.dart) + Firebase Messaging handle push. FCM tokens sync to Supabase per-user; partner notifications go through the `send-push-notification` edge function. It resolves payloads to **routes**, never importing a screen.
-- Five themes (Midnight Glass, Azure Liquid, Rose Quartz, Neon Violet, Lovely Off-White) plus a user-defined Custom theme live in [lib/app/theme/theme_manager.dart](lib/app/theme/theme_manager.dart), served through `themeControllerProvider`.
+- Five themes (Midnight Ink, Harbor Blue, Rose Quartz, Violet Dusk, Keepsake Paper) plus a user-defined Custom theme live in [lib/app/theme/theme_manager.dart](lib/app/theme/theme_manager.dart), served through `themeControllerProvider`. Each preset is a flat, faintly tinted neutral ramp plus one accent; only Custom paints a real gradient. `GlassContainer` is the shared flat card surface (no blur), `AppTypography` normalizes weights (Instrument Sans for UI, Spectral for headlines and written content, JetBrains Mono for figures), and `DateStamp` ([lib/shared/widgets/date_stamp.dart](lib/shared/widgets/date_stamp.dart)) is the one signature detail, reserved for dates that are the content.
 
 ## Testing notes
 

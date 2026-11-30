@@ -71,7 +71,7 @@ class RelationshipStatistics extends ConsumerWidget {
 
     return GlassContainer(
       padding: const EdgeInsets.all(20),
-      borderRadius: 28,
+      borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -117,12 +117,12 @@ class RelationshipStatistics extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    'METRICS SYNC',
+                    'Together in numbers',
                     style: AppTypography.caption(
                       fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                       color: theme.textColor.withValues(alpha: 0.38),
-                    ).copyWith(letterSpacing: 1.2),
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -158,7 +158,7 @@ class RelationshipStatistics extends ConsumerWidget {
                 ),
                 decoration: BoxDecoration(
                   color: theme.textColor.withValues(alpha: 0.03),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: theme.textColor.withValues(alpha: 0.04),
                     width: 1,
@@ -181,7 +181,7 @@ class RelationshipStatistics extends ConsumerWidget {
                             display,
                             style: AppTypography.body(
                               fontSize: 26,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: item.color,
                             ),
                           );
@@ -199,7 +199,7 @@ class RelationshipStatistics extends ConsumerWidget {
                               item.value,
                               style: AppTypography.body(
                                 fontSize: 26,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: item.color,
                               ),
                             ),

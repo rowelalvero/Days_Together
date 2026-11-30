@@ -77,11 +77,11 @@ class TimeCapsuleCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isOpenable
-              ? Colors.green.withValues(alpha: 0.3)
-              : theme.textColor.withValues(alpha: 0.1),
+              ? theme.accentColor.withValues(alpha: 0.48)
+              : theme.textColor.withValues(alpha: 0.08),
         ),
       ),
       // Its own Material: the decoration above would otherwise hide the
@@ -90,32 +90,27 @@ class TimeCapsuleCard extends StatelessWidget {
         type: MaterialType.transparency,
         child: ListTile(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
           ),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 8,
           ),
           leading: Container(
-            padding: const EdgeInsets.all(10),
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color:
-                  (capsule.isOpened
-                          ? theme.accentColor
-                          : (isOpenable ? Colors.green : Colors.grey))
-                      .withValues(alpha: 0.15),
-              shape: BoxShape.circle,
+              color: theme.textColor.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               capsule.isOpened
                   ? Icons.drafts_rounded
                   : (isOpenable ? Icons.lock_open_rounded : Icons.lock_rounded),
-              color: capsule.isOpened
+              color: isOpenable && !capsule.isOpened
                   ? theme.accentColor
-                  : (isOpenable
-                        ? Colors.green
-                        : theme.textColor.withValues(alpha: 0.6)),
-              size: 20,
+                  : theme.secondaryTextColor,
+              size: 18,
             ),
           ),
           title: Text(
@@ -125,11 +120,11 @@ class TimeCapsuleCard extends StatelessWidget {
             style: capsule.isOpened
                 ? AppTypography.lora(
                     color: theme.textColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                   )
                 : AppTypography.body(
                     color: theme.textColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                   ),
           ),
           subtitle: Padding(
@@ -138,10 +133,12 @@ class TimeCapsuleCard extends StatelessWidget {
               capsule.isOpened
                   ? 'Opened: $formattedOpenDate'
                   : (isOpenable
-                        ? 'Ready to open now!'
+                        ? 'You can open it now'
                         : 'Unlocks: $formattedOpenDate ($daysLeft days)'),
               style: AppTypography.bodyMedium(
-                color: isOpenable ? Colors.green : theme.secondaryTextColor,
+                color: isOpenable
+                    ? theme.accentTextColor
+                    : theme.secondaryTextColor,
                 fontSize: 12,
               ),
             ),

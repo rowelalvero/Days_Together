@@ -34,7 +34,7 @@ class MemoryDetailHeader extends StatelessWidget {
                     item.title,
                     style: AppTypography.display(
                       fontSize: 32,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       color: theme.textColor,
                     ),
                   ),

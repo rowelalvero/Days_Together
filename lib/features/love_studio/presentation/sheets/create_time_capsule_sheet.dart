@@ -70,12 +70,9 @@ class _CreateTimeCapsuleSheetState
         .read(timeCapsuleControllerProvider.notifier)
         .createCapsule(_messageController.text.trim(), _selectedDate!);
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('🔒 Time Capsule sealed and locked away!'),
-        backgroundColor: Colors.pinkAccent,
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Time capsule sealed')));
   }
 
   @override
@@ -90,8 +87,8 @@ class _CreateTimeCapsuleSheetState
         decoration: BoxDecoration(
           color: theme.primaryColor,
           borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(32),
-            topRight: Radius.circular(32),
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
           ),
           border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
         ),
@@ -104,10 +101,10 @@ class _CreateTimeCapsuleSheetState
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '✉️ Create Time Capsule',
+                  'Create Time Capsule',
                   style: AppTypography.title(
                     fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                 ),
@@ -129,9 +126,7 @@ class _CreateTimeCapsuleSheetState
               decoration: InputDecoration(
                 hintText:
                     'Write a letter, share a secret, or send a message to your future selves...\n\n"Dear future us..."',
-                hintStyle: AppTypography.body(
-                  color: theme.textColor.withValues(alpha: 0.3),
-                ),
+                hintStyle: AppTypography.body(color: theme.secondaryTextColor),
                 filled: true,
                 fillColor: theme.textColor.withValues(alpha: 0.05),
                 border: OutlineInputBorder(

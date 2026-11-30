@@ -1,86 +1,64 @@
 import 'package:flutter/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
+import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/shared/widgets/date_stamp.dart';
+import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
-/// The gradient "Days Together Wrapped" call-to-action tile on
-/// [SettingsTab]. Extracted from its `_buildWrappedTile` (Migration audit
-/// item 6).
+/// The "Days Together Wrapped" entry on [SettingsTab]. Extracted from its
+/// `_buildWrappedTile` (Migration audit item 6).
+///
+/// A quiet card whose one detail is the year set inside a hairline
+/// postmark -- the app's date-stamp signature, used where a date is the
+/// point (milestones, anniversaries, capsule open dates, the Wrapped year).
 class WrappedTile extends StatelessWidget {
-  const WrappedTile({super.key, required this.onTap});
+  const WrappedTile({super.key, required this.theme, required this.onTap});
 
+  final LoveStoryTheme theme;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final year = DateTime.now().year;
     return MergeSemantics(
       child: Semantics(
         button: true,
         child: PressableOpacity(
           onTap: onTap,
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF6B21A8),
-                  Color(0xFFBE185D),
-                  Color(0xFF1D4ED8),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF6B21A8).withValues(alpha: 0.3),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
+          child: GlassContainer(
+            borderRadius: 16,
+            padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Center(
-                    child: Text('❤️', style: TextStyle(fontSize: 22)),
-                  ),
-                ),
-                const SizedBox(width: 16),
+                DateStamp(label: '$year', theme: theme),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Days Together Wrapped',
-                        style: AppTypography.body(
-                          fontSize: 16,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
+                        style: AppTypography.title(
+                          fontSize: 15,
+                          color: theme.textColor,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Your ${DateTime.now().year} year in review',
-                        style: AppTypography.body(
-                          fontSize: 13,
-                          color: Colors.white.withValues(alpha: 0.7),
+                        'Your $year year in review',
+                        style: AppTypography.caption(
+                          fontSize: 12,
+                          color: theme.secondaryTextColor,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.play_arrow_rounded,
-                  color: Colors.white,
-                  size: 28,
+                  color: theme.accentColor,
+                  size: 22,
                 ),
               ],
             ),

@@ -71,9 +71,9 @@ class GiftReminderCard extends StatelessWidget {
     final daysLeft = reminder.daysUntil;
     String countdownStr;
     if (daysLeft == 0) {
-      countdownStr = '🎉 TODAY!';
+      countdownStr = 'Today';
     } else if (daysLeft == 1) {
-      countdownStr = '⏰ Tomorrow!';
+      countdownStr = 'Tomorrow';
     } else {
       countdownStr = '⏳ $daysLeft days left';
     }
@@ -82,7 +82,7 @@ class GiftReminderCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: reminder.isEnabled
               ? theme.textColor.withValues(alpha: 0.1)
@@ -125,7 +125,7 @@ class GiftReminderCard extends StatelessWidget {
                               color: reminder.isEnabled
                                   ? theme.textColor
                                   : theme.textColor.withValues(alpha: 0.38),
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w600,
                               fontSize: 16,
                             ).copyWith(
                               decoration: reminder.isEnabled
@@ -167,7 +167,7 @@ class GiftReminderCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: reminder.isEnabled
                         ? (daysLeft <= 14
-                                  ? Colors.redAccent
+                                  ? theme.semantic.error
                                   : theme.accentColor)
                               .withValues(alpha: 0.15)
                         : theme.textColor.withValues(alpha: 0.05),
@@ -178,10 +178,10 @@ class GiftReminderCard extends StatelessWidget {
                     style: AppTypography.caption(
                       color: reminder.isEnabled
                           ? (daysLeft <= 14
-                                ? Colors.redAccent
+                                ? theme.semantic.error
                                 : theme.accentColor)
                           : theme.textColor.withValues(alpha: 0.3),
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),
                   ),

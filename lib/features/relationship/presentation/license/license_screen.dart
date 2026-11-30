@@ -65,7 +65,7 @@ class _RelationshipLicenseScreenState
     'Filing relationship credentials...',
     'Engraving digital gold seal...',
     'Generating QR verification modules...',
-    'License Issued Successfully! ❤️',
+    'License issued',
   ];
 
   // Onboarding controllers
@@ -140,7 +140,7 @@ class _RelationshipLicenseScreenState
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Avatar updated successfully!'),
+              content: Text('Avatar updated'),
               backgroundColor: Colors.green,
             ),
           );
@@ -219,7 +219,7 @@ class _RelationshipLicenseScreenState
           'Relationship License',
 
           style: AppTypography.cormorant(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.textColor,
           ),
         ),
@@ -410,7 +410,7 @@ class _RelationshipLicenseScreenState
         if (_createYourNameCtrl.text.trim().isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Please enter Your Name first! ✍️'),
+              content: Text('Enter your name first'),
               backgroundColor: Colors.redAccent,
             ),
           );

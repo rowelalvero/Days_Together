@@ -171,7 +171,7 @@ class _BentoSection extends StatelessWidget {
             title.toUpperCase(),
             style: AppTypography.captionMono(
               fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: theme.accentTextColor,
             ).copyWith(letterSpacing: 1.5),
           ),
@@ -239,7 +239,7 @@ class _StatTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.captionMono(
                           fontSize: 11,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                           color: theme.secondaryTextColor,
                         ).copyWith(letterSpacing: 0.5),
                       ),
@@ -259,7 +259,7 @@ class _StatTile extends StatelessWidget {
                   value,
                   style: AppTypography.body(
                     fontSize: 15,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                   maxLines: 1,

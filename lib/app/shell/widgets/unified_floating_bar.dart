@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import 'package:days_together/app/shell/widgets/nav_item.dart';
@@ -12,7 +10,7 @@ import 'package:days_together/app/theme/theme_manager.dart';
 double floatingBarMarginBottom(BuildContext context) =>
     16.0 + MediaQuery.of(context).padding.bottom;
 
-/// The glassy bottom navigation bar on [LoveStoryScreen], with an optional
+/// The floating bottom navigation bar on [LoveStoryScreen], with an optional
 /// scrubber row (the timeline tab's date scrubber) that slides in above
 /// the tab icons. Extracted from [LoveStoryScreenState]'s
 /// `_buildUnifiedFloatingBar` (Migration audit item 6) -- [scrubberRow] is
@@ -36,44 +34,31 @@ class UnifiedFloatingBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final double marginBot = floatingBarMarginBottom(context);
 
-    final isLight = Theme.of(context).brightness == Brightness.light;
-    final overlayColor = isLight ? Colors.black : Colors.white;
-    final borderColor = isLight
-        ? Colors.black.withValues(alpha: 0.08)
-        : Colors.white.withValues(alpha: 0.2);
-    const double opacity = 0.15;
+    final isLight = theme.isDark == false;
+    final hairline = theme.textColor.withValues(alpha: 0.08);
 
     final showScrubber = currentIndex == 1 && scrubberRow != null;
     return Container(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, marginBot),
-      child: TweenAnimationBuilder<double>(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeInOutCubic,
-        tween: Tween<double>(begin: 35.0, end: showScrubber ? 24.0 : 35.0),
-        builder: (context, radius, child) {
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(radius),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: overlayColor.withValues(alpha: opacity),
-                  borderRadius: BorderRadius.circular(radius),
-                  border: Border.all(color: borderColor, width: 1.5),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      overlayColor.withValues(alpha: opacity * 2),
-                      overlayColor.withValues(alpha: opacity),
-                    ],
-                  ),
-                ),
-                child: child,
-              ),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, marginBot),
+      child: AnimatedContainer(
+        duration: theme.motion.normal,
+        curve: LoveStoryMotion.easeOut,
+        // A solid raised surface, one step above the page, with a hairline.
+        // The only shadow is a small neutral one so the bar reads as
+        // floating over scrolling content.
+        decoration: BoxDecoration(
+          color: theme.primaryColor,
+          borderRadius: BorderRadius.circular(showScrubber ? 16 : 20),
+          border: Border.all(color: hairline),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isLight ? 0.06 : 0.24),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
             ),
-          );
-        },
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -81,18 +66,18 @@ class UnifiedFloatingBar extends StatelessWidget {
               child: AnimatedAlign(
                 alignment: Alignment.topCenter,
                 heightFactor: showScrubber ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 350),
-                curve: Curves.easeInOutCubic,
+                duration: theme.motion.normal,
+                curve: LoveStoryMotion.easeOut,
                 child: AnimatedOpacity(
                   opacity: showScrubber ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeInOutCubic,
+                  duration: const Duration(milliseconds: 200),
+                  curve: LoveStoryMotion.easeOut,
                   child: scrubberRow ?? const SizedBox(height: 78),
                 ),
               ),
             ),
             SizedBox(
-              height: 70,
+              height: 64,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
@@ -106,8 +91,8 @@ class UnifiedFloatingBar extends StatelessWidget {
                   ),
                   NavItem(
                     label: 'Timeline',
-                    activeIcon: Icons.auto_awesome_motion_rounded,
-                    inactiveIcon: Icons.auto_awesome_motion_outlined,
+                    activeIcon: Icons.photo_library_rounded,
+                    inactiveIcon: Icons.photo_library_outlined,
                     isSelected: currentIndex == 1,
                     theme: theme,
                     onTap: () => onIndexSelected(1),

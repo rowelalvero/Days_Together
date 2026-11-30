@@ -61,7 +61,7 @@ class _NewRecoveryCodeDialogState extends ConsumerState<NewRecoveryCodeDialog> {
     return Dialog(
       backgroundColor: Colors.transparent,
       child: GlassContainer(
-        borderRadius: 28,
+        borderRadius: 16,
         padding: const EdgeInsets.all(28),
         opacity: theme.isDark ? 0.1 : 0.85,
         gradient: theme.isDark
@@ -83,7 +83,7 @@ class _NewRecoveryCodeDialogState extends ConsumerState<NewRecoveryCodeDialog> {
                 'Your New Recovery Code',
                 style: AppTypography.heading(
                   fontSize: 20,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: theme.textColor,
                 ),
               ),
@@ -104,7 +104,7 @@ class _NewRecoveryCodeDialogState extends ConsumerState<NewRecoveryCodeDialog> {
                   _recoveryCode,
                   style: AppTypography.body(
                     color: theme.accentTextColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 20,
                   ),
                 ),
@@ -113,11 +113,11 @@ class _NewRecoveryCodeDialogState extends ConsumerState<NewRecoveryCodeDialog> {
             const SizedBox(height: 12),
             Center(
               child: Text(
-                '⚠️ This code will never be shown again.',
+                'This code will not be shown again',
                 style: AppTypography.caption(
-                  color: Colors.redAccent,
+                  color: LoveStorySemantic.errorDefault,
                   fontSize: 12,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -127,7 +127,7 @@ class _NewRecoveryCodeDialogState extends ConsumerState<NewRecoveryCodeDialog> {
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: _recoveryCode));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Recovery code copied!')),
+                    const SnackBar(content: Text('Recovery code copied')),
                   );
                 },
                 icon: Icon(
@@ -186,7 +186,7 @@ class _NewRecoveryCodeDialogState extends ConsumerState<NewRecoveryCodeDialog> {
                 ),
                 child: Text(
                   'Continue',
-                  style: AppTypography.button(fontWeight: FontWeight.bold),
+                  style: AppTypography.button(fontWeight: FontWeight.w600),
                 ),
               ),
             ),

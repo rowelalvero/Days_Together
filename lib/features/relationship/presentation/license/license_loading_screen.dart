@@ -67,7 +67,7 @@ class LicenseLoadingScreen extends ConsumerWidget {
                   textAlign: TextAlign.center,
                   style: AppTypography.body(
                     fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                 ),

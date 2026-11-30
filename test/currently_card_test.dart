@@ -118,7 +118,7 @@ void main() {
           find.text('Share your code so they can join your story.'),
           findsOneWidget,
         );
-        expect(find.text('YOUR CODE'), findsOneWidget);
+        expect(find.text('Your code'), findsOneWidget);
         expect(find.text('ABC123'), findsOneWidget);
         expect(find.byIcon(Icons.copy_rounded), findsOneWidget);
         expect(find.byIcon(Icons.send_rounded), findsOneWidget);
@@ -198,7 +198,7 @@ void main() {
       expect(find.text('Love Tap'), findsOneWidget);
       expect(find.text('No activity shared yet'), findsOneWidget);
       expect(find.text('Waiting for your partner'), findsNothing);
-      expect(find.text('YOUR CODE'), findsNothing);
+      expect(find.text('Your code'), findsNothing);
     });
   });
 }

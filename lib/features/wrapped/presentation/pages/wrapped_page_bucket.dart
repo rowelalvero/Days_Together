@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/features/wrapped/presentation/widgets/wrapped_bucket_completed_card.dart';
@@ -28,7 +29,11 @@ class WrappedPageBucket extends StatelessWidget {
               tween: Tween(begin: 0, end: 1),
               duration: const Duration(milliseconds: 600),
               builder: (_, v, child) => Opacity(opacity: v, child: child),
-              child: const Text('🪣', style: TextStyle(fontSize: 56)),
+              child: Icon(
+                Icons.checklist_rounded,
+                size: 40,
+                color: WrappedInk.accent,
+              ),
             ),
             const SizedBox(height: 20),
             TweenAnimationBuilder<double>(
@@ -40,7 +45,7 @@ class WrappedPageBucket extends StatelessWidget {
                 style: AppTypography.display(
                   fontSize: 38,
                   color: Colors.white,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -55,7 +60,7 @@ class WrappedPageBucket extends StatelessWidget {
                   fontSize: 20,
                   color: Colors.white.withValues(alpha: 0.6),
                   fontWeight: FontWeight.w400,
-                ).copyWith(fontStyle: FontStyle.italic),
+                ),
               ),
             ),
             const SizedBox(height: 40),

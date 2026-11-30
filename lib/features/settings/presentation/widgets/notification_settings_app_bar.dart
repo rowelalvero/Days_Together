@@ -38,7 +38,7 @@ class NotificationSettingsAppBar extends StatelessWidget {
                   'Notifications',
                   style: AppTypography.cormorant(
                     fontSize: 28,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                 ),

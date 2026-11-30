@@ -254,7 +254,7 @@ class _CreateCoupleCodeScreenState extends ConsumerState<CreateCoupleCodeScreen>
             Semantics(
               liveRegion: true,
               child: Text(
-                'Your partner has joined 💞 Save your recovery code below '
+                'Your partner has joined. Save your recovery code below '
                 'to finish setting up.',
                 style: AppTypography.body(
                   fontSize: 15,

@@ -21,19 +21,23 @@ class GenerateLetterButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: SizedBox(
         width: double.infinity,
-        height: 52,
+        height: 48,
         child: ElevatedButton.icon(
           onPressed: onPressed,
-          icon: const Icon(Icons.auto_awesome, color: Colors.white),
+          icon: Icon(Icons.edit_outlined, color: theme.onAccentColor, size: 18),
           label: Text(
             'Write Love Letter',
-            style: AppTypography.button(color: Colors.white, fontSize: 16),
+            style: AppTypography.button(
+              color: theme.onAccentColor,
+              fontSize: 15,
+            ),
           ),
           style: ElevatedButton.styleFrom(
             backgroundColor: theme.accentColor,
-            foregroundColor: Colors.white,
+            foregroundColor: theme.onAccentColor,
+            elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
         ),

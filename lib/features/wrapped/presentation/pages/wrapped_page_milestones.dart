@@ -54,11 +54,11 @@ class _WrappedPageMilestonesState extends State<WrappedPageMilestones> {
                   duration: const Duration(milliseconds: 600),
                   builder: (_, v, c) => Opacity(opacity: v, child: c),
                   child: Text(
-                    hasMilestones ? '🏆 Milestones Unlocked' : '🏆 Milestones',
+                    hasMilestones ? 'Milestones reached' : 'Milestones',
                     style: AppTypography.display(
                       fontSize: 30,
                       color: Colors.white,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -76,7 +76,7 @@ class _WrappedPageMilestonesState extends State<WrappedPageMilestones> {
                       fontSize: 18,
                       color: Colors.white.withValues(alpha: 0.6),
                       fontWeight: FontWeight.w400,
-                    ).copyWith(fontStyle: FontStyle.italic),
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -102,7 +102,7 @@ class _WrappedPageMilestonesState extends State<WrappedPageMilestones> {
                       ),
                     ),
                     child: Text(
-                      '${widget.data.totalDays} days of unbroken love 💜',
+                      '${widget.data.totalDays} days together',
                       style: AppTypography.body(
                         fontSize: 15,
                         color: Colors.white.withValues(alpha: 0.7),

@@ -33,7 +33,7 @@ class TimeCapsuleBentoCard extends StatelessWidget {
         if (openDate != null) {
           final duration = openDate.difference(DateTime.now());
           if (duration.isNegative) {
-            countdownText = 'Ready to open!';
+            countdownText = 'Ready to open';
           } else {
             final days = duration.inDays;
             final hours = duration.inHours % 24;
@@ -49,10 +49,10 @@ class TimeCapsuleBentoCard extends StatelessWidget {
             button: true,
             child: InkWell(
               onTap: () => context.push(Routes.timeCapsule),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(16),
               child: GlassContainer(
                 padding: const EdgeInsets.all(20),
-                borderRadius: 24,
+                borderRadius: 16,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -69,12 +69,12 @@ class TimeCapsuleBentoCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            'FUTURE LETTERS',
+                            'Time capsules',
                             style: AppTypography.cardCategory(
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: theme.accentTextColor,
-                            ).copyWith(letterSpacing: 0.5),
+                            ),
                           ),
                         ),
                         Container(
@@ -157,10 +157,10 @@ class TimeCapsuleBentoCard extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
-                                        'SEALED',
+                                        'Sealed',
                                         style: AppTypography.bodyMono(
                                           fontSize: 11,
-                                          fontWeight: FontWeight.w800,
+                                          fontWeight: FontWeight.w600,
                                           color: theme.accentTextColor,
                                         ),
                                       ),
@@ -191,11 +191,11 @@ class TimeCapsuleBentoCard extends StatelessWidget {
                                           'REMAINING:',
                                           style: AppTypography.captionMono(
                                             fontSize: 11,
-                                            fontWeight: FontWeight.w800,
+                                            fontWeight: FontWeight.w600,
                                             color: theme.textColor.withValues(
                                               alpha: 0.35,
                                             ),
-                                          ).copyWith(letterSpacing: 0.5),
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -203,7 +203,7 @@ class TimeCapsuleBentoCard extends StatelessWidget {
                                       countdownText,
                                       style: AppTypography.bodyMono(
                                         fontSize: 11.5,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w600,
                                         color: theme.accentTextColor,
                                       ),
                                     ),

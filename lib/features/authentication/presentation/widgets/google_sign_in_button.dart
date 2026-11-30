@@ -20,7 +20,7 @@ class GoogleSignInButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 56,
+      height: 48,
       child: OutlinedButton(
         onPressed: isLoading ? null : onPressed,
         style: OutlinedButton.styleFrom(
@@ -29,7 +29,7 @@ class GoogleSignInButton extends StatelessWidget {
             width: 1.5,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(10),
           ),
           foregroundColor: theme.textColor,
         ),
@@ -43,7 +43,7 @@ class GoogleSignInButton extends StatelessWidget {
               errorBuilder: (context, error, stackTrace) => Text(
                 'G',
                 style: AppTypography.button(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   fontSize: 20,
                   color: theme.textColor,
                 ),

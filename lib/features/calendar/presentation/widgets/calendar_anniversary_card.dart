@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:days_together/shared/widgets/date_stamp.dart';
+
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 
@@ -25,26 +27,14 @@ class CalendarAnniversaryCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            theme.accentColor.withValues(alpha: 0.3),
-            theme.accentColor.withValues(alpha: 0.1),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: theme.accentColor.withValues(alpha: 0.3)),
+        color: theme.textColor.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.textColor.withValues(alpha: 0.08)),
       ),
       child: Row(
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: theme.textColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text('💑', style: AppTypography.body(fontSize: 18)),
-          ),
-          const SizedBox(width: 16),
+          DateStamp(label: years == 0 ? 'Day 1' : 'Year $years', theme: theme),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,11 +43,11 @@ class CalendarAnniversaryCard extends StatelessWidget {
                   years == 0 ? 'The Day We Met' : '$years Year Anniversary',
                   style: AppTypography.body(
                     color: theme.textColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
-                  'A very special day in our story.',
+                  'A day in your story',
                   style: AppTypography.caption(
                     color: theme.secondaryTextColor,
                     fontSize: 12,

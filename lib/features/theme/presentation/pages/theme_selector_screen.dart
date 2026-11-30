@@ -30,7 +30,7 @@ class ThemeSelectorScreen extends ConsumerWidget {
         title: Text(
           'Themes',
           style: AppTypography.heading(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.textColor,
           ),
         ),
@@ -83,12 +83,12 @@ class ThemeSelectorScreen extends ConsumerWidget {
                 // --- Custom Theme Designer ---
                 if (themeProvider.currentTheme == ThemeType.custom) ...[
                   Text(
-                    'CUSTOM DESIGNER',
+                    'Custom designer',
                     style: AppTypography.caption(
                       fontSize: 11,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       color: theme.secondaryTextColor,
-                    ).copyWith(letterSpacing: 2),
+                    ),
                   ),
                   const SizedBox(height: 16),
                   CustomThemeDesigner(parentTheme: theme),

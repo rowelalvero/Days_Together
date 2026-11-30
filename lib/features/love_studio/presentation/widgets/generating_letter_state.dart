@@ -21,7 +21,7 @@ class GeneratingLetterState extends StatelessWidget {
             CircularProgressIndicator(color: theme.accentColor),
             const SizedBox(height: 24),
             Text(
-              '✍️ Writing your love story...',
+              'Writing your letter…',
               style: AppTypography.body(
                 color: theme.textColor.withValues(alpha: 0.7),
                 fontSize: 16,

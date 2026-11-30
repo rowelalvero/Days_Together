@@ -27,12 +27,12 @@ class PremiumPaywallSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.primaryColor,
         borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(30),
-          topRight: Radius.circular(30),
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
         ),
-        border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
+        border: Border.all(color: theme.textColor.withValues(alpha: 0.08)),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 30),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -40,22 +40,18 @@ class PremiumPaywallSheet extends StatelessWidget {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: theme.textColor.withValues(alpha: 0.3),
+              color: theme.textColor.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
           const SizedBox(height: 24),
           Text(
-            '✨ Love Studio Premium',
-            style: AppTypography.heading(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: theme.textColor,
-            ),
+            'Love Studio Premium',
+            style: AppTypography.heading(fontSize: 24, color: theme.textColor),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Text(
-            'Unlock the full magic of AI and digital connection.',
+            'Everything in Love Studio, without limits',
             textAlign: TextAlign.center,
             style: AppTypography.body(
               color: theme.secondaryTextColor,
@@ -66,66 +62,62 @@ class PremiumPaywallSheet extends StatelessWidget {
           FeatureBullet(
             icon: Icons.edit_note_rounded,
             title: 'AI Love Letter Generator',
-            desc: 'Create poetic love letters from your timeline memories.',
+            desc: 'Draft a letter from any memory on your timeline',
             theme: theme,
           ),
           FeatureBullet(
             icon: Icons.insights_rounded,
             title: 'Deep Relationship Insights',
-            desc:
-                'Get fun stats, relationship analysis & compatibility scores.',
+            desc: 'Stats, moods and milestones across your relationship',
             theme: theme,
           ),
           FeatureBullet(
-            icon: Icons.alarm_on_rounded,
+            icon: Icons.mark_email_unread_outlined,
             title: 'Unlimited Future Time Capsules',
-            desc: 'Write to your future selves with no date restrictions.',
+            desc: 'Seal as many letters as you like, for any date',
             theme: theme,
           ),
           FeatureBullet(
-            icon: Icons.palette_rounded,
+            icon: Icons.palette_outlined,
             title: 'Exclusive App Themes',
-            desc: 'Access premium romantic and celestial color palettes.',
+            desc: 'Additional color themes for the app',
             theme: theme,
           ),
-          const SizedBox(height: 30),
+          const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
-            height: 54,
+            height: 48,
             child: ElevatedButton(
               onPressed: () {
                 onUnlock();
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('✨ Welcome to Love Studio Premium!'),
-                    backgroundColor: Colors.pinkAccent,
-                  ),
+                  const SnackBar(content: Text('Love Studio Premium is on')),
                 );
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.accentColor,
-                foregroundColor: Colors.white,
+                foregroundColor: theme.onAccentColor,
+                elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
               child: Text(
                 'Unlock Premium — \$0.00 (Free Test)',
                 style: AppTypography.button(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: Colors.white,
+                  fontSize: 15,
+                  color: theme.onAccentColor,
                 ),
               ),
             ),
           ),
           const SizedBox(height: 12),
           Text(
-            'This is a local demo. Toggling is completely free.',
+            'Local demo, no payment is taken',
             style: AppTypography.caption(
-              color: theme.textColor.withValues(alpha: 0.3),
-              fontSize: 11,
+              color: theme.secondaryTextColor,
+              fontSize: 12,
             ),
           ),
         ],
