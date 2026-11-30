@@ -13,7 +13,7 @@ import 'package:days_together/features/dashboard/presentation/widgets/relationsh
 import 'package:days_together/features/dashboard/presentation/widgets/bento_grid.dart';
 import 'package:days_together/features/dashboard/presentation/widgets/currently_card.dart';
 import 'package:days_together/features/dashboard/presentation/widgets/recent_activity_feed.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Consumer, Provider;
 import 'package:days_together/app/theme/app_typography.dart';
 

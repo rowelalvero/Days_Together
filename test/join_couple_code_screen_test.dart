@@ -6,7 +6,7 @@
 // its not-found message, which is how these tests observe that validation
 // fired at the 8th character and not before.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

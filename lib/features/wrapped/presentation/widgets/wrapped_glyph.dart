@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 /// Wrapped's ink: every page sits on the same night, so the year reads as
 /// one story. White type, one rose accent for the figure that matters.

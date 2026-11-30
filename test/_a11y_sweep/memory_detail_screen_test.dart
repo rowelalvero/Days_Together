@@ -15,7 +15,7 @@ library;
 // EditItemDialog's delete flow, which pops twice -- land on a real
 // underlying route instead of trying to pop a MaterialApp's only route.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:flutter_test/flutter_test.dart' as ft show testWidgets;

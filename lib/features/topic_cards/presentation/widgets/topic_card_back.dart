@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';

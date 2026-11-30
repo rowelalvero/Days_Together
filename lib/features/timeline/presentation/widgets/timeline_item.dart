@@ -5,7 +5,7 @@ import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/core/storage/storage_url_service.dart';
 import 'package:days_together/shared/widgets/storage_image.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:animations/animations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/app/theme/app_typography.dart';

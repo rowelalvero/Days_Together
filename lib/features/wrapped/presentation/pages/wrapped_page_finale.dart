@@ -1,5 +1,5 @@
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 import 'package:flutter/rendering.dart';
 import 'package:confetti/confetti.dart';

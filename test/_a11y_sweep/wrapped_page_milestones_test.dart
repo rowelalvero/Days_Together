@@ -11,7 +11,7 @@ library;
 // bounded AnimationController, so waiting for "everything to settle"
 // isn't a safe assumption here.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:flutter_test/flutter_test.dart' as ft show testWidgets;
 import 'dart:async' show Completer, runZonedGuarded;

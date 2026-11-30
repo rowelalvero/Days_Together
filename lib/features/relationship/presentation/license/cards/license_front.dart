@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:days_together/features/relationship/data/signature_codec.dart';

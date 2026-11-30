@@ -1,6 +1,6 @@
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerState, ConsumerStatefulWidget;
 import 'package:go_router/go_router.dart';

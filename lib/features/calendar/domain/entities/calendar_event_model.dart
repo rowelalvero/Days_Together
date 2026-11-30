@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:uuid/uuid.dart';
 
 enum CalendarEventType { anniversary, birthday, date, travel, other }

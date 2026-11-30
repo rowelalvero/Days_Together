@@ -2,7 +2,7 @@
 // and on a partner key change shows the warning plus the explicit
 // confirmation that resumes photo-key sharing.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

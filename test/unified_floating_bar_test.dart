@@ -11,7 +11,7 @@
 // isolation, with behavior read directly from the original methods before
 // they were touched.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:days_together/app/shell/widgets/nav_item.dart';

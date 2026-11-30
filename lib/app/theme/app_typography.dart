@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// The app's type system.

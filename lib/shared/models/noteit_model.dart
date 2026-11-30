@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:uuid/uuid.dart';
 import 'dart:convert';
 import 'package:days_together/shared/models/canvas_document.dart';

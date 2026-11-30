@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/features/dashboard/presentation/cards/bucket_list_bento_card.dart';
 import 'package:days_together/features/dashboard/presentation/cards/daily_mood_bento_card.dart';
 import 'package:days_together/features/dashboard/presentation/cards/daily_sync_bento_card.dart';

@@ -8,7 +8,7 @@
 // bounded AnimationController, so waiting for "everything to settle"
 // isn't a safe assumption here.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';

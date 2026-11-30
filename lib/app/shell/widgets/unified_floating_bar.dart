@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/shell/widgets/nav_item.dart';
 import 'package:days_together/app/theme/theme_manager.dart';

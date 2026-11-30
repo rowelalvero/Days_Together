@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// Invisible overlay handling tap-left (previous) and tap-right (next)

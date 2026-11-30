@@ -5,7 +5,7 @@ import 'package:days_together/features/authentication/presentation/widgets/conne
 import 'package:days_together/features/authentication/presentation/widgets/continue_button.dart';
 import 'package:days_together/features/authentication/presentation/widgets/recovery_code_card.dart';
 import 'package:days_together/features/authentication/presentation/widgets/recovery_saved_checkbox.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/app/theme/app_typography.dart';

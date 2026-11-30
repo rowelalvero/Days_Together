@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:days_together/shared/models/app_settings.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 class ThemeManager {
   // Each preset is one flat, faintly tinted neutral ramp plus a single

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:days_together/core/ui/material.dart' show TimeOfDay;
 import 'package:intl/intl.dart';
 
 /// A single upcoming relationship milestone (a round day-count or an

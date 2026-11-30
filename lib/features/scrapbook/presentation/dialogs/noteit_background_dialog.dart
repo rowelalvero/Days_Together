@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/features/scrapbook/presentation/widgets/color_picker_dialog.dart';
 import 'package:days_together/features/scrapbook/presentation/widgets/noteit_color_swatch.dart';
 import 'package:days_together/app/theme/app_typography.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 /// Reusable count-up animated number display for Wrapped pages.
 class WrappedAnimatedCounter extends StatelessWidget {

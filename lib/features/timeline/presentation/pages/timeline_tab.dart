@@ -8,7 +8,7 @@ import 'package:days_together/features/timeline/presentation/widgets/timeline_it
 import 'package:days_together/features/timeline/presentation/widgets/storybook_view.dart';
 import 'package:days_together/features/timeline/presentation/widgets/ruler_picker_scrubber.dart';
 import 'package:days_together/shared/widgets/paged_list_footer.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Consumer, Provider;
 import 'package:days_together/app/theme/app_typography.dart';

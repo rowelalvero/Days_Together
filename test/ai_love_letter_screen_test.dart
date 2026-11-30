@@ -12,7 +12,7 @@
 // auth/notification/recovery screens. The share button is never tapped --
 // share_plus's platform channel isn't mocked in this suite.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

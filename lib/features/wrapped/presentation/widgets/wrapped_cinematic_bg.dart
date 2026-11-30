@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 /// Fullscreen Wrapped background. Pages still pass their own list, but
 /// every list is the same night (see [WrappedGradients]).

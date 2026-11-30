@@ -3,7 +3,7 @@ import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/theme/presentation/widgets/custom_theme_designer.dart';
 import 'package:days_together/features/theme/presentation/widgets/theme_card.dart';
 import 'package:days_together/shared/models/app_settings.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 

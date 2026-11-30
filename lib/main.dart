@@ -18,7 +18,7 @@ import 'package:days_together/features/mood/daily_mood_controller.dart';
 import 'package:days_together/features/currently/currently_controller.dart';
 import 'package:days_together/features/settings/notification_preferences_controller.dart';
 import 'package:days_together/app/router/app_router.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show
         ConsumerStatefulWidget,

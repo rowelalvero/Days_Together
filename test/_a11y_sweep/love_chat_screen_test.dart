@@ -15,7 +15,7 @@ library;
 // here -- the same reasoning calendar_screen_test.dart's "add-event" case
 // relies on for CalendarController.addEvent.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:flutter_test/flutter_test.dart' as ft show testWidgets;

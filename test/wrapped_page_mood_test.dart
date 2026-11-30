@@ -3,7 +3,7 @@
 // real widget classes -- these pin the page's current rendered behavior
 // so the extraction can be verified rather than assumed safe.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';

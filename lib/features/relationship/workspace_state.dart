@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:days_together/core/ui/material.dart' show TimeOfDay;
 
 import 'package:days_together/core/session/couple_session.dart'
     show RelationshipStatus;

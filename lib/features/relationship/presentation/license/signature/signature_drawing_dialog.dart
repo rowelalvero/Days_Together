@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/features/relationship/presentation/license/painters/signature_painter.dart';
 import 'package:days_together/app/theme/app_typography.dart';

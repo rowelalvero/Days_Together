@@ -68,10 +68,13 @@ lib/
 │   ├── storage/    # StorageUrlService, EncryptedStorageService, local persistence
 │   ├── security/   # KeyManagementService, PhotoEncryptionService (E2EE)
 │   ├── riverpod/   # SupabaseLifecycleNotifier
+│   ├── ui/         # material.dart -- the one Material import (see below)
 │   ├── notifications/, permissions/, activity/, constants/, errors/, models/, utils/
 ├── features/       # one directory per business feature (see lib/features/README.md)
 └── shared/         # cross-feature widgets (shared/widgets/) and data contracts (shared/models/)
 ```
+
+**Import Material via `package:days_together/core/ui/material.dart`, never `package:flutter/material.dart` directly.** Flutter 3.47 deprecated the latter for `package:material_ui`, a separate copy of Material that none of our dependencies use yet, so migrating would run two Material libraries side by side. [lib/core/ui/material.dart](lib/core/ui/material.dart) re-exports the SDK library with the codebase's one suppressed deprecation; when go_router, riverpod and the other dependencies have moved, switch that export to `material_ui`.
 
 ### Session and the lifecycle system
 
