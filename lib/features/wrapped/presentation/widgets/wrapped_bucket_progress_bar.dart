@@ -39,7 +39,7 @@ class WrappedBucketProgressBar extends StatelessWidget {
                 '$completed / $total',
                 style: AppTypography.body(
                   fontSize: 14,
-                  color: Colors.white.withValues(alpha: 0.45),
+                  color: Colors.white.withValues(alpha: 0.6),
                 ),
               ),
             ],

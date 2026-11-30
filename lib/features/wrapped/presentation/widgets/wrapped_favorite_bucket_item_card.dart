@@ -31,7 +31,7 @@ class WrappedFavoriteBucketItemCard extends StatelessWidget {
               '⭐ First dream of the year',
               style: AppTypography.caption(
                 fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.4),
+                color: Colors.white.withValues(alpha: 0.6),
                 fontWeight: FontWeight.w600,
               ),
             ),

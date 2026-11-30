@@ -13,7 +13,9 @@
 // Keepsake Paper) all measured below 4.5:1; `secondaryTextColor`,
 // `accentTextColor`, `errorTextColor` and `readableText(...)` are computed
 // to meet it, and `disabledTextColor` marks intentionally faint disabled
-// text. Icons, borders and fills keep the raw colors -- they aren't text.
+// text. On Wrapped's fixed night background, white text stays at 0.6
+// opacity or above. Icons, borders and fills keep the raw colors -- they
+// aren't text.
 //
 // Rule A3 -- every custom tap handler is accounted for in semantics. A
 // GestureDetector/InkWell/InkResponse with onTap must sit inside Semantics,
@@ -186,6 +188,14 @@ void main() {
       r'|\bLoveStorySemantic\.errorDefault\b'
       r'|\bColors\.red(Accent)?\b',
     );
+    // Wrapped draws on its own fixed night (0xFF0B0D14 and the lighter
+    // featured/share backdrops), not the theme: white text there needs 0.6
+    // (5.9:1 on the lightest), where 0.4 is 3.3-3.8:1.
+    final dimWhite = RegExp(
+      r'\bColors\.white\.withValues\(\s*alpha:\s*0?\.[0-5]\d*\s*,?\s*\)'
+      r'|\bColors\.white[1-5]\d\b'
+      r'|\bColor\(0x[0-8][0-9A-Fa-f][Ff]{6}\)',
+    );
     var textStyles = 0;
     final violations = <String>[];
     for (final file in _dartFilesUnder('lib')) {
@@ -197,6 +207,7 @@ void main() {
         ...dimText.allMatches(source),
         ...bareAccent.allMatches(source),
         ...rawStatus.allMatches(source),
+        if (path.contains('/features/wrapped/')) ...dimWhite.allMatches(source),
       ]) {
         if (textCall.hasMatch(_enclosingCallee(source, m.start))) {
           final line = '\n'.allMatches(source.substring(0, m.start)).length + 1;

@@ -71,7 +71,7 @@ class WrappedPageDays extends StatelessWidget {
                       'Since',
                       style: AppTypography.body(
                         fontSize: 14,
-                        color: Colors.white.withValues(alpha: 0.45),
+                        color: Colors.white.withValues(alpha: 0.6),
                       ),
                     ),
                     const SizedBox(height: 6),

@@ -168,7 +168,7 @@ class WrappedPageCapsule extends StatelessWidget {
                 label,
                 style: AppTypography.caption(
                   fontSize: 11,
-                  color: Colors.white.withValues(alpha: 0.45),
+                  color: Colors.white.withValues(alpha: 0.6),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -206,7 +206,7 @@ class WrappedPageCapsule extends StatelessWidget {
             'Create a time capsule and unlock\nsomething beautiful on a future date.',
             style: AppTypography.body(
               fontSize: 14,
-              color: Colors.white.withValues(alpha: 0.55),
+              color: Colors.white.withValues(alpha: 0.6),
               height: 1.5,
             ),
             textAlign: TextAlign.center,

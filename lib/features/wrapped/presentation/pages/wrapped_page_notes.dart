@@ -105,7 +105,7 @@ class WrappedPageNotes extends StatelessWidget {
                               'Your longest note',
                               style: AppTypography.caption(
                                 fontSize: 11,
-                                color: Colors.white.withValues(alpha: 0.4),
+                                color: Colors.white.withValues(alpha: 0.6),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -163,7 +163,7 @@ class WrappedPageNotes extends StatelessWidget {
             'Send a love note to your partner\nand watch this page come alive next year.',
             style: AppTypography.body(
               fontSize: 14,
-              color: Colors.white.withValues(alpha: 0.55),
+              color: Colors.white.withValues(alpha: 0.6),
               height: 1.5,
             ),
             textAlign: TextAlign.center,

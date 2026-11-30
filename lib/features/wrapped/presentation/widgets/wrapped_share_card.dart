@@ -52,7 +52,7 @@ class WrappedShareCard extends StatelessWidget {
                 'Wrapped ${data.year}',
                 style: AppTypography.caption(
                   fontSize: 11,
-                  color: Colors.white.withValues(alpha: 0.4),
+                  color: Colors.white.withValues(alpha: 0.6),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -98,7 +98,7 @@ class WrappedShareCard extends StatelessWidget {
               'Together since ${DateFormat('MMM d, y').format(data.startDate!)}',
               style: AppTypography.body(
                 fontSize: 12,
-                color: Colors.white.withValues(alpha: 0.4),
+                color: Colors.white.withValues(alpha: 0.6),
               ),
             ),
           ],

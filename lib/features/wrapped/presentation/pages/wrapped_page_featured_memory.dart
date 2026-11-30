@@ -190,7 +190,7 @@ class WrappedPageFeaturedMemory extends StatelessWidget {
               'Add photos to your memories\nand watch this page transform.',
               style: AppTypography.body(
                 fontSize: 14,
-                color: Colors.white.withValues(alpha: 0.5),
+                color: Colors.white.withValues(alpha: 0.6),
                 height: 1.5,
               ),
               textAlign: TextAlign.center,

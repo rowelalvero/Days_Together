@@ -162,7 +162,7 @@ class WrappedPageCalendar extends StatelessWidget {
             'Add anniversaries, trips, and celebrations\nto your shared calendar.',
             style: AppTypography.body(
               fontSize: 14,
-              color: Colors.white.withValues(alpha: 0.55),
+              color: Colors.white.withValues(alpha: 0.6),
               height: 1.5,
             ),
             textAlign: TextAlign.center,

@@ -55,7 +55,7 @@ class WrappedMoodBarChart extends StatelessWidget {
                 return Text(
                   _monthAbbr[month],
                   style: const TextStyle(
-                    color: Colors.white38,
+                    color: Color(0x99FFFFFF), // white at 0.6
                     fontSize: 9,
                     fontWeight: FontWeight.w500,
                   ),

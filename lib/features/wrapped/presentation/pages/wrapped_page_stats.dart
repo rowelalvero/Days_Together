@@ -48,7 +48,7 @@ class WrappedPageStats extends StatelessWidget {
                 '${data.year} at a glance',
                 style: AppTypography.cormorant(
                   fontSize: 16,
-                  color: Colors.white.withValues(alpha: 0.55),
+                  color: Colors.white.withValues(alpha: 0.6),
                   fontWeight: FontWeight.w400,
                   fontStyle: FontStyle.italic,
                 ),
@@ -126,7 +126,7 @@ class _StatTile extends StatelessWidget {
             stat.label,
             style: AppTypography.caption(
               fontSize: 11,
-              color: Colors.white.withValues(alpha: 0.45),
+              color: Colors.white.withValues(alpha: 0.6),
               fontWeight: FontWeight.w500,
             ),
             maxLines: 1,

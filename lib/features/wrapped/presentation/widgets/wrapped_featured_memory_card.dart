@@ -81,7 +81,7 @@ class WrappedFeaturedMemoryCard extends StatelessWidget {
                         DateFormat('MMM d, y').format(data.featuredMemoryDate!),
                         style: AppTypography.caption(
                           fontSize: 11,
-                          color: Colors.white.withValues(alpha: 0.45),
+                          color: Colors.white.withValues(alpha: 0.6),
                           fontWeight: FontWeight.w500,
                         ),
                       ),

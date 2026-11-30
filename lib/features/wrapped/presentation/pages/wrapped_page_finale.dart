@@ -151,7 +151,7 @@ class _WrappedPageFinaleState extends State<WrappedPageFinale>
                     'See you in ${widget.data.year + 1}',
                     style: AppTypography.body(
                       fontSize: 18,
-                      color: Colors.white.withValues(alpha: 0.55),
+                      color: Colors.white.withValues(alpha: 0.6),
                       fontWeight: FontWeight.w500,
                     ),
                   ),

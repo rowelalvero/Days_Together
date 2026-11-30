@@ -54,7 +54,7 @@ class WrappedMoodEmptyState extends StatelessWidget {
                     'Use the Love Meter feature to log your daily\nmoods next year — and watch this page\ncome alive with your emotional journey.',
                     style: AppTypography.body(
                       fontSize: 14,
-                      color: Colors.white.withValues(alpha: 0.55),
+                      color: Colors.white.withValues(alpha: 0.6),
                       height: 1.6,
                     ),
                     textAlign: TextAlign.center,

@@ -44,7 +44,7 @@ class WrappedEmptyMemoriesState extends StatelessWidget {
               'Add memories to your timeline\nand they\'ll live here next year.',
               style: AppTypography.body(
                 fontSize: 14,
-                color: Colors.white.withValues(alpha: 0.55),
+                color: Colors.white.withValues(alpha: 0.6),
                 height: 1.5,
               ),
               textAlign: TextAlign.center,

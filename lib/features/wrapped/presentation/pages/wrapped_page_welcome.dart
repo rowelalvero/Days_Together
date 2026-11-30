@@ -138,7 +138,7 @@ class _WrappedPageWelcomeState extends State<WrappedPageWelcome>
                     'Tap or swipe to begin your story',
                     style: AppTypography.body(
                       fontSize: 13,
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: Colors.white.withValues(alpha: 0.6),
                     ),
                   ),
                 ],

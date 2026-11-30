@@ -119,7 +119,7 @@ class WrappedPageGrowth extends StatelessWidget {
                     u.label,
                     style: AppTypography.body(
                       fontSize: 16,
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: Colors.white.withValues(alpha: 0.6),
                       fontWeight: FontWeight.w400,
                     ),
                   ),

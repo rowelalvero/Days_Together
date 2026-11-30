@@ -79,7 +79,7 @@ class WrappedPageMemories extends StatelessWidget {
                   '${data.totalMemories} memories in your timeline',
                   style: AppTypography.body(
                     fontSize: 13,
-                    color: Colors.white.withValues(alpha: 0.45),
+                    color: Colors.white.withValues(alpha: 0.6),
                   ),
                   textAlign: TextAlign.center,
                 ),

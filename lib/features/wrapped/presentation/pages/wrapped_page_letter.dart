@@ -130,7 +130,7 @@ class _WrappedPageLetterState extends State<WrappedPageLetter>
                     'With love,',
                     style: AppTypography.cormorant(
                       fontSize: 16,
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: Colors.white.withValues(alpha: 0.6),
                       fontWeight: FontWeight.w400,
                     ),
                   ),
