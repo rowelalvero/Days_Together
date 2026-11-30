@@ -1,17 +1,9 @@
 # package:test configuration, read by `flutter test`.
 
 tags:
-  # test/_a11y_sweep/ wraps widget tests with tap-target, label and contrast
-  # guideline checks, written to build/a11y_sweep.txt. Many of those files
-  # freeze the test isolate outright (see docs/testing/e2e-report-2026-11-22.md),
-  # which also stops package:test's timeout from firing, so they used to hang
-  # every `flutter test` indefinitely. The sweep is therefore opt-in:
-  #   flutter test -P a11y-sweep test/_a11y_sweep/<file>_test.dart
+  # test/_a11y_sweep/ re-runs widget tests with tap-target, label and
+  # contrast guideline checks, logged to build/a11y_sweep.txt. Each file is a
+  # generated copy of the same-named test in test/ plus a harness block; when
+  # the original changes, update the copy too. Skip the sweep for a quicker
+  # run with: flutter test --exclude-tags a11y-sweep
   a11y-sweep:
-    skip: "Opt-in a11y sweep: flutter test -P a11y-sweep test/_a11y_sweep"
-
-presets:
-  a11y-sweep:
-    tags:
-      a11y-sweep:
-        skip: false

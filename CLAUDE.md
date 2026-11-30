@@ -16,7 +16,7 @@ flutter run                        # run on connected device/emulator
 flutter test                       # run all tests
 flutter test test/some_test.dart   # run a single test file
 flutter test test/architecture_test.dart   # the architectural guardrails (see below)
-flutter test -P a11y-sweep test/_a11y_sweep/<file>_test.dart   # opt-in a11y sweep (skipped by default; many files hang -- see dart_test.yaml)
+flutter test --exclude-tags a11y-sweep   # skip test/_a11y_sweep/ (copies of tests + a11y guideline checks; see dart_test.yaml)
 flutter analyze                    # static analysis (flutter_lints via analysis_options.yaml)
 dart format lib/ test/             # both are formatted; keep them that way
 supabase start && supabase db reset   # local Postgres with every migration applied

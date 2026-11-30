@@ -33,6 +33,7 @@ import 'package:days_together/core/session/couple_session.dart';
 import 'package:days_together/features/relationship/workspace_controller.dart';
 import 'package:days_together/features/relationship/workspace_state.dart';
 import 'package:days_together/features/timeline/presentation/pages/timeline_tab.dart';
+import 'package:days_together/features/timeline/presentation/widgets/add_item_dialog.dart';
 import 'package:days_together/features/timeline/timeline_controller.dart';
 import 'package:days_together/features/timeline/timeline_state.dart';
 import 'package:days_together/shared/models/timeline_model.dart';
@@ -152,6 +153,79 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(session.storyTitle, 'Our New Story');
+    });
+  });
+
+  // ui-ux-pro-max "predictable back": closing the new-memory form with a
+  // draft used to throw it away silently.
+  group('AddItemDialog discard guard', () {
+    Future<void> openDialog(WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            timelineControllerProvider.overrideWith(
+              () => _SeededTimeline(
+                const TimelineState(items: [], isLoading: false),
+              ),
+            ),
+            workspaceControllerProvider.overrideWith(
+              () => _SeededWorkspace(
+                const WorkspaceState(storyTitle: 'Our Story'),
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AddItemDialog()),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text('New Memory'), findsOneWidget);
+    }
+
+    testWidgets('closing an empty form needs no confirmation', (tester) async {
+      await openDialog(tester);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('Discard this memory?'), findsNothing);
+      expect(find.text('open'), findsOneWidget);
+    });
+
+    testWidgets('closing with a draft asks, and Keep editing keeps it', (
+      tester,
+    ) async {
+      await openDialog(tester);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'e.g., Our First Date'),
+        'Picnic',
+      );
+      // Let the setState from typing rebuild PopScope before closing.
+      await tester.pump();
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('Discard this memory?'), findsOneWidget);
+
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+      expect(find.text('New Memory'), findsOneWidget);
+      expect(find.text('Picnic'), findsWidgets);
+
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(find.text('New Memory'), findsNothing);
+      expect(find.text('open'), findsOneWidget);
     });
   });
 }

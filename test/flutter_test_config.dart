@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -22,6 +23,11 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfiNoIsolate;
   RecentActivityService.databasePathOverride = inMemoryDatabasePath;
+  // An in-memory SharedPreferences for every file. Without one,
+  // getInstance() reaches the real platform store, whose file I/O never
+  // completes under testWidgets' fake async -- the test idles forever
+  // (this is what hung test/_a11y_sweep/). setUp overrides still win.
+  SharedPreferences.setMockInitialValues({});
   await _preloadBundledFonts();
   await testMain();
 }
