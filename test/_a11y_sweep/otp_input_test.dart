@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // OtpInput: slot-based code entry over one hidden TextField. Typing,
 // backspacing (holes stay in place), paste/autofill, charset filtering,
 // the completion callback, and the status message.

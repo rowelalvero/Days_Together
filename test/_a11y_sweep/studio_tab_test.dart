@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for StudioTab, written before extracting its ~4 _buildX
 // methods and its inline `_showPremiumPaywall` bottom sheet into real
 // widget classes -- these pin the tab's current rendered behavior so the

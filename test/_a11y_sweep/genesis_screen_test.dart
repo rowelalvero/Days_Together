@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for GenesisScreen, written before extracting its
 // `_buildPickerTile` method (used twice, for the date and time pickers)
 // into a real widget class -- these pin the screen's current rendered

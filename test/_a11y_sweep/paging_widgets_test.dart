@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for the paging UI: the shared PagedListFooter states, the
 // memory route a tapped notification opens (which must load a memory that
 // is outside the timeline's page window), and the love-letter memory

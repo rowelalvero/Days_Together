@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Covers StorageImage/StorageImageBuilder's resolution *status*, the fix for
 // an unresolvable object rendering the placeholder spinner forever with no
 // way out (it now reports StorageImageStatus.failed, which StorageImage

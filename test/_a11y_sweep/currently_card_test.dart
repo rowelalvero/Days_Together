@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for CurrentlyCard's unpaired state, added alongside the
 // PartnerInvitePrompt feature: while session.partnerId is null, the whole
 // live-presence layout (partner avatar, Love Tap button, activity box,

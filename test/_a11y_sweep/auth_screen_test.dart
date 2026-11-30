@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for AuthScreen, written before extracting its ~510-line
 // single-literal build() (header, Log In/Sign Up toggle, form fields,
 // submit button, and Google sign-in button) into real widget classes --

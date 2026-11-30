@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for RecoverRelationshipScreen, written before extracting its
 // ~330-line single-literal build() (header, glassmorphic recovery-code
 // card, submit button) into real widget classes -- these pin the screen's

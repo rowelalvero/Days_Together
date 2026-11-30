@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for ThemeSelectorScreen, written before extracting
 // _CustomThemeDesignerState's ~5 _buildX methods into real widget classes
 // (and relocating the already-proper _ThemeCard/_CustomThemeDesigner/

@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for GiftRemindersScreen, written before extracting its ~4
 // _buildX methods and its inline `_showReminderSheet`
 // (showModalBottomSheet + StatefulBuilder closure) into real widget

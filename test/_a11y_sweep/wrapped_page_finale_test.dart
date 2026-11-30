@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget test for WrappedPageFinale, written before extracting its
 // `_buildShareCard`/`_shareChip` methods into real widget classes -- this
 // pins the page's current rendered behavior so the extraction can be

@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for BucketListScreen, written before extracting its ~5
 // _buildX methods and its inline `_showAddItemSheet`
 // (showModalBottomSheet + StatefulBuilder closure) into real widget

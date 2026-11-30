@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for MemoryDetailScreen and its EditItemDialog, written
 // before extracting the screen's inline SliverAppBar/hero-image/header
 // blocks and the dialog's ~6 _buildX methods into real widget classes --

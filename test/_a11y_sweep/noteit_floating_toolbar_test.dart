@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // The scrapbook's bottom dock: tool selection, the fold-the-sheet toggle,
 // the photo menu, and the pinned Send button with its saving state.
 

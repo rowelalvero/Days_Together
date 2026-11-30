@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for WrappedArchiveScreen, written before extracting its
 // `_buildYearCard` and `_emptyState` methods into real widget classes --
 // these pin the screen's current rendered behavior so the extraction can

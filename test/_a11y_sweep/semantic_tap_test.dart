@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // SemanticTap: the shared wrapper that makes a custom-drawn tap target a
 // real control for screen readers (label, role, state, tap action) and can
 // grow its hit area without changing its look.

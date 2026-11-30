@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for TimelineTab, written before extracting its
 // `_buildEmptyState` method into a real widget class -- these pin the
 // screen's current rendered behavior so the extraction can be verified

@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for LoveChatScreen, written before extracting its ~5 _buildX
 // methods (header, chat bubble, input row, empty state, enlarged-note
 // content) and its two inline dialog/sheet builders into real widget

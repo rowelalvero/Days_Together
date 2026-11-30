@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for CreateCoupleCodeScreen, written before extracting its
 // inline connection-code/recovery-code cards and its `_buildButton` helper
 // into real widget classes -- these pin the screen's current rendered

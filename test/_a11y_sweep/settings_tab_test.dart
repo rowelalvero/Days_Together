@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for SettingsTab, written before extracting its ~7 _buildX
 // methods (and its inline logout confirmation dialog) into real widget
 // classes -- these pin the tab's current rendered behavior so the

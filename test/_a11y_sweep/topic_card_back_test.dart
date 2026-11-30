@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for TopicCardBack's action buttons: each is labeled for
 // screen readers and keeps a 48dp tap target. The custom-card delete button
 // used to be shrunk to its 20px icon (BoxConstraints() + EdgeInsets.zero).

@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // PartnerKeySecurityCard (re-audit R-03): shows the couple's safety number,
 // and on a partner key change shows the warning plus the explicit
 // confirmation that resumes photo-key sharing.

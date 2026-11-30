@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for JoinCoupleCodeScreen's 8-character input
 // (20261003000200_harden_pairing.sql widened pairing codes from 6 to 8).
 //

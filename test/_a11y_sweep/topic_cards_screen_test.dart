@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for TopicCardsScreen, written before extracting its ~15
 // _buildX methods into real widget classes -- these pin the screen's current
 // rendered behavior so the extraction can be verified rather than assumed

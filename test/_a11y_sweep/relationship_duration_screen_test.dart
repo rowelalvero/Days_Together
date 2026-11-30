@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget test for RelationshipDurationScreen, written before extracting
 // its inline SliverAppBar hero-counter block into a real widget class --
 // this pins the screen's current rendered behavior so the extraction can

@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // The reduced-motion helpers: decorative loops stop on a still frame and
 // one-shot flourishes jump to their end when the OS asks for reduced motion
 // (MediaQuery.disableAnimations), and follow the setting live.

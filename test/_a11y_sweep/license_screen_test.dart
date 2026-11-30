@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for RelationshipLicenseScreen, written before extracting its
 // `_buildCreationForm` (the first-time license application Scaffold) and
 // the main license view's "Configure License Details" card / card canvas /

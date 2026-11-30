@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for DailyMoodBentoCard's note preview -- the dashboard's only
 // surface for the words written during a mood check-in (the score boxes show
 // a number and an emoji, never the note).

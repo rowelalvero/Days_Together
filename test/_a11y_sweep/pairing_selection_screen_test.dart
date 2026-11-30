@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // PairingSelectionScreen's cards must stay tappable after coming back from
 // a screen they opened. go_router drops a push's Future when the router
 // refreshes while the pushed screen is open -- the app's router refreshes on

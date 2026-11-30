@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';

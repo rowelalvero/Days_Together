@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Validates that buildAppRoot() (the exact production widget-tree wiring,
 // factored out of main.dart's runApp) exposes a working coupleSessionProvider.
 //

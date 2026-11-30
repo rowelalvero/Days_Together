@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for WrappedPageMemories, written before extracting its
 // featured-memory card and `_emptyImageBox`/`_emptyMemoriesState` methods
 // into real widget classes -- these pin the page's current rendered

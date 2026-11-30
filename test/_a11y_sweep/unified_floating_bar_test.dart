@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for NavItem and UnifiedFloatingBar, extracted from
 // LoveStoryScreenState's `_buildNavItem`/`_buildUnifiedFloatingBar`
 // (Migration audit item 6).

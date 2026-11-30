@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for RelationshipProfileScreen, written before extracting its
 // ~10 _buildX methods (app bar, header, avatars, info card, bento sections,
 // danger-zone rows, auth debug footer) into real widget classes -- these pin

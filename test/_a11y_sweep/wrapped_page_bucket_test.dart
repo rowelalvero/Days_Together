@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for WrappedPageBucket, written before extracting its
 // inline progress-bar/completed-card/favorite-item blocks and
 // `_emptyBucketState` method into real widget classes -- these pin the

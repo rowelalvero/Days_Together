@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Screen-reader navigation for the Wrapped story. The sighted tap zones are
 // invisible full-screen GestureDetectors, which a screen reader can't use;
 // these tests pin the replacement: the progress bar is a "Page n of N" live

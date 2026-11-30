@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for WrappedPageMilestones, written before extracting its
 // `_buildMilestoneTile` and `_emptyMilestonesState` methods into real
 // widget classes -- these pin the page's current rendered behavior so

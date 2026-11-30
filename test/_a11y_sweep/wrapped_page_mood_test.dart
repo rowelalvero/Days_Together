@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for WrappedPageMood, written before extracting its
 // `_buildBarChart`, `_buildStatChip`, and `_emptyMoodState` methods into
 // real widget classes -- these pin the page's current rendered behavior

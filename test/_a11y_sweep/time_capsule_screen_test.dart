@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for TimeCapsuleScreen, written before extracting its ~5
 // _buildX methods, its inline `_showCreateCapsuleSheet` (showModalBottomSheet
 // + StatefulBuilder closure), and its `_showCapsuleDetailDialog` into real

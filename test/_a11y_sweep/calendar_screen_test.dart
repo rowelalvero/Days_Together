@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for CalendarScreen, written before extracting its ~8 _buildX
 // methods and its inline `_showEventSheet` into real widget classes -- these
 // pin the screen's current rendered behavior so the extraction can be

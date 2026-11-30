@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for NotificationSettingsScreen, written before extracting
 // its inline section cards and _buildX methods into real widget classes --
 // these pin the screen's current rendered behavior so the extraction can
