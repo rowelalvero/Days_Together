@@ -133,6 +133,17 @@ void main() {
           worst(theme.accentTextColor, theme),
           greaterThanOrEqualTo(ThemeContrast.minBodyText),
         );
+        // ...and on an accent-tinted chip, up to the strongest allowed tint.
+        for (final surface in surfaces(theme)) {
+          final chip = Color.alphaBlend(
+            theme.accentColor.withValues(alpha: LoveStoryTheme.maxAccentTint),
+            surface,
+          );
+          expect(
+            ThemeContrast.ratio(theme.accentTextColor, chip),
+            greaterThanOrEqualTo(ThemeContrast.minBodyText),
+          );
+        }
         expect(
           worst(theme.errorTextColor, theme),
           greaterThanOrEqualTo(ThemeContrast.minBodyText),

@@ -361,8 +361,17 @@ class LoveStoryTheme extends ThemeExtension<LoveStoryTheme> {
   /// Unchanged where the accent already reads at 4.5:1; deepened toward
   /// [textColor] where it doesn't (Keepsake Paper's rose on paper).
   /// Fills, icons and borders keep using [accentColor] itself.
-  Color get accentTextColor =>
-      ThemeContrast.readable(accentColor, _textSurfaces, toward: textColor);
+  Color get accentTextColor => ThemeContrast.readable(accentColor, [
+    ..._textSurfaces,
+    // Accent text often sits on an accent-tinted chip or callout (fills
+    // run 0.08-0.15); Keepsake Paper's rose was 3.5-4.1:1 there.
+    for (final surface in _textSurfaces)
+      Color.alphaBlend(accentColor.withValues(alpha: maxAccentTint), surface),
+  ], toward: textColor);
+
+  /// The strongest accent tint a fill behind [accentTextColor] text may
+  /// use and still keep that text at 4.5:1.
+  static const double maxAccentTint = 0.15;
 
   /// [LoveStorySemantic.error] for text (error messages, destructive
   /// actions). The raw red is 3.6:1 on Keepsake Paper and ~4.2:1 on the
