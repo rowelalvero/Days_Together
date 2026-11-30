@@ -457,9 +457,11 @@ class BucketListController extends Notifier<BucketListState>
     );
   }
 
+  /// Moves the item at [oldIndex] so it ends up at [newIndex] in the
+  /// resulting list -- `ReorderableListView.onReorderItem` semantics, where
+  /// [newIndex] is already adjusted for the removed item.
   Future<void> reorderItems(int oldIndex, int newIndex) async {
     if (oldIndex < 0 || oldIndex >= state.items.length) return;
-    if (oldIndex < newIndex) newIndex -= 1;
     newIndex = newIndex.clamp(0, state.items.length - 1);
 
     final items = [...state.items];
