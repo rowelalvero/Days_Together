@@ -29,9 +29,18 @@
 // `AnimationController.repeat(` loops forever regardless of the OS
 // "Reduce Motion" / "Remove animations" setting; loops go through
 // `repeatUnlessReducedMotion` (lib/shared/widgets/reduced_motion.dart).
+//
+// Rule A5 -- accent text never sits on a stronger accent tint than it was
+// tuned for. `accentTextColor` is computed to reach 4.5:1 on fills of the
+// accent up to `LoveStoryTheme.maxAccentTint`; a chip, badge or callout
+// filled more strongly (BoxDecoration/Container `color:
+// accentColor.withValues(alpha: > max)`) with accentTextColor text inside
+// drops below it (Keepsake Paper's rose was 3.5:1 on a 0.2 tint). Borders
+// are exempt -- they don't sit under the text.
 
 import 'dart:io';
 
+import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 List<File> _dartFilesUnder(String relativeDir) => Directory(relativeDir)
@@ -95,7 +104,90 @@ List<String> _enclosingCalls(String source, int pos, {int levels = 4}) {
   return names;
 }
 
+/// Index of the `(` that opens the call enclosing [pos], or -1.
+int _enclosingOpenParen(String source, int pos) {
+  var depth = 0;
+  for (var i = pos - 1; i >= 0; i--) {
+    final c = source[i];
+    if (c == ')') depth++;
+    if (c == '(') {
+      if (depth == 0) return i;
+      depth--;
+    }
+  }
+  return -1;
+}
+
+/// The argument text of the call whose `(` is at [open], up to its `)`.
+String _callArgs(String source, int open) {
+  var depth = 0;
+  for (var i = open; i < source.length; i++) {
+    final c = source[i];
+    if (c == '(') depth++;
+    if (c == ')' && --depth == 0) return source.substring(open + 1, i);
+  }
+  return source.substring(open + 1);
+}
+
 void main() {
+  test('A5 -- accent text stays off accent tints stronger than it is '
+      'tuned for', () {
+    // Every numeric alpha in the call, so `alpha: on ? 0.2 : 0.1` counts
+    // its strongest branch.
+    final tint = RegExp(r'\baccentColor\.withValues\(\s*alpha:([^)]*)\)');
+    final fills = RegExp(
+      r'\b(BoxDecoration|Container|AnimatedContainer|ColoredBox|Ink)\s*\($',
+    );
+    const max = LoveStoryTheme.maxAccentTint;
+    var tints = 0;
+    final violations = <String>[];
+    for (final file in _dartFilesUnder('lib')) {
+      final path = file.path.replaceAll('\\', '/');
+      final source = file.readAsStringSync();
+      for (final m in tint.allMatches(source)) {
+        final alphas = RegExp(
+          r'\d*\.\d+|\b[01]\b',
+        ).allMatches(m.group(1)!).map((a) => double.parse(a.group(0)!));
+        if (alphas.isEmpty) continue;
+        // Only a fill's own `color:` -- not a border, shadow or gradient.
+        final open = _enclosingOpenParen(source, m.start);
+        if (open < 0) continue;
+        final callee = source.substring(open < 60 ? 0 : open - 60, open + 1);
+        if (!fills.hasMatch(callee)) continue;
+        final before = source.substring(open + 1, m.start);
+        // `color: theme.` / `color: widget.theme.` -- the receiver precedes
+        // the matched `accentColor`.
+        if (!RegExp(r'(^|[,(\s])color:\s*[\w.!?]*$').hasMatch(before)) {
+          continue;
+        }
+        tints++;
+        final strongest = alphas.reduce((a, b) => a > b ? a : b);
+        if (strongest <= max + 1e-9) continue;
+        // The widget that paints the fill: the BoxDecoration's owner
+        // (via `decoration:`), or the Container/ColoredBox itself.
+        final owner = callee.contains('BoxDecoration')
+            ? _enclosingOpenParen(source, open)
+            : open;
+        if (owner < 0) continue;
+        if (_callArgs(source, owner).contains('accentTextColor')) {
+          final line = '\n'.allMatches(source.substring(0, m.start)).length + 1;
+          violations.add('$path:$line alpha $strongest');
+        }
+      }
+    }
+
+    expect(tints, greaterThan(20));
+    expect(
+      violations,
+      isEmpty,
+      reason:
+          'accentTextColor text on an accent fill above '
+          'LoveStoryTheme.maxAccentTint ($max) -- lighten the fill to $max '
+          'or below, or put onAccentColor text on a solid accent: '
+          '$violations',
+    );
+  });
+
   test('A4 -- no endless animation bypasses reduced motion', () {
     var loops = 0;
     final violations = <String>[];
