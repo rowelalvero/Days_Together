@@ -177,14 +177,22 @@ void main() {
       await notifier.addItem('B');
       await notifier.addItem('C');
 
-      await notifier.reorderItems(0, 2);
+      // onReorderItem semantics: the final index, already adjusted for the
+      // removed item -- A dragged one slot down lands at 1.
+      await notifier.reorderItems(0, 1);
 
-      final titles = container
+      List<String> titles() => container
           .read(bucketListControllerProvider)
           .items
           .map((i) => i.title)
           .toList();
-      expect(titles, ['B', 'A', 'C']);
+      expect(titles(), ['B', 'A', 'C']);
+
+      // To the end, and back to the top.
+      await notifier.reorderItems(1, 2);
+      expect(titles(), ['B', 'C', 'A']);
+      await notifier.reorderItems(2, 0);
+      expect(titles(), ['A', 'B', 'C']);
       expect(
         container
             .read(bucketListControllerProvider)

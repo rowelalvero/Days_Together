@@ -15,7 +15,7 @@
 // hang -- plain pump() calls are used instead, the same
 // indeterminate-animation workaround this app's other tests use.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -118,7 +118,7 @@ void main() {
           find.text('Share your code so they can join your story.'),
           findsOneWidget,
         );
-        expect(find.text('YOUR CODE'), findsOneWidget);
+        expect(find.text('Your code'), findsOneWidget);
         expect(find.text('ABC123'), findsOneWidget);
         expect(find.byIcon(Icons.copy_rounded), findsOneWidget);
         expect(find.byIcon(Icons.send_rounded), findsOneWidget);
@@ -198,7 +198,7 @@ void main() {
       expect(find.text('Love Tap'), findsOneWidget);
       expect(find.text('No activity shared yet'), findsOneWidget);
       expect(find.text('Waiting for your partner'), findsNothing);
-      expect(find.text('YOUR CODE'), findsNothing);
+      expect(find.text('Your code'), findsNothing);
     });
   });
 }

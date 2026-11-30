@@ -13,7 +13,7 @@
 // available, so this suite opens the confirmation dialog and dismisses it
 // via "Keep Logged In" rather than completing a real logout.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -102,8 +102,8 @@ void main() {
       expect(find.text('Settings'), findsOneWidget);
       expect(find.text('Alex'), findsOneWidget);
       expect(find.text('Sam'), findsOneWidget);
-      expect(find.text('EXPERIENCE'), findsOneWidget);
-      expect(find.text('CONNECTION'), findsOneWidget);
+      expect(find.text('Experience'), findsOneWidget);
+      expect(find.text('Connection'), findsOneWidget);
     });
 
     testWidgets('shows "Waiting..." for the partner avatar when unpaired', (
@@ -111,7 +111,7 @@ void main() {
     ) async {
       await _pump(tester);
 
-      expect(find.text('Waiting...'), findsOneWidget);
+      expect(find.text('Waiting…'), findsOneWidget);
     });
 
     testWidgets(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -24,24 +24,15 @@ class LogoutConfirmationDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: theme.primaryColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: Row(
-        children: [
-          const Icon(Icons.logout_rounded, color: Colors.redAccent, size: 24),
-          const SizedBox(width: 12),
-          Text(
-            'Log Out',
-            style: AppTypography.title(
-              color: theme.textColor,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      title: Text(
+        'Log out of Days Together?',
+        style: AppTypography.heading(fontSize: 20, color: theme.textColor),
       ),
       content: Text(
         'You\'ll be signed out on this device. Your memories stay safe in your shared account and come back when you sign in again.',
         style: AppTypography.body(
-          color: theme.textColor.withValues(alpha: 0.7),
+          color: theme.secondaryTextColor,
           fontSize: 14,
           height: 1.5,
         ),
@@ -53,7 +44,7 @@ class LogoutConfirmationDialog extends StatelessWidget {
             'Keep Logged In',
             style: AppTypography.body(
               color: theme.secondaryTextColor,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -63,15 +54,16 @@ class LogoutConfirmationDialog extends StatelessWidget {
             onConfirm();
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.redAccent,
+            backgroundColor: LoveStorySemantic.errorFill,
             foregroundColor: Colors.white,
+            elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
           child: Text(
             'Log Out',
-            style: AppTypography.body(fontWeight: FontWeight.bold),
+            style: AppTypography.button(color: Colors.white),
           ),
         ),
       ],

@@ -222,19 +222,19 @@ class WrappedService {
 
     // ── Milestones ────────────────────────────────────────────────────────────
     const milestoneMap = {
-      30: '30 Days Together 🎉',
-      100: '100 Days Together 💫',
-      365: '1 Year Anniversary 🌹',
-      500: '500 Days Together ✨',
-      730: '2 Year Anniversary 💍',
-      1000: '1,000 Days Together 👑',
-      1095: '3 Year Anniversary 🏹',
-      1461: '4 Year Anniversary 🥂',
-      1500: '1,500 Days Together 🌟',
-      1826: '5 Year Anniversary 🪐',
-      2000: '2,000 Days Together 🌈',
-      2500: '2,500 Days Together 🛸',
-      3000: '3,000 Days Together 🎊',
+      30: '30 Days Together',
+      100: '100 Days Together',
+      365: '1 Year Anniversary',
+      500: '500 Days Together',
+      730: '2 Year Anniversary',
+      1000: '1,000 Days Together',
+      1095: '3 Year Anniversary',
+      1461: '4 Year Anniversary',
+      1500: '1,500 Days Together',
+      1826: '5 Year Anniversary',
+      2000: '2,000 Days Together',
+      2500: '2,500 Days Together',
+      3000: '3,000 Days Together',
     };
 
     final achievedThisYear = <String>[];

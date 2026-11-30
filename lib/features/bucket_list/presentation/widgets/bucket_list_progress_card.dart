@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -24,7 +24,7 @@ class BucketListProgressCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
       ),
       child: Row(
@@ -37,7 +37,7 @@ class BucketListProgressCard extends StatelessWidget {
                   '${state.completedItems} of ${state.totalItems} adventures completed',
                   style: AppTypography.body(
                     color: theme.textColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
                 ),
@@ -74,7 +74,7 @@ class BucketListProgressCard extends StatelessWidget {
                 '${(state.progress * 100).toInt()}%',
                 style: AppTypography.caption(
                   color: theme.textColor,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   fontSize: 12,
                 ),
               ),

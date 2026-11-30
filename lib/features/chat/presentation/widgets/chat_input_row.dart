@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -30,7 +30,7 @@ class ChatInputRow extends StatelessWidget {
         children: [
           Expanded(
             child: GlassContainer(
-              borderRadius: 24,
+              borderRadius: 16,
               opacity: 0.1,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: TextField(
@@ -40,7 +40,7 @@ class ChatInputRow extends StatelessWidget {
                 decoration: InputDecoration(
                   hintText: 'Write something sweet...',
                   hintStyle: AppTypography.body(
-                    color: theme.textColor.withValues(alpha: 0.3),
+                    color: theme.secondaryTextColor,
                     fontSize: 14,
                   ),
                   border: InputBorder.none,

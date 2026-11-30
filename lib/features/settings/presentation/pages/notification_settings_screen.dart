@@ -5,8 +5,9 @@ import 'package:days_together/features/settings/presentation/widgets/notificatio
 import 'package:days_together/features/settings/presentation/widgets/notification_settings_app_bar.dart';
 import 'package:days_together/features/settings/presentation/widgets/quiet_hours_card.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:days_together/app/theme/theme_manager.dart';
 
 /// The notification preferences screen: global toggles, quiet hours, and
 /// per-feature notification switches.
@@ -62,7 +63,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Couldn't save that setting. ${failure.message}"),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: LoveStorySemantic.errorFill,
         ),
       );
       notifier.clearFailure();

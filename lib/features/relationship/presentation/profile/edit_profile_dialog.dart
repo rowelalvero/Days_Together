@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerState, ConsumerStatefulWidget, WidgetRef;
 
@@ -69,7 +69,7 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
         ref.watch(sessionControllerProvider).partnerId != null;
 
     return GlassContainer(
-      borderRadius: 32,
+      borderRadius: 16,
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom + 30,
         top: 30,
@@ -84,14 +84,14 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
               'Edit Your Profiles',
               style: AppTypography.heading(
                 fontSize: 24,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor,
               ),
             ),
             const SizedBox(height: 32),
             _buildAvatarRow(context, profile.yourAvatarPath, theme, true),
             const SizedBox(height: 20),
-            _buildNameField(_yourController, 'Your Name', theme),
+            _buildNameField(_yourController, 'Your name', theme),
             if (partnerJoined) ...[
               const SizedBox(height: 32),
               _buildAvatarRow(context, profile.partnerAvatarPath, theme, false),
@@ -108,7 +108,7 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
                       'Discard Changes',
                       style: AppTypography.body(
                         color: theme.secondaryTextColor,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -143,7 +143,7 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
                     ),
                     child: Text(
                       'Save Profile Details',
-                      style: AppTypography.body(fontWeight: FontWeight.bold),
+                      style: AppTypography.body(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -207,7 +207,7 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
         decoration: InputDecoration(
           labelText: label,
           labelStyle: AppTypography.caption(
-            color: theme.textColor.withValues(alpha: 0.3),
+            color: theme.secondaryTextColor,
             fontSize: 12,
           ),
           border: InputBorder.none,
@@ -243,7 +243,7 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Profile image updated successfully!'),
+              content: Text('Profile photo updated'),
               backgroundColor: Colors.green,
             ),
           );
@@ -253,7 +253,7 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to update profile image: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: LoveStorySemantic.errorFill,
             ),
           );
         }

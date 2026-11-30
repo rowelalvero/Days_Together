@@ -3,7 +3,7 @@
 // real widget classes -- these pin the page's current rendered behavior
 // so the extraction can be verified rather than assumed safe.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
@@ -85,11 +85,11 @@ void main() {
       );
 
       expect(find.text('Mood Journey'), findsOneWidget);
-      expect(find.text('😊 Most common'), findsOneWidget);
+      expect(find.text('Most common'), findsOneWidget);
       expect(find.text('😊 Happy'), findsOneWidget);
-      expect(find.text('🌟 Best month'), findsOneWidget);
+      expect(find.text('Best month'), findsOneWidget);
       expect(find.text('February'), findsOneWidget);
-      expect(find.text('💕 Avg mood score'), findsOneWidget);
+      expect(find.text('Average mood'), findsOneWidget);
       expect(find.text('7.8 / 10'), findsOneWidget);
     });
 
@@ -103,7 +103,7 @@ void main() {
         ),
       );
 
-      expect(find.text('🌟 Best month'), findsNothing);
+      expect(find.text('Best month'), findsNothing);
     });
   });
 }

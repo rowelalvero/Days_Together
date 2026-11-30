@@ -5,7 +5,7 @@ import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/core/storage/storage_url_service.dart';
 import 'package:days_together/shared/widgets/storage_image.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:animations/animations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -204,31 +204,16 @@ class _TimelineItemWidgetState extends ConsumerState<TimelineItemWidget>
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 350),
           curve: Curves.easeOutCubic,
-          width: isSelected ? 15.0 : 10.0,
-          height: isSelected ? 15.0 : 10.0,
+          width: isSelected ? 14.0 : 10.0,
+          height: isSelected ? 14.0 : 10.0,
           decoration: BoxDecoration(
-            color: Colors.white,
+            // The selected memory's dot takes the accent; the rest sit on
+            // the line as quiet ink. No glow.
+            color: isSelected
+                ? theme.accentColor
+                : theme.textColor.withValues(alpha: 0.32),
             shape: BoxShape.circle,
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: theme.accentColor.withValues(alpha: 0.8),
-                      blurRadius: 16,
-                      spreadRadius: 4,
-                    ),
-                    BoxShadow(
-                      color: Colors.white.withValues(alpha: 0.6),
-                      blurRadius: 8,
-                      spreadRadius: 1,
-                    ),
-                  ]
-                : [
-                    BoxShadow(
-                      color: theme.accentColor.withValues(alpha: 0.3),
-                      blurRadius: 6,
-                      spreadRadius: 1,
-                    ),
-                  ],
+            border: Border.all(color: theme.backgroundColor, width: 2),
           ),
         ),
       ),
@@ -243,7 +228,7 @@ class _TimelineItemWidgetState extends ConsumerState<TimelineItemWidget>
       closedElevation: 0,
       openElevation: 0,
       closedShape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
       ),
       closedBuilder: (context, action) => MergeSemantics(
         child: Semantics(
@@ -252,7 +237,7 @@ class _TimelineItemWidgetState extends ConsumerState<TimelineItemWidget>
             onTap: action,
             child: GlassContainer(
               padding: const EdgeInsets.all(12),
-              borderRadius: 24,
+              borderRadius: 16,
               opacity: 0.1,
               child: widget.item.isImageCard
                   ? _buildImageContent(theme)
@@ -313,7 +298,7 @@ class _TimelineItemWidgetState extends ConsumerState<TimelineItemWidget>
         Text(
           widget.item.title,
           style: AppTypography.bodyLarge(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             fontSize: 14,
             color: theme.textColor,
           ),
@@ -346,7 +331,7 @@ class _TimelineItemWidgetState extends ConsumerState<TimelineItemWidget>
               child: Text(
                 widget.item.title,
                 style: AppTypography.bodyLarge(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   fontSize: 14,
                   color: theme.textColor,
                 ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
@@ -205,19 +205,10 @@ class _RulerPickerScrubberState extends ConsumerState<RulerPickerScrubber> {
                         decoration: BoxDecoration(
                           color: isSelected
                               ? theme.accentColor
-                              : (isYear ? Colors.white70 : Colors.white30),
+                              : theme.textColor.withValues(
+                                  alpha: isYear ? 0.48 : 0.24,
+                                ),
                           borderRadius: BorderRadius.circular(2),
-                          boxShadow: isSelected
-                              ? [
-                                  BoxShadow(
-                                    color: theme.accentColor.withValues(
-                                      alpha: 0.6,
-                                    ),
-                                    blurRadius: 6,
-                                    spreadRadius: 1,
-                                  ),
-                                ]
-                              : null,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -227,14 +218,14 @@ class _RulerPickerScrubberState extends ConsumerState<RulerPickerScrubber> {
                         child: isYear
                             ? Text(
                                 '${item.date.year}',
-                                style: AppTypography.caption(
-                                  fontSize: 9,
+                                style: AppTypography.captionMono(
+                                  fontSize: 11,
                                   fontWeight: isSelected
-                                      ? FontWeight.bold
+                                      ? FontWeight.w600
                                       : FontWeight.w500,
                                   color: isSelected
                                       ? theme.accentTextColor
-                                      : Colors.white70,
+                                      : theme.secondaryTextColor,
                                 ),
                               )
                             : const SizedBox.shrink(),
@@ -253,7 +244,7 @@ class _RulerPickerScrubberState extends ConsumerState<RulerPickerScrubber> {
       return GlassContainer(
         height: 70,
         width: double.infinity,
-        borderRadius: 24,
+        borderRadius: 16,
         margin: const EdgeInsets.symmetric(horizontal: 20),
         opacity: 0.1,
         blur: 20,

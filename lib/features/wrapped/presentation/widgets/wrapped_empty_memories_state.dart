@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 
@@ -23,7 +24,11 @@ class WrappedEmptyMemoriesState extends StatelessWidget {
         ),
         child: Column(
           children: [
-            const Text('📷', style: TextStyle(fontSize: 48)),
+            Icon(
+              Icons.photo_camera_outlined,
+              size: 40,
+              color: WrappedInk.accent,
+            ),
             const SizedBox(height: 16),
             Text(
               'Your story starts here',
@@ -39,7 +44,7 @@ class WrappedEmptyMemoriesState extends StatelessWidget {
               'Add memories to your timeline\nand they\'ll live here next year.',
               style: AppTypography.body(
                 fontSize: 14,
-                color: Colors.white.withValues(alpha: 0.55),
+                color: Colors.white.withValues(alpha: 0.6),
                 height: 1.5,
               ),
               textAlign: TextAlign.center,

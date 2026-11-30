@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:days_together/app/router/route_names.dart';
@@ -29,9 +29,7 @@ class BucketListBentoCard extends StatelessWidget {
 
         final closestToConquer = uncompletedItems.isNotEmpty
             ? uncompletedItems.first.title
-            : (items.isNotEmpty
-                  ? 'All goals achieved! 🎉'
-                  : 'No goals added yet');
+            : (items.isNotEmpty ? 'Every item done' : 'No goals added yet');
 
         String completedText = 'No items yet';
         if (items.isNotEmpty) {
@@ -53,10 +51,10 @@ class BucketListBentoCard extends StatelessWidget {
             button: true,
             child: InkWell(
               onTap: () => context.push(Routes.bucketList),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(16),
               child: GlassContainer(
                 padding: const EdgeInsets.all(20),
-                borderRadius: 24,
+                borderRadius: 16,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -73,12 +71,12 @@ class BucketListBentoCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            'ADVENTURES',
+                            'Bucket list',
                             style: AppTypography.cardCategory(
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: theme.accentTextColor,
-                            ).copyWith(letterSpacing: 0.5),
+                            ),
                           ),
                         ),
                         Container(
@@ -122,7 +120,7 @@ class BucketListBentoCard extends StatelessWidget {
                               height: 100,
                               alignment: Alignment.center,
                               child: Text(
-                                'Your bucket list is empty. Start planning your next dream adventure together! ✈️',
+                                'Nothing on the list yet. Add the first thing you want to do together',
                                 textAlign: TextAlign.center,
                                 style: AppTypography.bodyMedium(
                                   fontSize: 12,
@@ -139,20 +137,18 @@ class BucketListBentoCard extends StatelessWidget {
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      'CONQUER PROGRESS',
+                                      'Progress',
                                       style: AppTypography.captionMono(
                                         fontSize: 11,
-                                        fontWeight: FontWeight.w800,
-                                        color: theme.textColor.withValues(
-                                          alpha: 0.35,
-                                        ),
-                                      ).copyWith(letterSpacing: 0.5),
+                                        fontWeight: FontWeight.w600,
+                                        color: theme.secondaryTextColor,
+                                      ),
                                     ),
                                     Text(
                                       '${(progress * 100).toInt()}% ($completedCount/$total)',
                                       style: AppTypography.bodyMono(
                                         fontSize: 11,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w600,
                                         color: theme.accentTextColor,
                                       ),
                                     ),
@@ -184,11 +180,9 @@ class BucketListBentoCard extends StatelessWidget {
                                   'CLOSEST TO CONQUER:',
                                   style: AppTypography.captionMono(
                                     fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    color: theme.textColor.withValues(
-                                      alpha: 0.35,
-                                    ),
-                                  ).copyWith(letterSpacing: 0.5),
+                                    fontWeight: FontWeight.w600,
+                                    color: theme.secondaryTextColor,
+                                  ),
                                 ),
                                 const SizedBox(height: 8),
                                 Row(
@@ -230,7 +224,7 @@ class BucketListBentoCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.captionMono(
                               fontSize: 11,
-                              color: theme.textColor.withValues(alpha: 0.35),
+                              color: theme.secondaryTextColor,
                             ).copyWith(fontWeight: FontWeight.w500),
                           ),
                         ),

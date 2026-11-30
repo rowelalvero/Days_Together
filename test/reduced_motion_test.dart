@@ -2,7 +2,7 @@
 // one-shot flourishes jump to their end when the OS asks for reduced motion
 // (MediaQuery.disableAnimations), and follow the setting live.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:days_together/shared/widgets/reduced_motion.dart';

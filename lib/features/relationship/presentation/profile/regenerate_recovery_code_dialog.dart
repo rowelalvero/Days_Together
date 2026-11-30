@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerWidget, WidgetRef;
 
@@ -42,7 +42,7 @@ class RegenerateRecoveryCodeDialog extends ConsumerWidget {
     return Dialog(
       backgroundColor: Colors.transparent,
       child: GlassContainer(
-        borderRadius: 28,
+        borderRadius: 16,
         padding: const EdgeInsets.all(28),
         opacity: theme.isDark ? 0.1 : 0.85,
         gradient: theme.isDark
@@ -75,7 +75,7 @@ class RegenerateRecoveryCodeDialog extends ConsumerWidget {
               'Regenerate Recovery Code',
               style: AppTypography.heading(
                 fontSize: 20,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor,
               ),
               textAlign: TextAlign.center,
@@ -100,7 +100,7 @@ class RegenerateRecoveryCodeDialog extends ConsumerWidget {
                       'Cancel',
                       style: AppTypography.body(
                         color: theme.secondaryTextColor,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -138,7 +138,7 @@ class RegenerateRecoveryCodeDialog extends ConsumerWidget {
                     ),
                     child: Text(
                       'Regenerate',
-                      style: AppTypography.body(fontWeight: FontWeight.bold),
+                      style: AppTypography.body(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),

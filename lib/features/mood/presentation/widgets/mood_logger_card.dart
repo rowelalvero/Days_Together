@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -30,7 +30,7 @@ class MoodLoggerCard extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
       ),
       child: Column(
@@ -40,7 +40,7 @@ class MoodLoggerCard extends StatelessWidget {
             'How is your mood today?',
             style: AppTypography.heading(
               fontSize: 18,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               color: theme.textColor,
             ),
           ),
@@ -88,9 +88,9 @@ class MoodLoggerCard extends StatelessWidget {
                   style: AppTypography.caption(
                     color: (currentScore.toInt() == i + 1)
                         ? theme.textColor
-                        : theme.textColor.withValues(alpha: 0.38),
+                        : theme.secondaryTextColor,
                     fontWeight: (currentScore.toInt() == i + 1)
-                        ? FontWeight.bold
+                        ? FontWeight.w600
                         : FontWeight.normal,
                   ),
                 ),
@@ -104,9 +104,7 @@ class MoodLoggerCard extends StatelessWidget {
             maxLines: 2,
             decoration: InputDecoration(
               hintText: 'Add a little detail about your day... (optional)',
-              hintStyle: AppTypography.body(
-                color: theme.textColor.withValues(alpha: 0.3),
-              ),
+              hintStyle: AppTypography.body(color: theme.secondaryTextColor),
               filled: true,
               fillColor: theme.textColor.withValues(alpha: 0.05),
               border: OutlineInputBorder(
@@ -137,7 +135,7 @@ class MoodLoggerCard extends StatelessWidget {
               child: Text(
                 'Save Today\'s Mood',
                 style: AppTypography.button(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   fontSize: 16,
                   color: Colors.white,
                 ),

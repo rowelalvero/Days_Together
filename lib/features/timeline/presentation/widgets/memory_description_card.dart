@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -21,7 +21,7 @@ class MemoryDescriptionCard extends StatelessWidget {
     return GlassContainer(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
-      borderRadius: 30,
+      borderRadius: 16,
       opacity: 0.08,
       child: Text(
         description,

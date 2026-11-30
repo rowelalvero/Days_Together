@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -141,12 +141,18 @@ class _TopicCardsScreenState extends ConsumerState<TopicCardsScreen>
   Future<void> _animateSnapBack() {
     _swipeAnimation = Tween<Offset>(begin: _dragOffset, end: Offset.zero)
         .animate(
-          CurvedAnimation(parent: _swipeController, curve: Curves.elasticOut),
+          CurvedAnimation(
+            parent: _swipeController,
+            curve: LoveStoryMotion.easeOut,
+          ),
         );
 
     _rotationAnimation = Tween<double>(begin: _dragOffset.dx / 1000, end: 0.0)
         .animate(
-          CurvedAnimation(parent: _swipeController, curve: Curves.elasticOut),
+          CurvedAnimation(
+            parent: _swipeController,
+            curve: LoveStoryMotion.easeOut,
+          ),
         );
 
     _swipeController.addListener(_updateDragOffset);
@@ -201,7 +207,7 @@ class _TopicCardsScreenState extends ConsumerState<TopicCardsScreen>
           'Topic Cards',
           style: AppTypography.cormorant(
             fontSize: 28,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.textColor,
           ),
         ),
@@ -278,7 +284,7 @@ class _TopicCardsScreenState extends ConsumerState<TopicCardsScreen>
                                   cat,
                                   style: AppTypography.caption(
                                     fontSize: 13,
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: FontWeight.w600,
                                     color: isSelected
                                         ? Colors.white
                                         : theme.textColor.withValues(
@@ -362,7 +368,7 @@ class _TopicCardsScreenState extends ConsumerState<TopicCardsScreen>
                           cardsNotifier.shuffleDeck();
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Deck Shuffled! 🎲'),
+                              content: Text('Deck shuffled'),
                               duration: Duration(milliseconds: 800),
                             ),
                           );

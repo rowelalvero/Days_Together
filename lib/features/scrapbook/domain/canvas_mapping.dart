@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_painter_v2/flutter_painter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:days_together/shared/models/canvas_document.dart';

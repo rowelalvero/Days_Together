@@ -2,7 +2,7 @@
 // theme whose requested Dark/Light ink would be unreadable on its own
 // gradient falls back to the opposite ink.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -133,6 +133,31 @@ void main() {
           worst(theme.accentTextColor, theme),
           greaterThanOrEqualTo(ThemeContrast.minBodyText),
         );
+        // ...and on an accent-tinted chip, up to the strongest allowed tint.
+        for (final surface in surfaces(theme)) {
+          final chip = Color.alphaBlend(
+            theme.accentColor.withValues(alpha: LoveStoryTheme.maxAccentTint),
+            surface,
+          );
+          expect(
+            ThemeContrast.ratio(theme.accentTextColor, chip),
+            greaterThanOrEqualTo(ThemeContrast.minBodyText),
+          );
+        }
+        expect(
+          worst(theme.errorTextColor, theme),
+          greaterThanOrEqualTo(ThemeContrast.minBodyText),
+        );
+        for (final status in [
+          theme.semantic.success,
+          theme.semantic.warning,
+          theme.semantic.info,
+        ]) {
+          expect(
+            worst(theme.readableText(status), theme),
+            greaterThanOrEqualTo(ThemeContrast.minBodyText),
+          );
+        }
         // Still visibly secondary: never the full-strength text color.
         expect(theme.secondaryTextColor.a, lessThan(1.0));
       });

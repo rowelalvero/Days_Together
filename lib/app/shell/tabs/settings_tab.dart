@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerWidget, WidgetRef;
 import 'package:go_router/go_router.dart';
@@ -115,7 +115,7 @@ class SettingsTab extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -123,13 +123,12 @@ class SettingsTab extends ConsumerWidget {
               'Settings',
               style: AppTypography.display(
                 fontSize: 32,
-                fontWeight: FontWeight.bold,
                 color: theme.textColor,
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
             LiquidProfileCard(session: session, profile: profile, theme: theme),
-            const SizedBox(height: 40),
+            const SizedBox(height: 32),
             SettingsSectionHeader(title: 'Experience', theme: theme),
             SettingsTile(
               icon: Icons.palette_outlined,
@@ -138,16 +137,19 @@ class SettingsTab extends ConsumerWidget {
               theme: theme,
               onTap: () => context.push(Routes.themeSelector),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             SettingsTile(
               icon: Icons.notifications_none_rounded,
               title: 'Notifications',
-              subtitle: 'Configure alerts & quiet hours',
+              subtitle: 'Alerts and quiet hours',
               theme: theme,
               onTap: () => context.push(Routes.notificationSettings),
             ),
-            const SizedBox(height: 12),
-            WrappedTile(onTap: () => _launchWrapped(context, ref)),
+            const SizedBox(height: 8),
+            WrappedTile(
+              theme: theme,
+              onTap: () => _launchWrapped(context, ref),
+            ),
             const SizedBox(height: 8),
             SettingsTile(
               icon: Icons.history_rounded,
@@ -167,7 +169,7 @@ class SettingsTab extends ConsumerWidget {
               theme: theme,
               onTap: () => context.push(Routes.profile),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             PremiumGlassCard(
               isPremium: workspace.isPremium,
               theme: theme,
@@ -175,7 +177,7 @@ class SettingsTab extends ConsumerWidget {
                   .read(workspaceControllerProvider.notifier)
                   .setPremium(val),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             SettingsTile(
               icon: Icons.logout_rounded,
               title: 'Log Out',
@@ -185,18 +187,15 @@ class SettingsTab extends ConsumerWidget {
             ),
             const SizedBox(height: 48),
             Center(
-              child: Opacity(
-                opacity: 0.2,
-                child: Text(
-                  'Version 0.1.0 • Built with ❤️',
-                  style: AppTypography.caption(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
+              child: Text(
+                'Days Together 0.1.0',
+                style: AppTypography.captionMono(
+                  fontSize: 12,
+                  color: theme.secondaryTextColor,
                 ),
               ),
             ),
-            const SizedBox(height: 96),
+            const SizedBox(height: 32),
           ],
         ),
       ),

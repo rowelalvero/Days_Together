@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -21,7 +21,7 @@ class GeneratingLetterState extends StatelessWidget {
             CircularProgressIndicator(color: theme.accentColor),
             const SizedBox(height: 24),
             Text(
-              '✍️ Writing your love story...',
+              'Writing your letter…',
               style: AppTypography.body(
                 color: theme.textColor.withValues(alpha: 0.7),
                 fontSize: 16,

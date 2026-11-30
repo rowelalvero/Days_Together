@@ -1,6 +1,4 @@
-import 'dart:ui';
 import 'package:days_together/app/shell/animated_fab_location.dart';
-import 'package:days_together/app/shell/dashboard_grid_painter.dart';
 import 'package:days_together/app/shell/widgets/unified_floating_bar.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/features/timeline/timeline_controller.dart';
@@ -13,7 +11,7 @@ import 'package:days_together/features/timeline/presentation/widgets/add_item_di
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/features/dashboard/presentation/pages/home_dashboard.dart';
 import 'package:days_together/features/timeline/presentation/pages/timeline_tab.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Consumer, Provider;
 import 'package:days_together/app/theme/app_typography.dart';
@@ -104,13 +102,12 @@ class LoveStoryScreenState extends ConsumerState<LoveStoryScreen> {
           child: AlertDialog(
             backgroundColor: theme.primaryColor,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(20),
             ),
             title: Text(
-              'Connection Update',
+              'Your partner disconnected',
               style: AppTypography.heading(
                 fontSize: 22,
-                fontWeight: FontWeight.bold,
                 color: theme.textColor,
               ),
               textAlign: TextAlign.center,
@@ -119,7 +116,7 @@ class LoveStoryScreenState extends ConsumerState<LoveStoryScreen> {
               'Your partner has disconnected or deleted their account. To protect your privacy, your profile has returned to a single state. You can link with a new connection code at any time.',
               style: AppTypography.body(
                 fontSize: 15,
-                color: theme.textColor.withValues(alpha: 0.7),
+                color: theme.secondaryTextColor,
                 height: 1.5,
               ),
               textAlign: TextAlign.center,
@@ -133,15 +130,16 @@ class LoveStoryScreenState extends ConsumerState<LoveStoryScreen> {
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.accentColor,
-                    foregroundColor: Colors.white,
+                    foregroundColor: theme.onAccentColor,
+                    elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   child: Text(
                     'Continue',
-                    style: AppTypography.body(fontWeight: FontWeight.bold),
+                    style: AppTypography.button(color: theme.onAccentColor),
                   ),
                 ),
               ),
@@ -173,24 +171,22 @@ class LoveStoryScreenState extends ConsumerState<LoveStoryScreen> {
           duration: const Duration(seconds: 2),
           content: Center(
             child: GlassContainer(
-              borderRadius: 20,
-              opacity: 0.1,
-              blur: 20,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              borderRadius: 12,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     Icons.exit_to_app_rounded,
-                    color: theme.accentColor,
-                    size: 20,
+                    color: theme.secondaryTextColor,
+                    size: 18,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Text(
                     'Press back again to exit',
                     style: AppTypography.body(
                       color: theme.textColor,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       fontSize: 14,
                     ),
                   ),
@@ -234,47 +230,6 @@ class LoveStoryScreenState extends ConsumerState<LoveStoryScreen> {
           decoration: BoxDecoration(gradient: themeProvider.currentGradient),
           child: Stack(
             children: [
-              // Ambient Glow Blobs
-              Positioned(
-                top: -100,
-                left: -100,
-                child: Container(
-                  width: 300,
-                  height: 300,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: theme.primaryColor.withValues(alpha: 0.15),
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: 100,
-                right: -100,
-                child: Container(
-                  width: 350,
-                  height: 350,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: theme.accentColor.withValues(alpha: 0.12),
-                  ),
-                ),
-              ),
-              Positioned.fill(
-                child: ClipRect(
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 90, sigmaY: 90),
-                    child: Container(color: Colors.transparent),
-                  ),
-                ),
-              ),
-              // Custom Grid Overlay Painter
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: DashboardGridPainter(
-                    gridColor: theme.textColor.withValues(alpha: 0.015),
-                  ),
-                ),
-              ),
               // Screen Pages Content -- IndexedStack keeps every tab's
               // widget subtree mounted (just visually hidden) so
               // switching tabs no longer disposes and recreates their
@@ -311,14 +266,18 @@ class LoveStoryScreenState extends ConsumerState<LoveStoryScreen> {
                   );
                 },
                 backgroundColor: theme.accentColor,
-                elevation: 10,
-                child: const Icon(Icons.add, color: Colors.white),
+                elevation: 2,
+                highlightElevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(Icons.add, color: theme.onAccentColor),
               )
             : null,
         floatingActionButtonLocation: AnimatedFabLocation(
           _currentIndex == 1 && hasTimelineItems
-              ? 148.0 + floatingBarMarginBottom(context) + 16.0
-              : 70.0 + floatingBarMarginBottom(context) + 16.0,
+              ? 142.0 + floatingBarMarginBottom(context) + 16.0
+              : 64.0 + floatingBarMarginBottom(context) + 16.0,
         ),
       ),
     );

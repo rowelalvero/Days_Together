@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:days_together/app/router/route_names.dart';
@@ -69,10 +69,10 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
             button: true,
             child: InkWell(
               onTap: () => context.push(Routes.notes),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(16),
               child: GlassContainer(
                 padding: const EdgeInsets.all(20),
-                borderRadius: 24,
+                borderRadius: 16,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -91,12 +91,12 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            'SCRAPBOOK',
+                            'Scrapbook',
                             style: AppTypography.cardCategory(
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: widget.theme.accentTextColor,
-                            ).copyWith(letterSpacing: 0.5),
+                            ),
                           ),
                         ),
                         Container(
@@ -150,9 +150,7 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.captionMono(
                               fontSize: 11,
-                              color: widget.theme.textColor.withValues(
-                                alpha: 0.35,
-                              ),
+                              color: widget.theme.secondaryTextColor,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -193,7 +191,7 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
 
     if (notes.isEmpty) {
       return Text(
-        'Draw a sketch, write a note, or share a photo to surprise your partner! 💌',
+        'Draw a sketch, write a note or pin a photo for your partner',
         style: AppTypography.bodyMedium(
           fontSize: 12,
           color: widget.theme.textColor.withValues(alpha: 0.7),
@@ -226,7 +224,7 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
         ),
       );
     } else if (latest.type == NoteitType.drawing) {
-      previewText = 'Doodle Drawing 🎨';
+      previewText = 'Doodle';
       Widget drawingWidget;
       if (latest.imagePath != null && _cachedFileExists(latest.imagePath!)) {
         drawingWidget = Image.file(
@@ -259,7 +257,7 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
       }
       canvasContent = drawingWidget;
     } else if (latest.type == NoteitType.photo) {
-      previewText = 'Shared Photo 📸';
+      previewText = 'Photo';
       canvasContent =
           latest.imagePath != null && _cachedFileExists(latest.imagePath!)
           ? Image.file(
@@ -312,7 +310,7 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
         ),
         const SizedBox(height: 12),
         Text(
-          latest.type == NoteitType.text ? 'Shared Text Note 📝' : previewText,
+          latest.type == NoteitType.text ? 'Note' : previewText,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTypography.heading(

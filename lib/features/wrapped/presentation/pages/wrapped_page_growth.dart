@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/features/wrapped/presentation/widgets/wrapped_animated_counter.dart';
@@ -47,7 +48,7 @@ class WrappedPageGrowth extends StatelessWidget {
                   fontSize: 26,
                   color: Colors.white.withValues(alpha: 0.7),
                   fontWeight: FontWeight.w400,
-                ).copyWith(fontStyle: FontStyle.italic),
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -75,7 +76,7 @@ class WrappedPageGrowth extends StatelessWidget {
                     fontSize: 17,
                     color: Colors.white.withValues(alpha: 0.7),
                     fontWeight: FontWeight.w400,
-                  ).copyWith(fontStyle: FontStyle.italic),
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -99,7 +100,7 @@ class WrappedPageGrowth extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
-            Text(u.emoji, style: const TextStyle(fontSize: 32)),
+            WrappedGlyph(u.emoji, size: 26),
             const SizedBox(width: 20),
             Expanded(
               child: Column(
@@ -111,14 +112,14 @@ class WrappedPageGrowth extends StatelessWidget {
                     style: AppTypography.display(
                       fontSize: 48,
                       color: Colors.white,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
                     u.label,
                     style: AppTypography.body(
                       fontSize: 16,
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: Colors.white.withValues(alpha: 0.6),
                       fontWeight: FontWeight.w400,
                     ),
                   ),

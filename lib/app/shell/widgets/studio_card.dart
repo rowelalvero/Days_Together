@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -33,39 +33,29 @@ class StudioCard extends StatelessWidget {
         button: true,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(24),
-          child: Container(
-            padding: const EdgeInsets.all(20),
+          borderRadius: BorderRadius.circular(16),
+          child: Ink(
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: theme.textColor.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(24),
+              color: theme.cardColor,
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isPremium && !isUnlocked
-                    ? Colors.amber.withValues(alpha: 0.2)
-                    : theme.textColor.withValues(alpha: 0.1),
+                color: theme.textColor.withValues(alpha: 0.08),
               ),
             ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
-                    color:
-                        (isPremium && !isUnlocked
-                                ? Colors.amber
-                                : theme.accentColor)
-                            .withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
+                    color: theme.textColor.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(
-                    icon,
-                    color: isPremium && !isUnlocked
-                        ? Colors.amber
-                        : theme.accentColor,
-                    size: 28,
-                  ),
+                  child: Icon(icon, color: theme.secondaryTextColor, size: 20),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,10 +64,9 @@ class StudioCard extends StatelessWidget {
                         children: [
                           Text(
                             title,
-                            style: AppTypography.body(
+                            style: AppTypography.title(
                               color: theme.textColor,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
+                              fontSize: 15,
                             ),
                           ),
                           if (isPremium) ...[
@@ -86,10 +75,8 @@ class StudioCard extends StatelessWidget {
                               isUnlocked
                                   ? Icons.star_rounded
                                   : Icons.lock_outline_rounded,
-                              color: isUnlocked
-                                  ? Colors.amber
-                                  : theme.textColor.withValues(alpha: 0.54),
-                              size: 16,
+                              color: theme.secondaryTextColor,
+                              size: 14,
                             ),
                           ],
                         ],
@@ -99,7 +86,8 @@ class StudioCard extends StatelessWidget {
                         desc,
                         style: AppTypography.bodyMedium(
                           color: theme.secondaryTextColor,
-                          fontSize: 12,
+                          fontSize: 13,
+                          height: 1.4,
                         ),
                       ),
                     ],

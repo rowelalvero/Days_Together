@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 import 'package:flutter/rendering.dart';
 import 'package:confetti/confetti.dart';
 import 'package:share_plus/share_plus.dart';
@@ -104,7 +105,11 @@ class _WrappedPageFinaleState extends State<WrappedPageFinale>
                   scale: Tween<double>(begin: 0.9, end: 1.1).animate(
                     CurvedAnimation(parent: _pulse, curve: Curves.easeInOut),
                   ),
-                  child: const Text('❤️', style: TextStyle(fontSize: 72)),
+                  child: Icon(
+                    Icons.favorite_rounded,
+                    size: 40,
+                    color: WrappedInk.accent,
+                  ),
                 ),
                 const SizedBox(height: 28),
                 TweenAnimationBuilder<double>(
@@ -116,7 +121,7 @@ class _WrappedPageFinaleState extends State<WrappedPageFinale>
                     style: AppTypography.display(
                       fontSize: 52,
                       color: Colors.white,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -133,7 +138,7 @@ class _WrappedPageFinaleState extends State<WrappedPageFinale>
                       color: Colors.white.withValues(alpha: 0.75),
                       fontWeight: FontWeight.w400,
                       height: 1.5,
-                    ).copyWith(fontStyle: FontStyle.italic),
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -143,10 +148,10 @@ class _WrappedPageFinaleState extends State<WrappedPageFinale>
                   duration: const Duration(milliseconds: 1200),
                   builder: (_, v, c) => Opacity(opacity: v, child: c),
                   child: Text(
-                    'See you in ${widget.data.year + 1} ✨',
+                    'See you in ${widget.data.year + 1}',
                     style: AppTypography.body(
                       fontSize: 18,
-                      color: Colors.white.withValues(alpha: 0.55),
+                      color: Colors.white.withValues(alpha: 0.6),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -201,7 +206,9 @@ class _WrappedPageFinaleState extends State<WrappedPageFinale>
                               : const Icon(Icons.share_rounded, size: 18),
                           label: Text(_isSharing ? 'Sharing…' : 'Share Story'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF43F5E),
+                            // Wrapped's rose (0xFFF43F5E) deepened so the
+                            // white label reads at 4.5:1 (it was 3.7:1).
+                            backgroundColor: const Color(0xFFD53753),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             elevation: 0,

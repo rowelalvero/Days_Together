@@ -1,0 +1,9 @@
+# package:test configuration, read by `flutter test`.
+
+tags:
+  # test/_a11y_sweep/ re-runs widget tests with tap-target, label and
+  # contrast guideline checks, logged to build/a11y_sweep.txt. Each file is a
+  # generated copy of the same-named test in test/ plus a harness block; when
+  # the original changes, update the copy too. Skip the sweep for a quicker
+  # run with: flutter test --exclude-tags a11y-sweep
+  a11y-sweep:

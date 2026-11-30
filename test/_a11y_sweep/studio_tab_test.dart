@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for StudioTab, written before extracting its ~4 _buildX
 // methods and its inline `_showPremiumPaywall` bottom sheet into real
 // widget classes -- these pin the tab's current rendered behavior so the
@@ -13,15 +16,17 @@
 // rather than the rebuilt tab, matching test/settings_tab_test.dart's
 // same finding.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:flutter_test/flutter_test.dart' as ft show testWidgets;
 import 'dart:async' show Completer, runZonedGuarded;
 import 'dart:convert' show jsonEncode;
 import 'dart:io' show File, FileMode;
-import 'package:shared_preferences/shared_preferences.dart' show SharedPreferences;
-import 'package:days_together/shared/models/app_settings.dart' show AppSettings, ThemeType;
+import 'package:shared_preferences/shared_preferences.dart'
+    show SharedPreferences;
+import 'package:days_together/shared/models/app_settings.dart'
+    show AppSettings, ThemeType;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:days_together/app/shell/tabs/studio_tab.dart';
@@ -76,7 +81,7 @@ void main() {
       await _pump(tester);
 
       expect(find.text('Love Studio'), findsOneWidget);
-      expect(find.text('Powered by AI'), findsOneWidget);
+      expect(find.text('Letters, time capsules and insights'), findsOneWidget);
       expect(find.text('AI Love Letter Generator'), findsOneWidget);
       expect(find.text('Future Time Capsule'), findsOneWidget);
       expect(find.text('Relationship Insights'), findsOneWidget);
@@ -87,7 +92,7 @@ void main() {
     ) async {
       await _pump(tester, isPremium: false);
 
-      expect(find.text('Unlock Love Studio Premium'), findsOneWidget);
+      expect(find.text('See Premium'), findsOneWidget);
       expect(find.byIcon(Icons.lock_outline_rounded), findsNWidgets(2));
     });
 
@@ -96,7 +101,7 @@ void main() {
     ) async {
       await _pump(tester, isPremium: true);
 
-      expect(find.text('Unlock Love Studio Premium'), findsNothing);
+      expect(find.text('See Premium'), findsNothing);
       expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
       expect(find.byIcon(Icons.star_rounded), findsNWidgets(2));
     });
@@ -109,7 +114,10 @@ void main() {
       await tester.tap(find.text('AI Love Letter Generator'));
       await tester.pumpAndSettle();
 
-      expect(find.text('✨ Love Studio Premium'), findsOneWidget);
+      expect(
+        find.text('Everything in Love Studio, without limits'),
+        findsOneWidget,
+      );
       expect(find.text('AI Love Letter Generator'), findsNWidgets(2));
       expect(find.text('Deep Relationship Insights'), findsOneWidget);
       expect(find.text('Unlimited Future Time Capsules'), findsOneWidget);
@@ -121,10 +129,13 @@ void main() {
     ) async {
       await _pump(tester, isPremium: false);
 
-      await tester.tap(find.text('Upgrade Now'));
+      await tester.tap(find.text('See Premium'));
       await tester.pumpAndSettle();
 
-      expect(find.text('✨ Love Studio Premium'), findsOneWidget);
+      expect(
+        find.text('Everything in Love Studio, without limits'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('unlocking premium writes through and shows a confirmation', (
@@ -133,7 +144,7 @@ void main() {
       final session = CoupleSession();
       await _pump(tester, session: session, isPremium: false);
 
-      await tester.tap(find.text('Upgrade Now'));
+      await tester.tap(find.text('See Premium'));
       await tester.pumpAndSettle();
 
       expect(session.isPremium, isFalse);
@@ -142,14 +153,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(session.isPremium, isTrue);
-      expect(find.text('✨ Welcome to Love Studio Premium!'), findsOneWidget);
-      expect(find.text('✨ Love Studio Premium'), findsNothing);
+      expect(find.text('Love Studio Premium is on'), findsOneWidget);
+      expect(
+        find.text('Everything in Love Studio, without limits'),
+        findsNothing,
+      );
     });
   });
 }
 
 // ---- a11y sweep harness (generated) ----
-const _sweepTheme = String.fromEnvironment('SWEEP_THEME', defaultValue: 'offWhite');
+const _sweepTheme = String.fromEnvironment(
+  'SWEEP_THEME',
+  defaultValue: 'offWhite',
+);
 const _sweepFile = 'studio_tab_test.dart';
 
 void testWidgets(
@@ -162,53 +179,66 @@ void testWidgets(
   dynamic tags,
   int? retry,
 }) {
-  ft.testWidgets(description, (tester) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      'app_settings',
-      jsonEncode(
-        AppSettings(currentTheme: ThemeType.values.byName(_sweepTheme)).toJson(),
-      ),
-    );
-    await callback(tester);
-    final done = Completer<void>();
-    runZonedGuarded(() async {
-      try {
-        await _evaluate(tester, description);
-      } finally {
-        done.complete();
-      }
-    }, (e, _) {
-      // google_fonts can't download in tests; its failed loads surface
-      // during the contrast check's real-async rendering. Anything else is
-      // a genuine failure.
-      if (!'$e'.contains('Failed to load font')) throw e;
-    });
-    await done.future;
-  }, skip: skip, timeout: timeout, semanticsEnabled: semanticsEnabled, variant: variant, tags: tags);
+  ft.testWidgets(
+    description,
+    (tester) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'app_settings',
+        jsonEncode(
+          AppSettings(
+            currentTheme: ThemeType.values.byName(_sweepTheme),
+          ).toJson(),
+        ),
+      );
+      await callback(tester);
+      final done = Completer<void>();
+      runZonedGuarded(
+        () async {
+          try {
+            await _evaluate(tester, description);
+          } finally {
+            done.complete();
+          }
+        },
+        (e, _) {
+          // google_fonts can't download in tests; its failed loads surface
+          // during the contrast check's real-async rendering. Anything else is
+          // a genuine failure.
+          if (!'$e'.contains('Failed to load font')) throw e;
+        },
+      );
+      await done.future;
+    },
+    skip: skip,
+    timeout: timeout,
+    semanticsEnabled: semanticsEnabled,
+    variant: variant,
+    tags: tags,
+  );
 }
 
 Future<void> _evaluate(WidgetTester tester, String description) async {
-    final handle = tester.ensureSemantics();
-    await tester.pump();
-    for (final g in <String, AccessibilityGuideline>{
-      'tap-android': androidTapTargetGuideline,
-      'tap-ios': iOSTapTargetGuideline,
-      'labeled': labeledTapTargetGuideline,
-      'contrast': textContrastGuideline,
-    }.entries) {
-      Evaluation result;
-      try {
-        result = await g.value.evaluate(tester);
-      } catch (e) {
-        result = Evaluation.fail('evaluate threw: $e');
-      }
-      if (!result.passed) {
-        File('build/a11y_sweep.txt').writeAsStringSync(
-          '${[_sweepTheme, _sweepFile, description, g.key, (result.reason ?? '').replaceAll('\n', ' | ')].join('\t')}\n',
-          mode: FileMode.append,
-        );
-      }
+  final handle = tester.ensureSemantics();
+  await tester.pump();
+  for (final g in <String, AccessibilityGuideline>{
+    'tap-android': androidTapTargetGuideline,
+    'tap-ios': iOSTapTargetGuideline,
+    'labeled': labeledTapTargetGuideline,
+    'contrast': textContrastGuideline,
+  }.entries) {
+    Evaluation result;
+    try {
+      result = await g.value.evaluate(tester);
+    } catch (e) {
+      result = Evaluation.fail('evaluate threw: $e');
     }
-    handle.dispose();
+    if (!result.passed) {
+      File('build/a11y_sweep.txt').writeAsStringSync(
+        '${[_sweepTheme, _sweepFile, description, g.key, (result.reason ?? '').replaceAll('\n', ' | ')].join('\t')}\n',
+        mode: FileMode.append,
+      );
+    }
+  }
+  handle.dispose();
 }

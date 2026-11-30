@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -143,8 +143,8 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
         decoration: BoxDecoration(
           color: theme.primaryColor,
           borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(32),
-            topRight: Radius.circular(32),
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
           ),
           border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
         ),
@@ -157,12 +157,10 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  existingItem == null
-                      ? '✨ Add New Adventure'
-                      : '📝 Edit Adventure',
+                  existingItem == null ? 'Add New Adventure' : 'Edit Adventure',
                   style: AppTypography.title(
                     fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                 ),
@@ -186,11 +184,9 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
               },
               style: AppTypography.body(color: theme.textColor),
               decoration: InputDecoration(
-                hintText: 'e.g. Watch the sunset in Santorini 🌅',
+                hintText: 'Watch the sunset in Santorini',
                 errorText: _textError,
-                hintStyle: AppTypography.body(
-                  color: theme.textColor.withValues(alpha: 0.3),
-                ),
+                hintStyle: AppTypography.body(color: theme.secondaryTextColor),
                 filled: true,
                 fillColor: theme.textColor.withValues(alpha: 0.05),
                 border: OutlineInputBorder(
@@ -205,14 +201,11 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
                 ),
                 errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(15),
-                  borderSide: const BorderSide(color: Colors.redAccent),
+                  borderSide: BorderSide(color: theme.semantic.error),
                 ),
                 focusedErrorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(15),
-                  borderSide: const BorderSide(
-                    color: Colors.redAccent,
-                    width: 2,
-                  ),
+                  borderSide: BorderSide(color: theme.semantic.error, width: 2),
                 ),
               ),
             ),
@@ -255,7 +248,7 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
                                         ).format(_selectedDate!),
                                   style: AppTypography.body(
                                     color: _selectedDate == null
-                                        ? theme.textColor.withValues(alpha: 0.3)
+                                        ? theme.secondaryTextColor
                                         : theme.textColor,
                                     fontSize: 14,
                                   ),
@@ -327,9 +320,7 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
                                         : _selectedTime!.format(context),
                                     style: AppTypography.body(
                                       color: _selectedTime == null
-                                          ? theme.textColor.withValues(
-                                              alpha: 0.3,
-                                            )
+                                          ? theme.secondaryTextColor
                                           : theme.textColor,
                                       fontSize: 14,
                                     ),
@@ -382,7 +373,7 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
                 child: Text(
                   existingItem == null ? 'Add to List' : 'Update Adventure',
                   style: AppTypography.button(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: Colors.white,
                     fontSize: 14,
                   ),

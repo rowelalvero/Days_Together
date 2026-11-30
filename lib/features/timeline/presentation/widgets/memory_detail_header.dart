@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -34,7 +34,7 @@ class MemoryDetailHeader extends StatelessWidget {
                     item.title,
                     style: AppTypography.display(
                       fontSize: 32,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       color: theme.textColor,
                     ),
                   ),

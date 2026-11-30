@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -18,9 +18,9 @@ class SectionLabel extends StatelessWidget {
       text.toUpperCase(),
       style: AppTypography.caption(
         fontSize: 11,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w600,
         color: theme.secondaryTextColor,
-      ).copyWith(letterSpacing: 1.5),
+      ),
     );
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -39,7 +39,7 @@ class LicenseCreationFormScreen extends ConsumerWidget {
         title: Text(
           'License Application',
           style: AppTypography.heading(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.textColor,
           ),
         ),
@@ -91,13 +91,13 @@ class LicenseCreationFormScreen extends ConsumerWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      elevation: 4,
+                      elevation: 0,
                     ),
                     child: Text(
                       'Generate Relationship License ID',
                       style: AppTypography.body(
                         fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

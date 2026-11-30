@@ -11,7 +11,7 @@
 // no-op their Supabase branch when coupleId is null, which it is for every
 // seeded state here.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -96,16 +96,16 @@ void main() {
       await tester.tap(find.byIcon(Icons.add));
       await tester.pumpAndSettle();
 
-      expect(find.text('✨ Add New Adventure'), findsOneWidget);
+      expect(find.text('Add New Adventure'), findsOneWidget);
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'e.g. Watch the sunset in Santorini 🌅'),
+        find.widgetWithText(TextField, 'Watch the sunset in Santorini'),
         'Road trip along the coast',
       );
       await tester.tap(find.text('Add to List'));
       await tester.pumpAndSettle();
 
-      expect(find.text('✨ Add New Adventure'), findsNothing);
+      expect(find.text('Add New Adventure'), findsNothing);
       expect(find.text('Road trip along the coast'), findsOneWidget);
     });
 
@@ -121,7 +121,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
 
-      expect(find.text('📝 Edit Adventure'), findsOneWidget);
+      expect(find.text('Edit Adventure'), findsOneWidget);
       expect(
         find.widgetWithText(TextField, 'Watch the sunset'),
         findsOneWidget,

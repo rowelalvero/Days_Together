@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -28,27 +28,18 @@ class WrappedPageDays extends StatelessWidget {
                   fontSize: 28,
                   color: Colors.white.withValues(alpha: 0.7),
                   fontWeight: FontWeight.w400,
-                ).copyWith(fontStyle: FontStyle.italic),
+                ),
               ),
             ),
             const SizedBox(height: 16),
-            ShaderMask(
-              shaderCallback: (bounds) => const LinearGradient(
-                colors: [
-                  Color(0xFFF43F5E),
-                  Color(0xFFFF9A9E),
-                  Color(0xFFFAD0C4),
-                ],
-              ).createShader(bounds),
-              child: WrappedAnimatedCounter(
-                endValue: data.totalDays.toDouble(),
-                duration: const Duration(milliseconds: 1800),
-                formatter: (v) => NumberFormat('#,###').format(v),
-                style: AppTypography.display(
-                  fontSize: 96,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                ),
+            WrappedAnimatedCounter(
+              endValue: data.totalDays.toDouble(),
+              duration: const Duration(milliseconds: 1800),
+              formatter: (v) => NumberFormat('#,###').format(v),
+              style: AppTypography.display(
+                fontSize: 96,
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 8),
@@ -80,7 +71,7 @@ class WrappedPageDays extends StatelessWidget {
                       'Since',
                       style: AppTypography.body(
                         fontSize: 14,
-                        color: Colors.white.withValues(alpha: 0.45),
+                        color: Colors.white.withValues(alpha: 0.6),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -117,7 +108,7 @@ class WrappedPageDays extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'Every single day was worth it 💕',
+                  'Every single day was worth it',
                   style: AppTypography.body(
                     fontSize: 14,
                     color: Colors.white.withValues(alpha: 0.7),

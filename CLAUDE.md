@@ -16,6 +16,7 @@ flutter run                        # run on connected device/emulator
 flutter test                       # run all tests
 flutter test test/some_test.dart   # run a single test file
 flutter test test/architecture_test.dart   # the architectural guardrails (see below)
+flutter test --exclude-tags a11y-sweep   # skip test/_a11y_sweep/ (copies of tests + a11y guideline checks; see dart_test.yaml)
 flutter analyze                    # static analysis (flutter_lints via analysis_options.yaml)
 dart format lib/ test/             # both are formatted; keep them that way
 supabase start && supabase db reset   # local Postgres with every migration applied
@@ -67,10 +68,13 @@ lib/
 │   ├── storage/    # StorageUrlService, EncryptedStorageService, local persistence
 │   ├── security/   # KeyManagementService, PhotoEncryptionService (E2EE)
 │   ├── riverpod/   # SupabaseLifecycleNotifier
+│   ├── ui/         # material.dart -- the one Material import (see below)
 │   ├── notifications/, permissions/, activity/, constants/, errors/, models/, utils/
 ├── features/       # one directory per business feature (see lib/features/README.md)
 └── shared/         # cross-feature widgets (shared/widgets/) and data contracts (shared/models/)
 ```
+
+**Import Material via `package:days_together/core/ui/material.dart`, never `package:flutter/material.dart` directly.** Flutter 3.47 deprecated the latter for `package:material_ui`, a separate copy of Material that none of our dependencies use yet, so migrating would run two Material libraries side by side. [lib/core/ui/material.dart](lib/core/ui/material.dart) re-exports the SDK library with the codebase's one suppressed deprecation; when go_router, riverpod and the other dependencies have moved, switch that export to `material_ui`.
 
 ### Session and the lifecycle system
 
@@ -133,7 +137,7 @@ Photo uploads are end-to-end encrypted: X25519 key agreement + HKDF-SHA256 with 
 ### Native platform integration
 
 - [lib/core/notifications/notification_service.dart](lib/core/notifications/notification_service.dart) + Firebase Messaging handle push. FCM tokens sync to Supabase per-user; partner notifications go through the `send-push-notification` edge function. It resolves payloads to **routes**, never importing a screen.
-- Five themes (Midnight Glass, Azure Liquid, Rose Quartz, Neon Violet, Lovely Off-White) plus a user-defined Custom theme live in [lib/app/theme/theme_manager.dart](lib/app/theme/theme_manager.dart), served through `themeControllerProvider`.
+- Five themes (Midnight Ink, Harbor Blue, Rose Quartz, Violet Dusk, Keepsake Paper) plus a user-defined Custom theme live in [lib/app/theme/theme_manager.dart](lib/app/theme/theme_manager.dart), served through `themeControllerProvider`. Each preset is a flat, faintly tinted neutral ramp plus one accent; only Custom paints a real gradient. `GlassContainer` is the shared flat card surface (no blur), `AppTypography` normalizes weights (Instrument Sans for UI, Spectral for headlines and written content, JetBrains Mono for figures), and `DateStamp` ([lib/shared/widgets/date_stamp.dart](lib/shared/widgets/date_stamp.dart)) is the one signature detail, reserved for dates that are the content.
 
 ## Testing notes
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -33,12 +33,12 @@ class EditItemDateTimeSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'DATE & TIME',
+          'Date & time',
           style: AppTypography.bodyLarge(
             color: theme.textColor.withValues(alpha: 0.7),
             fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ).copyWith(letterSpacing: 1.2),
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(height: 12),
         Row(

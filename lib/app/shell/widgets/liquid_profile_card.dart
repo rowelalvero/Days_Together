@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/app/shell/widgets/mini_avatar.dart';
@@ -25,9 +25,8 @@ class LiquidProfileCard extends StatelessWidget {
     final partnerJoined = session.partnerId != null;
 
     return GlassContainer(
-      padding: const EdgeInsets.all(24),
-      borderRadius: 30,
-      opacity: 0.1,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      borderRadius: 16,
       child: Column(
         children: [
           Row(
@@ -38,12 +37,12 @@ class LiquidProfileCard extends StatelessWidget {
                 name: profile.yourName ?? 'You',
                 theme: theme,
               ),
-              Icon(Icons.favorite_rounded, color: theme.accentColor, size: 28),
+              Icon(Icons.favorite_rounded, color: theme.accentColor, size: 20),
               MiniAvatar(
                 path: partnerJoined ? profile.partnerAvatarPath : null,
                 name: partnerJoined
                     ? (profile.partnerName ?? 'Partner')
-                    : 'Waiting...',
+                    : 'Waiting…',
                 theme: theme,
               ),
             ],

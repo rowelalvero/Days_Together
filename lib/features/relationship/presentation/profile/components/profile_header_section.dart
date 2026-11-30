@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -70,7 +70,7 @@ class ProfileHeaderSection extends StatelessWidget {
               '${profileState.yourName ?? 'You'} & ${profileState.partnerName ?? 'Partner'}',
               style: AppTypography.cormorant(
                 fontSize: 24,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor,
               ),
               textAlign: TextAlign.center,
@@ -83,11 +83,11 @@ class ProfileHeaderSection extends StatelessWidget {
                 borderRadius: BorderRadius.circular(100),
               ),
               child: Text(
-                'CONNECTED & IN LOVE',
+                'Connected & in love',
                 style: AppTypography.captionMono(
                   fontSize: 11,
                   color: theme.accentTextColor,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ).copyWith(letterSpacing: 1),
               ),
             ),
@@ -96,7 +96,7 @@ class ProfileHeaderSection extends StatelessWidget {
               profileState.yourName ?? 'You',
               style: AppTypography.heading(
                 fontSize: 22,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor,
               ),
               textAlign: TextAlign.center,
@@ -119,7 +119,7 @@ class ProfileHeaderSection extends StatelessWidget {
               'Edit Profile',
               style: AppTypography.body(
                 color: theme.textColor,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 fontSize: 14,
               ),
             ),
@@ -170,7 +170,7 @@ class _ProfileAvatar extends StatelessWidget {
             name,
             style: AppTypography.body(
               fontSize: 15,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               color: theme.textColor,
             ),
             textAlign: TextAlign.center,
@@ -204,7 +204,7 @@ class _ProfileAvatarPlaceholder extends StatelessWidget {
           style: AppTypography.body(
             fontSize: 15,
             fontWeight: FontWeight.w500,
-            color: theme.textColor.withValues(alpha: 0.38),
+            color: theme.secondaryTextColor,
           ),
         ),
       ],

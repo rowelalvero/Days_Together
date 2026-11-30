@@ -6,7 +6,7 @@
 // comment for why delegation, not duplication, including for
 // createRelationshipWorkspace's entangled RPC.
 
-import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:days_together/core/ui/material.dart' show TimeOfDay;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderContainer;
 import 'package:flutter_test/flutter_test.dart';

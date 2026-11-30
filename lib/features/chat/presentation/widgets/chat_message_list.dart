@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/core/models/paging_status.dart';
@@ -92,7 +92,7 @@ class ChatMessageList extends StatelessWidget {
             onRetry: notifier.retryLoad,
             color: theme.textColor,
             endLabel: messages.length > LoveChatController.maxLocalMessages
-                ? 'This is where your story began 💕'
+                ? 'This is where your story began'
                 : null,
           );
         }

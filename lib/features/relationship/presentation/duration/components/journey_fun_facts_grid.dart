@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 import 'package:days_together/features/relationship/data/relationship_milestones.dart';
 import 'package:days_together/features/relationship/license_details.dart';
@@ -10,6 +10,19 @@ import 'package:days_together/app/theme/theme_manager.dart';
 
 /// 8-cell responsive grid showcasing relationship fun stats (sunrises, nights, weekends, birthdays, etc.).
 class JourneyFunFactsGrid extends StatelessWidget {
+  /// [FunStatItem] keeps its emoji (it is a plain data model); the grid
+  /// renders one line icon per stat so the set reads as one family.
+  static const Map<String, IconData> _icons = {
+    '🌅': Icons.wb_twilight_outlined,
+    '🌙': Icons.nightlight_outlined,
+    '🗓': Icons.weekend_outlined,
+    '📆': Icons.calendar_month_outlined,
+    '🎂': Icons.cake_outlined,
+    '💘': Icons.favorite_outline_rounded,
+    '🎄': Icons.park_outlined,
+    '🎆': Icons.celebration_outlined,
+  };
+
   final DateTime startDate;
   final WorkspaceState workspace;
   final LicenseDetails license;
@@ -80,19 +93,9 @@ class JourneyFunFactsGrid extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Icon(Icons.auto_awesome, color: theme.accentColor, size: 16),
-            const SizedBox(width: 8),
-            Text(
-              'Journey Fun Facts',
-              style: AppTypography.title(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: theme.textColor,
-              ),
-            ),
-          ],
+        Text(
+          'Your journey in numbers',
+          style: AppTypography.title(fontSize: 16, color: theme.textColor),
         ),
         const SizedBox(height: 12),
         GridView.builder(
@@ -113,8 +116,12 @@ class JourneyFunFactsGrid extends StatelessWidget {
               borderRadius: 16,
               child: Row(
                 children: [
-                  Text(item.emoji, style: const TextStyle(fontSize: 22)),
-                  const SizedBox(width: 10),
+                  Icon(
+                    _icons[item.emoji] ?? Icons.circle_outlined,
+                    size: 18,
+                    color: theme.secondaryTextColor,
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -130,9 +137,9 @@ class JourneyFunFactsGrid extends StatelessWidget {
                           builder: (context, value, _) {
                             return Text(
                               NumberFormat('#,###').format(value.toInt()),
-                              style: AppTypography.heading(
+                              style: AppTypography.captionMono(
                                 fontSize: 16,
-                                fontWeight: FontWeight.w900,
+                                fontWeight: FontWeight.w500,
                                 color: theme.textColor,
                               ),
                             );
@@ -143,8 +150,7 @@ class JourneyFunFactsGrid extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.caption(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
                             color: theme.secondaryTextColor,
                           ),
                         ),

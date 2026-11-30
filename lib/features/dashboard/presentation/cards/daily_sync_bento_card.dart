@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:days_together/app/router/route_names.dart';
@@ -31,7 +31,7 @@ class DailySyncBentoCard extends StatelessWidget {
         } else if (answered) {
           statusText = 'Waiting for partner';
         } else if (partnerAnswered) {
-          statusText = 'Partner answered! Unlock now';
+          statusText = 'Your partner answered, tap to see';
         }
 
         final questionText = question != null
@@ -43,10 +43,10 @@ class DailySyncBentoCard extends StatelessWidget {
             button: true,
             child: InkWell(
               onTap: () => context.push(Routes.loveMeter),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(16),
               child: GlassContainer(
                 padding: const EdgeInsets.all(20),
-                borderRadius: 24,
+                borderRadius: 16,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -63,12 +63,12 @@ class DailySyncBentoCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            'DAILY SYNC',
+                            'Daily question',
                             style: AppTypography.cardCategory(
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w600,
                               color: theme.accentTextColor,
-                            ).copyWith(letterSpacing: 0.5),
+                            ),
                           ),
                         ),
                         Container(
@@ -136,9 +136,9 @@ class DailySyncBentoCard extends StatelessWidget {
                             'SYNC STATUS:',
                             style: AppTypography.captionMono(
                               fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: theme.textColor.withValues(alpha: 0.35),
-                            ).copyWith(letterSpacing: 0.5),
+                              fontWeight: FontWeight.w600,
+                              color: theme.secondaryTextColor,
+                            ),
                           ),
                           const SizedBox(height: 8),
                           Row(
@@ -202,7 +202,7 @@ class DailySyncBentoCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.captionMono(
                               fontSize: 11,
-                              color: theme.textColor.withValues(alpha: 0.35),
+                              color: theme.secondaryTextColor,
                               fontWeight: FontWeight.w500,
                             ),
                           ),

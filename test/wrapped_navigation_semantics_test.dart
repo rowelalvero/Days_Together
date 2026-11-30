@@ -4,7 +4,7 @@
 // region carrying Next/Previous custom actions, the tap zones stay out of
 // the semantics tree, and Skip is a labeled 48dp button.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 

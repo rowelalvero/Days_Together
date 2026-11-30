@@ -1,5 +1,5 @@
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_painter_v2/flutter_painter.dart';
 import 'package:days_together/features/scrapbook/presentation/widgets/raster_canvas.dart';
 import 'package:days_together/features/scrapbook/presentation/sheets/noteit_text_properties_panel.dart';
@@ -284,7 +284,7 @@ class _OverlayPill extends StatelessWidget {
                     label,
                     style: AppTypography.button(
                       color: foreground,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],

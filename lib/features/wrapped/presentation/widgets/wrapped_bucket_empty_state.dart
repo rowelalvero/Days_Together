@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 
@@ -37,7 +37,7 @@ class WrappedBucketEmptyState extends StatelessWidget {
               'Add bucket list goals and start\nchecking them off one by one.',
               style: AppTypography.body(
                 fontSize: 14,
-                color: Colors.white.withValues(alpha: 0.55),
+                color: Colors.white.withValues(alpha: 0.6),
                 height: 1.5,
               ),
               textAlign: TextAlign.center,

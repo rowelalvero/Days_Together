@@ -5,7 +5,7 @@ import 'package:days_together/features/authentication/presentation/widgets/conne
 import 'package:days_together/features/authentication/presentation/widgets/continue_button.dart';
 import 'package:days_together/features/authentication/presentation/widgets/recovery_code_card.dart';
 import 'package:days_together/features/authentication/presentation/widgets/recovery_saved_checkbox.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -178,7 +178,7 @@ class _CreateCoupleCodeScreenState extends ConsumerState<CreateCoupleCodeScreen>
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: theme.semantic.error),
+            style: TextButton.styleFrom(foregroundColor: theme.errorTextColor),
             child: const Text('Cancel workspace'),
           ),
         ],
@@ -238,7 +238,7 @@ class _CreateCoupleCodeScreenState extends ConsumerState<CreateCoupleCodeScreen>
                           ? FontWeight.w600
                           : FontWeight.normal,
                       color: _showSaveReminder
-                          ? Colors.redAccent
+                          ? theme.errorTextColor
                           : theme.textColor.withValues(alpha: 0.75),
                     ),
                   ),
@@ -254,7 +254,7 @@ class _CreateCoupleCodeScreenState extends ConsumerState<CreateCoupleCodeScreen>
             Semantics(
               liveRegion: true,
               child: Text(
-                'Your partner has joined 💞 Save your recovery code below '
+                'Your partner has joined. Save your recovery code below '
                 'to finish setting up.',
                 style: AppTypography.body(
                   fontSize: 15,

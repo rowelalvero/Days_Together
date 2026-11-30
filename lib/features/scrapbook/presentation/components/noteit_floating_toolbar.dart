@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -284,7 +284,7 @@ class _SendButton extends StatelessWidget {
                         isSaving ? 'Sending' : 'Send',
                         style: AppTypography.button(
                           color: onAccent,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],

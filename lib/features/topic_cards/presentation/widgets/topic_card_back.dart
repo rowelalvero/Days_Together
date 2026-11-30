@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -35,7 +35,7 @@ class TopicCardBack extends StatelessWidget {
         title: Text(
           'Delete Card?',
           style: AppTypography.title(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.textColor,
           ),
         ),
@@ -53,7 +53,7 @@ class TopicCardBack extends StatelessWidget {
           TextButton(
             child: Text(
               'Delete',
-              style: AppTypography.button(color: Colors.redAccent),
+              style: AppTypography.button(color: theme.errorTextColor),
             ),
             onPressed: () {
               Navigator.pop(ctx);
@@ -76,7 +76,7 @@ class TopicCardBack extends StatelessWidget {
         height: 400,
         decoration: BoxDecoration(
           color: theme.backgroundColor,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: const Color(0xFFD4AF37), // elegant gold border
             width: 2.0,
@@ -90,7 +90,7 @@ class TopicCardBack extends StatelessWidget {
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(16),
           child: Padding(
             padding: const EdgeInsets.all(24.0),
             child: Column(
@@ -116,7 +116,7 @@ class TopicCardBack extends StatelessWidget {
                         card.category,
                         style: AppTypography.caption(
                           fontSize: 11,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                           color: theme.accentTextColor,
                         ),
                       ),
@@ -126,9 +126,9 @@ class TopicCardBack extends StatelessWidget {
                       // tap target; the icon itself stays 20px.
                       IconButton(
                         tooltip: 'Delete card',
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.delete_outline_rounded,
-                          color: Colors.redAccent,
+                          color: theme.semantic.error,
                           size: 20,
                         ),
                         onPressed: () => _confirmDelete(context),
@@ -143,7 +143,7 @@ class TopicCardBack extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: AppTypography.heading(
                     fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                     height: 1.4,
                   ),

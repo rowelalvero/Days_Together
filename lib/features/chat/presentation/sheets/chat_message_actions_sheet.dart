@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
+import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 
 /// The bottom sheet opened by long-pressing a message on [LoveChatScreen],
@@ -16,8 +17,13 @@ class ChatMessageActionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // No theme is passed in; read the active one from the app's
+    // ThemeExtension (the raw red falls short of 4.5:1 as text).
+    final errorText =
+        Theme.of(context).extension<LoveStoryTheme>()?.errorTextColor ??
+        LoveStorySemantic.errorDefault;
     return GlassContainer(
-      borderRadius: 24,
+      borderRadius: 16,
       opacity: 0.15,
       blur: 20,
       padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
@@ -28,11 +34,11 @@ class ChatMessageActionsSheet extends StatelessWidget {
             ListTile(
               leading: const Icon(
                 Icons.delete_outline_rounded,
-                color: Colors.redAccent,
+                color: LoveStorySemantic.errorDefault,
               ),
               title: Text(
                 'Delete Message',
-                style: AppTypography.body(color: Colors.redAccent),
+                style: AppTypography.body(color: errorText),
               ),
               onTap: () {
                 onDelete();

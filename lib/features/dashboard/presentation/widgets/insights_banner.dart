@@ -1,6 +1,6 @@
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/features/timeline/timeline_state.dart';
@@ -74,13 +74,13 @@ class _InsightsBannerState extends State<InsightsBanner> {
     final isOnline = widget.presence.isPartnerOnline;
 
     _insights = [
-      '💖 You created $memCount memories together.',
-      '📅 Your relationship timeline is $years years strong.',
-      '📈 You completed ${bucketPercent.toStringAsFixed(0)}% of your bucket list items.',
+      '$memCount memories saved together',
+      '$years ${years == 1 ? 'year' : 'years'} on your timeline',
+      '${bucketPercent.toStringAsFixed(0)}% of your bucket list done',
       if (isOnline)
-        '⏰ $partnerName is active right now. Send a love touch! 💌'
+        '$partnerName is in the app now'
       else
-        '💡 Tip: Check out Scrapbook or Topic Cards for a late-night chat.',
+        'Topic Cards make a good late-night chat',
     ];
   }
 
@@ -90,19 +90,20 @@ class _InsightsBannerState extends State<InsightsBanner> {
 
     return GlassContainer(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      borderRadius: 20,
+      borderRadius: 16,
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: widget.theme.accentColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              color: widget.theme.textColor.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
-              Icons.auto_awesome,
-              color: widget.theme.accentColor,
-              size: 16,
+              Icons.insights_rounded,
+              color: widget.theme.secondaryTextColor,
+              size: 18,
             ),
           ),
           const SizedBox(width: 12),
@@ -112,12 +113,11 @@ class _InsightsBannerState extends State<InsightsBanner> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'RELATIONSHIP INSIGHTS',
+                  'Relationship insights',
                   style: AppTypography.caption(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: widget.theme.accentTextColor,
-                  ).copyWith(letterSpacing: 1),
+                    fontSize: 12,
+                    color: widget.theme.secondaryTextColor,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 AnimatedSwitcher(

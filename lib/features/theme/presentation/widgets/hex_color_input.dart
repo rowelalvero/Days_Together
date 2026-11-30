@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -59,7 +59,7 @@ class _HexColorInputState extends State<HexColorInput> {
                 '#',
                 style: AppTypography.bodyMono(
                   fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: theme.accentTextColor,
                 ),
               ),
@@ -124,7 +124,7 @@ class _HexColorInputState extends State<HexColorInput> {
                   _error!,
                   style: AppTypography.caption(
                     fontSize: 12,
-                    color: theme.semantic.error,
+                    color: theme.errorTextColor,
                   ),
                 ),
               ],

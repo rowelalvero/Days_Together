@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -35,13 +35,13 @@ class PrimaryActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final disabledInk = theme.textColor.withValues(alpha: 0.55);
     final textStyle = AppTypography.button(
-      fontSize: 17,
-      fontWeight: FontWeight.bold,
+      fontSize: 15,
+      fontWeight: FontWeight.w500,
     );
 
     return SizedBox(
       width: double.infinity,
-      height: 56,
+      height: 48,
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
@@ -50,7 +50,7 @@ class PrimaryActionButton extends StatelessWidget {
           disabledBackgroundColor: theme.accentColor.withValues(alpha: 0.18),
           disabledForegroundColor: disabledInk,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(theme.radii.md),
+            borderRadius: BorderRadius.circular(10),
           ),
           elevation: 0,
         ),

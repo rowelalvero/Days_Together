@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 /// Decorative watermark overlay for the relationship license card faces.
 /// Extracted out of relationship_license_screen.dart (Migration Phase 8) --

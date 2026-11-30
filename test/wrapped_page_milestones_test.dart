@@ -8,7 +8,7 @@
 // bounded AnimationController, so waiting for "everything to settle"
 // isn't a safe assumption here.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
@@ -66,13 +66,13 @@ void main() {
     ) async {
       await _pump(tester, _baseData());
 
-      expect(find.text('🏆 Milestones'), findsOneWidget);
+      expect(find.text('Milestones'), findsOneWidget);
       expect(
         find.text('The next milestone is just around the corner'),
         findsOneWidget,
       );
       expect(find.text('Your next milestone is coming.'), findsOneWidget);
-      expect(find.text('365 days of unbroken love 💜'), findsOneWidget);
+      expect(find.text('365 days together'), findsOneWidget);
     });
 
     testWidgets('renders each achieved milestone as a tile', (tester) async {
@@ -83,7 +83,7 @@ void main() {
         ),
       );
 
-      expect(find.text('🏆 Milestones Unlocked'), findsOneWidget);
+      expect(find.text('Milestones reached'), findsOneWidget);
       expect(find.text('Achievements you reached in 2024'), findsOneWidget);
       expect(find.text('First Anniversary'), findsOneWidget);
       expect(find.text('100 Days'), findsOneWidget);

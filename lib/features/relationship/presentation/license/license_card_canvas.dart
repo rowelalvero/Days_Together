@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/features/relationship/presentation/license/cards/flippable_license_card.dart';
 import 'package:days_together/features/relationship/presentation/license/flippable_license_preview.dart';

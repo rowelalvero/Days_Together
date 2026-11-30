@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 
 /// Story-style progress bar at the top of each Wrapped page.

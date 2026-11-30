@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerState, ConsumerStatefulWidget;
 
@@ -65,7 +65,7 @@ class _RelationshipLicenseScreenState
     'Filing relationship credentials...',
     'Engraving digital gold seal...',
     'Generating QR verification modules...',
-    'License Issued Successfully! ❤️',
+    'License issued',
   ];
 
   // Onboarding controllers
@@ -140,7 +140,7 @@ class _RelationshipLicenseScreenState
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Avatar updated successfully!'),
+              content: Text('Avatar updated'),
               backgroundColor: Colors.green,
             ),
           );
@@ -150,7 +150,7 @@ class _RelationshipLicenseScreenState
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to update avatar: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: LoveStorySemantic.errorFill,
             ),
           );
         }
@@ -219,7 +219,7 @@ class _RelationshipLicenseScreenState
           'Relationship License',
 
           style: AppTypography.cormorant(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.textColor,
           ),
         ),
@@ -410,8 +410,8 @@ class _RelationshipLicenseScreenState
         if (_createYourNameCtrl.text.trim().isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Please enter Your Name first! ✍️'),
-              backgroundColor: Colors.redAccent,
+              content: Text('Enter your name first'),
+              backgroundColor: LoveStorySemantic.errorFill,
             ),
           );
           return;

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -26,7 +26,24 @@ void main() {
         final titleStyle = AppTypography.display();
         expect(titleStyle, isNotNull);
         expect(titleStyle.fontSize, 28.0);
-        expect(titleStyle.fontWeight, FontWeight.w700);
+        expect(titleStyle.fontWeight, FontWeight.w500);
+
+        // Weights are normalized: bold headlines clamp to 500, bold
+        // interface text to 600; nothing renders below 11px.
+        expect(
+          AppTypography.heading(fontWeight: FontWeight.w900).fontWeight,
+          FontWeight.w500,
+        );
+        expect(
+          AppTypography.body(fontWeight: FontWeight.bold).fontWeight,
+          FontWeight.w600,
+        );
+        expect(
+          AppTypography.body(fontWeight: FontWeight.w500).fontWeight,
+          FontWeight.w500,
+        );
+        expect(AppTypography.caption(fontSize: 8).fontSize, 11);
+        expect(AppTypography.body().fontFamily, contains('InstrumentSans'));
 
         final bodyStyle = AppTypography.bodyMedium(
           color: Colors.red,
@@ -48,7 +65,12 @@ void main() {
         );
         expect(cormorantStyle.fontFamily, contains('Spectral'));
         expect(cormorantStyle.fontSize, 32);
-        expect(cormorantStyle.fontStyle, FontStyle.italic);
+        // Headline roles stay upright; italic is kept for written content.
+        expect(cormorantStyle.fontStyle, FontStyle.normal);
+        expect(
+          AppTypography.lora(fontStyle: FontStyle.italic).fontStyle,
+          FontStyle.italic,
+        );
 
         final spectralStyle = AppTypography.spectral(
           fontSize: 18,

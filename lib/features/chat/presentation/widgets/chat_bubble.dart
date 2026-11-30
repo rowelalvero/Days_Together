@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -277,7 +277,7 @@ class ChatBubble extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.body(
                     fontSize: 11,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor.withValues(alpha: 0.8),
                   ),
                 ),
@@ -345,7 +345,7 @@ class ChatBubble extends StatelessWidget {
                     isMe ? 'Me' : message.senderName,
                     style: AppTypography.bodyLarge(
                       fontSize: 11,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       color: theme.textColor.withValues(alpha: 0.7),
                     ),
                   ),
@@ -354,7 +354,7 @@ class ChatBubble extends StatelessWidget {
                     DateFormat('MM/dd h:mm a').format(message.createdAt),
                     style: AppTypography.caption(
                       fontSize: 11,
-                      color: theme.textColor.withValues(alpha: 0.3),
+                      color: theme.secondaryTextColor,
                     ),
                   ),
                 ],
@@ -399,7 +399,7 @@ class ChatBubble extends StatelessWidget {
                       DateFormat('h:mm a').format(message.createdAt),
                       style: AppTypography.caption(
                         fontSize: 11,
-                        color: theme.textColor.withValues(alpha: 0.38),
+                        color: theme.secondaryTextColor,
                       ),
                     ),
                   )

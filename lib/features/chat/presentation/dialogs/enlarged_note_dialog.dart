@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -90,14 +90,14 @@ class EnlargedNoteDialog extends StatelessWidget {
             height: 320,
             decoration: BoxDecoration(
               color: item.backgroundColor ?? Colors.white,
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: theme.textColor.withValues(alpha: 0.2),
                 width: 2,
               ),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(16),
               child: _content(),
             ),
           ),
@@ -113,7 +113,7 @@ class EnlargedNoteDialog extends StatelessWidget {
               style: AppTypography.bodyLarge(
                 color: Colors.white,
                 fontSize: 13,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 
-/// The "Unlock Love Studio Premium" banner on [StudioTab]. Extracted from
+/// The "Love Studio Premium" banner on [StudioTab]. Extracted from
 /// its `_buildPremiumBanner` (Migration audit item 6).
 class PremiumBanner extends StatelessWidget {
   const PremiumBanner({
@@ -18,61 +18,52 @@ class PremiumBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.amber.withValues(alpha: 0.15),
-            theme.accentColor.withValues(alpha: 0.15),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.textColor.withValues(alpha: 0.08)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              const Icon(Icons.star_rounded, color: Colors.amber, size: 24),
-              const SizedBox(width: 8),
-              Text(
-                'Unlock Love Studio Premium',
-                style: AppTypography.body(
-                  color: theme.textColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Love Studio Premium',
+                  style: AppTypography.title(
+                    color: theme.textColor,
+                    fontSize: 15,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Get access to the Love Letter Generator, deep Insights, and custom app styles.',
-            style: AppTypography.body(
-              color: theme.textColor.withValues(alpha: 0.7),
-              fontSize: 13,
+                const SizedBox(height: 4),
+                Text(
+                  'Letter drafts, insights and extra themes',
+                  style: AppTypography.body(
+                    color: theme.secondaryTextColor,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: onUpgrade,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.amber,
-                foregroundColor: Colors.black87,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+          const SizedBox(width: 12),
+          ElevatedButton(
+            onPressed: onUpgrade,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.accentColor,
+              foregroundColor: theme.onAccentColor,
+              elevation: 0,
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: Text(
-                'Upgrade Now',
-                style: AppTypography.button(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
-              ),
+            ),
+            child: Text(
+              'See Premium',
+              style: AppTypography.button(color: theme.onAccentColor),
             ),
           ),
         ],

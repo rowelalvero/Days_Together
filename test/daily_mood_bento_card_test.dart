@@ -7,7 +7,7 @@
 // subscription is involved -- the same subclass-fake technique the migration
 // used for LoveChatProvider.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -105,7 +105,7 @@ void main() {
       expect(find.text('"I got passed on interview!"'), findsOneWidget);
       expect(find.text('"Mine, which I already know"'), findsNothing);
       expect(
-        find.text('ASHLEY'),
+        find.text('Ashley'),
         findsOneWidget,
         reason:
             'the quote must be attributed -- a YOU box and a PARTNER box '
@@ -128,7 +128,7 @@ void main() {
       );
 
       expect(find.text('"Long day but a good one"'), findsOneWidget);
-      expect(find.text('YOU'), findsWidgets);
+      expect(find.text('You'), findsWidgets);
     });
 
     testWidgets('renders no note block when neither partner wrote one', (
@@ -147,7 +147,7 @@ void main() {
 
       // Proves the card actually rendered, so the absence assertions below
       // are real rather than vacuously true on a failed build.
-      expect(find.text('DAILY MOOD'), findsOneWidget);
+      expect(find.text('Daily mood'), findsOneWidget);
 
       expect(
         find.textContaining('"'),
@@ -172,7 +172,7 @@ void main() {
 
       // Proves the card actually rendered, so the absence assertions below
       // are real rather than vacuously true on a failed build.
-      expect(find.text('DAILY MOOD'), findsOneWidget);
+      expect(find.text('Daily mood'), findsOneWidget);
 
       expect(find.textContaining('"'), findsNothing);
     });
@@ -192,7 +192,7 @@ void main() {
 
       // Proves the card actually rendered, so the absence assertions below
       // are real rather than vacuously true on a failed build.
-      expect(find.text('DAILY MOOD'), findsOneWidget);
+      expect(find.text('Daily mood'), findsOneWidget);
 
       expect(find.text('"stale partner row"'), findsNothing);
     });

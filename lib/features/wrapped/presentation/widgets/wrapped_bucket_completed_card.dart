@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/features/wrapped/presentation/widgets/wrapped_animated_counter.dart';
@@ -35,7 +36,11 @@ class WrappedBucketCompletedCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Text('✅', style: TextStyle(fontSize: 32)),
+            Icon(
+              Icons.check_circle_outline_rounded,
+              size: 24,
+              color: WrappedInk.accent,
+            ),
             const SizedBox(width: 20),
             Expanded(
               child: Column(
@@ -47,7 +52,7 @@ class WrappedBucketCompletedCard extends StatelessWidget {
                     style: AppTypography.display(
                       fontSize: 40,
                       color: Colors.white,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(

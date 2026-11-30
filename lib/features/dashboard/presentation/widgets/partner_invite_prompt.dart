@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -94,21 +94,20 @@ class PartnerInvitePrompt extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'YOUR CODE',
+                      'Your code',
                       style: AppTypography.caption(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
                         color: theme.secondaryTextColor,
-                      ).copyWith(letterSpacing: 1.5),
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       code ?? '· · · · · ·',
-                      style: AppTypography.body(
+                      style: AppTypography.bodyMono(
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w500,
                         color: theme.textColor,
-                      ).copyWith(letterSpacing: 3),
+                      ),
                     ),
                   ],
                 ),

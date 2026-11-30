@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:days_together/features/relationship/data/signature_codec.dart';
@@ -352,7 +352,7 @@ class CreationLicenseForm extends StatelessWidget {
               child: Text(
                 value,
                 style: AppTypography.body(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: isSelected
                       ? Colors.white
                       : theme.textColor.withValues(alpha: 0.8),
@@ -372,9 +372,9 @@ class CreationLicenseForm extends StatelessWidget {
         label.toUpperCase(),
         style: AppTypography.body(
           fontSize: 11,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w600,
           color: theme.secondaryTextColor,
-        ).copyWith(letterSpacing: 1),
+        ),
       ),
     );
   }

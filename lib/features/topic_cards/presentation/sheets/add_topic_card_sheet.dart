@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -57,10 +57,7 @@ class _AddTopicCardSheetState extends State<AddTopicCardSheet> {
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     messenger.showSnackBar(
-      const SnackBar(
-        content: Text('Custom prompt added to your deck! 🃏'),
-        backgroundColor: Colors.green,
-      ),
+      const SnackBar(content: Text('Prompt added to your deck')),
     );
   }
 
@@ -72,7 +69,7 @@ class _AddTopicCardSheetState extends State<AddTopicCardSheet> {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: GlassContainer(
-        borderRadius: 24,
+        borderRadius: 16,
         opacity: 0.15,
         margin: const EdgeInsets.all(16),
         padding: const EdgeInsets.all(24),
@@ -89,7 +86,7 @@ class _AddTopicCardSheetState extends State<AddTopicCardSheet> {
                     'Create Custom Card',
                     style: AppTypography.heading(
                       fontSize: 22,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       color: theme.textColor,
                     ),
                   ),
@@ -102,10 +99,10 @@ class _AddTopicCardSheetState extends State<AddTopicCardSheet> {
               ),
               const SizedBox(height: 16),
               Text(
-                'CATEGORY',
+                'Category',
                 style: AppTypography.caption(
                   fontSize: 11,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: theme.secondaryTextColor,
                 ),
               ),
@@ -125,7 +122,7 @@ class _AddTopicCardSheetState extends State<AddTopicCardSheet> {
                     dropdownColor: theme.backgroundColor,
                     style: AppTypography.body(
                       color: theme.textColor,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                     icon: Icon(Icons.arrow_drop_down, color: theme.accentColor),
                     onChanged: (val) {
@@ -144,10 +141,10 @@ class _AddTopicCardSheetState extends State<AddTopicCardSheet> {
               ),
               const SizedBox(height: 20),
               Text(
-                'YOUR CONVERSATION PROMPT',
+                'Your conversation prompt',
                 style: AppTypography.caption(
                   fontSize: 11,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: theme.secondaryTextColor,
                 ),
               ),
@@ -203,13 +200,13 @@ class _AddTopicCardSheetState extends State<AddTopicCardSheet> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    elevation: 4,
+                    elevation: 0,
                   ),
                   child: Text(
                     'Add to Deck',
                     style: AppTypography.body(
                       fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),

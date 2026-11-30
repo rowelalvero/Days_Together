@@ -1,57 +1,147 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+/// The app's type system.
+///
+/// - **Instrument Sans** is the interface face: body, labels, buttons,
+///   captions and card titles.
+/// - **Spectral** is the keepsake face, kept for large headlines and for the
+///   couple's own written words (letters, notes, chat). Headlines set at
+///   400-500, never bold.
+/// - **JetBrains Mono** sets figures and meta: dates, codes, counts.
+///
+/// Weights are normalized here rather than at ~400 call sites: interface
+/// text tops out at 600 for rare emphasis, serif headlines at 500, so
+/// hierarchy comes from size and color instead of weight. Headline roles
+/// also drop italic (emphasis by italic reads as decoration), and no role
+/// goes below the 11px caption minimum.
 class AppTypography {
-  /// Phase 7 of the architecture migration (design-system.md): replaces
-  /// `mainCounter` and `pageTitle`, which were byte-for-byte identical
-  /// (28pt, weight 700) -- one role, not two, per the design doc's own
-  /// typography-consolidation table.
+  static const double _minSize = 11;
+
+  /// Interface text: anything heavier than 600 is clamped to 600.
+  static FontWeight _sansWeight(FontWeight? weight, FontWeight fallback) {
+    final w = weight ?? fallback;
+    return w.value > 600 ? FontWeight.w600 : w;
+  }
+
+  /// Serif headlines: anything heavier than 500 is clamped to 500.
+  static FontWeight _serifWeight(FontWeight? weight, FontWeight fallback) {
+    final w = weight ?? fallback;
+    return w.value > 500 ? FontWeight.w500 : w;
+  }
+
+  static double? _size(double? size, [double? fallback]) {
+    final s = size ?? fallback;
+    if (s == null) return null;
+    return s < _minSize ? _minSize : s;
+  }
+
+  /// Negative tracking only belongs on large display text.
+  static double? _tracking(double? spacing, double? size) {
+    if (spacing == null) return null;
+    if (spacing < 0 && (size ?? 14) < 24) return 0;
+    return spacing;
+  }
+
+  static TextStyle _sans({
+    Color? color,
+    double? fontSize,
+    FontWeight? fontWeight,
+    required FontWeight fallbackWeight,
+    double? height,
+    double? letterSpacing,
+  }) {
+    return GoogleFonts.instrumentSans(
+      fontSize: fontSize,
+      fontWeight: _sansWeight(fontWeight, fallbackWeight),
+      color: color,
+      height: height,
+      letterSpacing: _tracking(letterSpacing, fontSize),
+    );
+  }
+
+  static TextStyle _serif({
+    Color? color,
+    double? fontSize,
+    FontWeight? fontWeight,
+    required FontWeight fallbackWeight,
+    double? height,
+    FontStyle? fontStyle,
+  }) {
+    return GoogleFonts.spectral(
+      fontSize: fontSize,
+      fontWeight: _serifWeight(fontWeight, fallbackWeight),
+      color: color,
+      height: height,
+      fontStyle: fontStyle,
+    );
+  }
+
+  static TextStyle _mono({
+    Color? color,
+    double? fontSize,
+    FontWeight? fontWeight,
+    double? height,
+  }) {
+    return GoogleFonts.jetBrainsMono(
+      fontSize: fontSize,
+      fontWeight: _sansWeight(fontWeight, FontWeight.w400),
+      color: color,
+      height: height,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+  }
+
+  /// Page titles and the large figures (days together). Serif, 500.
   static TextStyle display({
     Color? color,
     double? fontSize,
     FontWeight? fontWeight,
     double? height,
   }) {
-    return GoogleFonts.spectral(
-      fontSize: fontSize ?? 28.0,
-      fontWeight: fontWeight ?? FontWeight.w700,
+    return _serif(
+      fontSize: _size(fontSize, 28.0),
+      fontWeight: fontWeight,
+      fallbackWeight: FontWeight.w500,
       color: color,
-      height: height,
-    );
+      height: height ?? 1.15,
+    ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
   }
 
-  /// Phase 7: renamed from `sectionHeader` (single source, defaults
-  /// unchanged -- see design-system.md's typography-consolidation table).
+  /// Section headings. Serif, 500.
   static TextStyle heading({
     Color? color,
     double? fontSize,
     FontWeight? fontWeight,
     double? height,
   }) {
-    return GoogleFonts.spectral(
-      fontSize: fontSize ?? 20.0,
-      fontWeight: fontWeight ?? FontWeight.w700,
+    return _serif(
+      fontSize: _size(fontSize, 20.0),
+      fontWeight: fontWeight,
+      fallbackWeight: FontWeight.w500,
       color: color,
       height: height,
     );
   }
 
-  /// Phase 7: renamed from `cardTitle` (single source, defaults unchanged --
-  /// see design-system.md's typography-consolidation table).
+  /// Card and row titles. Interface face, 500.
   static TextStyle title({
     Color? color,
     double? fontSize,
     FontWeight? fontWeight,
     double? height,
   }) {
-    return GoogleFonts.spectral(
-      fontSize: fontSize ?? 18.0,
-      fontWeight: fontWeight ?? FontWeight.w700,
+    return _sans(
+      fontSize: _size(fontSize, 16.0),
+      fontWeight: fontWeight,
+      fallbackWeight: FontWeight.w500,
       color: color,
       height: height,
     );
   }
 
+  /// Small category label above a card's content. Sentence case, no
+  /// tracking.
   static TextStyle cardCategory({
     Color? color,
     double? fontSize,
@@ -59,12 +149,13 @@ class AppTypography {
     double? height,
     double? letterSpacing,
   }) {
-    return GoogleFonts.spectral(
-      fontSize: fontSize ?? 8.5,
-      fontWeight: fontWeight ?? FontWeight.w800,
+    return _sans(
+      fontSize: _size(fontSize, 12.0),
+      fontWeight: fontWeight,
+      fallbackWeight: FontWeight.w500,
       color: color,
       height: height,
-      letterSpacing: letterSpacing ?? 0.5,
+      letterSpacing: letterSpacing == null ? 0 : letterSpacing.clamp(0, 0.2),
     );
   }
 
@@ -74,9 +165,10 @@ class AppTypography {
     FontWeight? fontWeight,
     double? height,
   }) {
-    return GoogleFonts.spectral(
-      fontSize: fontSize ?? 14.0,
-      fontWeight: fontWeight ?? FontWeight.normal,
+    return _sans(
+      fontSize: _size(fontSize, 14.0),
+      fontWeight: fontWeight,
+      fallbackWeight: FontWeight.w400,
       color: color,
       height: height,
     );
@@ -88,9 +180,10 @@ class AppTypography {
     FontWeight? fontWeight,
     double? height,
   }) {
-    return GoogleFonts.spectral(
-      fontSize: fontSize ?? 14.0,
-      fontWeight: fontWeight ?? FontWeight.w500,
+    return _sans(
+      fontSize: _size(fontSize, 15.0),
+      fontWeight: fontWeight,
+      fallbackWeight: FontWeight.w500,
       color: color,
       height: height,
     );
@@ -102,26 +195,25 @@ class AppTypography {
     FontWeight? fontWeight,
     double? height,
   }) {
-    return GoogleFonts.spectral(
-      fontSize: fontSize ?? 12.0,
-      fontWeight: fontWeight ?? FontWeight.normal,
+    return _sans(
+      fontSize: _size(fontSize, 13.0),
+      fontWeight: fontWeight,
+      fallbackWeight: FontWeight.w400,
       color: color,
       height: height,
     );
   }
 
-  /// Phase 7: fixed to use an actual monospace font (was silently
-  /// rendering in Spectral, the serif body font) for its real call sites --
-  /// PIN/code entry and hex color input. Size/weight defaults unchanged.
+  /// Codes, PINs and hex input. Tabular mono.
   static TextStyle bodyMono({
     Color? color,
     double? fontSize,
     FontWeight? fontWeight,
     double? height,
   }) {
-    return GoogleFonts.robotoMono(
-      fontSize: fontSize ?? 12.0,
-      fontWeight: fontWeight ?? FontWeight.normal,
+    return _mono(
+      fontSize: _size(fontSize, 13.0),
+      fontWeight: fontWeight,
       color: color,
       height: height,
     );
@@ -133,9 +225,10 @@ class AppTypography {
     FontWeight? fontWeight,
     double? height,
   }) {
-    return GoogleFonts.spectral(
-      fontSize: fontSize ?? 10.5,
-      fontWeight: fontWeight ?? FontWeight.w700,
+    return _sans(
+      fontSize: _size(fontSize, 14.0),
+      fontWeight: fontWeight,
+      fallbackWeight: FontWeight.w500,
       color: color,
       height: height,
     );
@@ -147,31 +240,32 @@ class AppTypography {
     FontWeight? fontWeight,
     double? height,
   }) {
-    return GoogleFonts.spectral(
-      fontSize: fontSize ?? 10.5,
-      fontWeight: fontWeight ?? FontWeight.normal,
+    return _sans(
+      fontSize: _size(fontSize, 12.0),
+      fontWeight: fontWeight,
+      fallbackWeight: FontWeight.w400,
       color: color,
       height: height,
     );
   }
 
-  /// Phase 7: fixed to use an actual monospace font (was silently
-  /// rendering in Spectral) for its real call sites -- UID/CID debug text
-  /// and stylized uppercase labels. Size/weight defaults unchanged.
+  /// Dates, counts and other meta. Tabular mono.
   static TextStyle captionMono({
     Color? color,
     double? fontSize,
     FontWeight? fontWeight,
     double? height,
   }) {
-    return GoogleFonts.robotoMono(
-      fontSize: fontSize ?? 9.0,
-      fontWeight: fontWeight ?? FontWeight.w500,
+    return _mono(
+      fontSize: _size(fontSize, 12.0),
+      fontWeight: fontWeight,
       color: color,
       height: height,
     );
   }
 
+  /// The couple's own written words: chat bubbles, notes, letters. Serif,
+  /// and italic is allowed here because it is content, not chrome.
   static TextStyle lora({
     Color? color,
     double? fontSize,
@@ -179,15 +273,17 @@ class AppTypography {
     double? height,
     FontStyle? fontStyle,
   }) {
-    return GoogleFonts.spectral(
-      fontSize: fontSize ?? 14.0,
-      fontWeight: fontWeight ?? FontWeight.normal,
+    return _serif(
+      fontSize: _size(fontSize, 14.0),
+      fontWeight: fontWeight,
+      fallbackWeight: FontWeight.w400,
       color: color,
       height: height,
       fontStyle: fontStyle,
     );
   }
 
+  /// Headline serif (page and onboarding titles). Upright only.
   static TextStyle cormorant({
     Color? color,
     double? fontSize,
@@ -195,15 +291,17 @@ class AppTypography {
     double? height,
     FontStyle? fontStyle,
   }) {
-    return GoogleFonts.spectral(
-      fontSize: fontSize,
+    return _serif(
+      fontSize: _size(fontSize),
       fontWeight: fontWeight,
+      fallbackWeight: FontWeight.w500,
       color: color,
       height: height,
-      fontStyle: fontStyle,
+      fontStyle: FontStyle.normal,
     );
   }
 
+  /// Headline serif (page and onboarding titles). Upright only.
   static TextStyle spectral({
     Color? color,
     double? fontSize,
@@ -211,12 +309,13 @@ class AppTypography {
     double? height,
     FontStyle? fontStyle,
   }) {
-    return GoogleFonts.spectral(
-      fontSize: fontSize,
+    return _serif(
+      fontSize: _size(fontSize),
       fontWeight: fontWeight,
+      fallbackWeight: FontWeight.w400,
       color: color,
       height: height,
-      fontStyle: fontStyle,
+      fontStyle: FontStyle.normal,
     );
   }
 }

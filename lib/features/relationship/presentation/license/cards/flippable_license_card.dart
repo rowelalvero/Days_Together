@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/features/relationship/presentation/license/cards/license_back.dart';
 import 'package:days_together/features/relationship/presentation/license/cards/license_front.dart';

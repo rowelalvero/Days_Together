@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -27,7 +27,7 @@ class TodayMoodSummaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
       ),
       child: Column(
@@ -40,7 +40,7 @@ class TodayMoodSummaryCard extends StatelessWidget {
                 'Today\'s Mood',
                 style: AppTypography.body(
                   fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: theme.textColor.withValues(alpha: 0.7),
                 ),
               ),
@@ -71,7 +71,7 @@ class TodayMoodSummaryCard extends StatelessWidget {
                       'Score: ${todayMood.moodScore}/10',
                       style: AppTypography.body(
                         fontSize: 20,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                         color: theme.textColor,
                       ),
                     ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -63,8 +63,8 @@ class TopicCardsEmptyState extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             isFav
-                ? 'Tap the heart icon on any card to save meaningful prompts for later!'
-                : 'Add your own custom prompts to personalize your deck!',
+                ? 'Tap the heart on any card to save it here'
+                : 'Add your own prompts to the deck',
             style: AppTypography.body(
               fontSize: 14,
               color: theme.secondaryTextColor,

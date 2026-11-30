@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -88,7 +88,7 @@ class ConnectionCodeCard extends StatelessWidget {
                             maxLines: 1,
                             style: AppTypography.bodyMono(
                               fontSize: 34,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w500,
                               color: theme.textColor,
                             ).copyWith(letterSpacing: 4),
                           ),

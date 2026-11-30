@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -27,8 +27,8 @@ class MiniAvatar extends StatelessWidget {
           Center(
             child: CachedAvatar(
               path: path,
-              radius: 30,
-              backgroundColor: theme.textColor.withValues(alpha: 0.1),
+              radius: 28,
+              backgroundColor: theme.textColor.withValues(alpha: 0.08),
             ),
           ),
           const SizedBox(height: 8),
@@ -39,7 +39,7 @@ class MiniAvatar extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: AppTypography.body(
               color: theme.textColor,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               fontSize: 14,
             ),
           ),

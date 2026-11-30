@@ -8,7 +8,7 @@
 // (its coupleId-gating), matching NoteitProvider.notes's original behavior
 // -- tests that need to inspect content read the raw `notes` field instead.
 
-import 'package:flutter/material.dart' show Color;
+import 'package:days_together/core/ui/material.dart' show Color;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderContainer;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

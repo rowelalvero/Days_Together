@@ -12,7 +12,7 @@
 // CoupleSession.coupleId is null, which it is for every seeded session
 // here.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -143,7 +143,7 @@ void main() {
       await tester.tap(find.text('Copy Recovery Code'));
       await tester.pump();
 
-      expect(find.text('Copied!'), findsOneWidget);
+      expect(find.text('Copied'), findsOneWidget);
 
       // Let the 2-second revert timer fire so it isn't still pending when
       // the test ends.

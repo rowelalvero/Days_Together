@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -57,7 +57,7 @@ class _GenesisScreenState extends ConsumerState<GenesisScreen> {
                   style: AppTypography.cormorant(
                     fontSize: 36,
                     color: theme.textColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     height: 1.2,
                   ),
                 ),
@@ -81,7 +81,7 @@ class _GenesisScreenState extends ConsumerState<GenesisScreen> {
                 // Date Picker
                 DateTimePickerTile(
                   icon: Icons.calendar_today_rounded,
-                  label: 'DATE',
+                  label: 'Date',
                   value: DateFormat('MMMM dd, yyyy').format(_selectedDate),
                   theme: theme,
                   onTap: () async {
@@ -113,7 +113,7 @@ class _GenesisScreenState extends ConsumerState<GenesisScreen> {
                 // Time Picker
                 DateTimePickerTile(
                   icon: Icons.access_time_rounded,
-                  label: 'TIME',
+                  label: 'Time',
                   value: _selectedTime.format(context),
                   theme: theme,
                   onTap: () async {

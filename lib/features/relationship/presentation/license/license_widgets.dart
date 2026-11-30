@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 /// A thin gold gradient divider line, shared across the license card's
 /// front/back faces and the export studio sheet. Extracted out of

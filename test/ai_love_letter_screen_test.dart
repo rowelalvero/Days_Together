@@ -12,7 +12,7 @@
 // auth/notification/recovery screens. The share button is never tapped --
 // share_plus's platform channel isn't mocked in this suite.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -106,7 +106,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.text('✍️ Writing your love story...'), findsOneWidget);
+      expect(find.text('Writing your letter…'), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
@@ -130,7 +130,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.copy_rounded));
       await tester.pump();
 
-      expect(find.text('Copied to clipboard!'), findsOneWidget);
+      expect(find.text('Copied to clipboard'), findsOneWidget);
     });
 
     testWidgets(

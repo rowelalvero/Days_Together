@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/bucket_list/bucket_list_controller.dart';
@@ -31,7 +31,7 @@ class BucketListReorderableView extends StatelessWidget {
       child: ReorderableListView.builder(
         itemCount: state.items.length,
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 96),
-        onReorder: notifier.reorderItems,
+        onReorderItem: notifier.reorderItems,
         itemBuilder: (context, index) {
           final item = state.items[index];
           return BucketListItemTile(

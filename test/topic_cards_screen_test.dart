@@ -7,7 +7,7 @@
 // state, so no Supabase client or realtime subscription is involved -- the
 // same technique daily_mood_bento_card_test.dart uses.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,7 +57,7 @@ void main() {
 
       // The card front, face up by default.
       expect(find.text('Conversation Deck'), findsOneWidget);
-      expect(find.text('TAP TO REVEAL'), findsOneWidget);
+      expect(find.text('Tap to reveal'), findsOneWidget);
 
       // Previous / shuffle / next controls.
       expect(find.byIcon(Icons.skip_previous_rounded), findsOneWidget);
@@ -127,10 +127,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Create Custom Card'), findsNothing);
-        expect(
-          find.text('Custom prompt added to your deck! 🃏'),
-          findsOneWidget,
-        );
+        expect(find.text('Prompt added to your deck'), findsOneWidget);
       },
     );
   });

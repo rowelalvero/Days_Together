@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 import 'package:days_together/core/utils/date_helper.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
@@ -44,7 +44,7 @@ class AnniversaryCountdownCard extends StatelessWidget {
 
     return GlassContainer(
       padding: const EdgeInsets.all(20),
-      borderRadius: 24,
+      borderRadius: 16,
       child: Row(
         children: [
           Container(
@@ -65,10 +65,10 @@ class AnniversaryCountdownCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'NEXT ANNIVERSARY',
+                  'Next anniversary',
                   style: AppTypography.cardCategory(
                     fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: theme.secondaryTextColor,
                   ),
                 ),
@@ -104,7 +104,7 @@ class AnniversaryCountdownCard extends StatelessWidget {
                     '${value.toInt()}',
                     style: AppTypography.heading(
                       fontSize: 26,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       color: theme.textColor,
                     ),
                   );

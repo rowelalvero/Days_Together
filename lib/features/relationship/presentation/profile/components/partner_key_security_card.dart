@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -99,7 +99,7 @@ class _PartnerKeySecurityCardState
                       : 'Encryption safety number',
                   style: AppTypography.body(
                     color: theme.textColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
                 ),
@@ -134,7 +134,7 @@ class _PartnerKeySecurityCardState
                 style: AppTypography.bodyMono(
                   color: theme.textColor,
                   fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                 ).copyWith(letterSpacing: 1.5),
               );
             },
