@@ -1,4 +1,5 @@
 import 'package:days_together/core/ui/material.dart';
+import 'package:intl/intl.dart';
 import 'package:days_together/features/relationship/workspace_state.dart';
 import 'package:days_together/core/utils/date_helper.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
@@ -25,16 +26,13 @@ class NextMilestoneCard extends StatelessWidget {
     if (milestones.isEmpty) return const SizedBox.shrink();
 
     final next = milestones.first;
-    // Extract target days from title
-    int target = 100;
-    final numMatch = RegExp(r'\d+').firstMatch(next.title);
-    if (numMatch != null) {
-      target = int.tryParse(numMatch.group(0)!) ?? 100;
-    }
-
+    final target = next.targetDays;
     final currentDays = DateHelper.relationshipTotalDays(workspace.startDate);
-    final progress = next.progress;
+    // Progress from day one, as the Home milestone card shows it, so the
+    // "1,385 / 1,461 days" line and the percentage agree.
+    final progress = target > 0 ? (currentDays / target).clamp(0.0, 1.0) : 0.0;
     final percent = (progress * 100).round();
+    final count = NumberFormat('#,###');
 
     return GlassContainer(
       padding: const EdgeInsets.all(20),
@@ -116,7 +114,7 @@ class NextMilestoneCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '$currentDays / $target Days',
+                '${count.format(currentDays)} / ${count.format(target)} days',
                 style: AppTypography.caption(
                   fontSize: 11,
                   color: theme.secondaryTextColor,

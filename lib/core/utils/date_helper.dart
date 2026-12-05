@@ -6,11 +6,19 @@ import 'package:intl/intl.dart';
 class MilestoneInfo {
   final String title;
   final int daysUntil;
-  final double progress; // 0.0 to 1.0
+
+  /// Total days together on the day the milestone is reached (1500 for
+  /// "1500 Days", 1461 for a 4th anniversary from 14 Feb 2023). Use this
+  /// rather than parsing [title]: "4th Anniversary" holds no day count.
+  final int targetDays;
+
+  /// Progress from the previous milestone to this one, 0.0 to 1.0.
+  final double progress;
 
   const MilestoneInfo({
     required this.title,
     required this.daysUntil,
+    required this.targetDays,
     required this.progress,
   });
 }
@@ -366,6 +374,7 @@ class DateHelper {
           MilestoneInfo(
             title: label,
             daysUntil: daysUntil,
+            targetDays: target,
             progress: progress.clamp(0.0, 1.0),
           ),
         );
@@ -384,6 +393,7 @@ class DateHelper {
           MilestoneInfo(
             title: '$ordinal Anniversary',
             daysUntil: daysUntilAnniversary,
+            targetDays: calendarDaysBetween(startDate, anniversaryDate),
             progress: 1.0 - (daysUntilAnniversary / 365.0).clamp(0.0, 1.0),
           ),
         );

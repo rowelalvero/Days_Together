@@ -26,30 +26,12 @@ class MilestoneCard extends StatefulWidget {
 class _MilestoneCardState extends State<MilestoneCard> {
   int _selectedMilestoneIndex = 0;
 
-  int _getTargetDaysForMilestone(MilestoneInfo milestone, DateTime? startDate) {
-    final title = milestone.title;
-    if (title.contains('Anniversary') && startDate != null) {
-      final numMatch = RegExp(r'\d+').firstMatch(title);
-      if (numMatch != null) {
-        final year = int.tryParse(numMatch.group(0)!) ?? 1;
-        final anniversaryDate = DateHelper.getAnniversaryDate(startDate, year);
-        return DateHelper.calendarDaysBetween(startDate, anniversaryDate);
-      }
-    }
-    final numMatch = RegExp(r'\d+').firstMatch(title);
-    if (numMatch != null) {
-      return int.tryParse(numMatch.group(0)!) ?? 100;
-    }
-    return 100;
-  }
-
   @override
   Widget build(BuildContext context) {
     final rawMilestones = DateHelper.nextRelationshipMilestones(
       widget.workspace.startDate,
       widget.workspace.startTime,
     );
-    final startDate = widget.workspace.startDate;
     final daysTogether = DateHelper.relationshipTotalDays(
       widget.workspace.startDate,
     );
@@ -62,16 +44,19 @@ class _MilestoneCardState extends State<MilestoneCard> {
               ? [
                   const MilestoneInfo(
                     title: '1500 Days',
+                    targetDays: 1500,
                     daysUntil: 265,
                     progress: 0.82,
                   ),
                   const MilestoneInfo(
                     title: '2000 Days',
+                    targetDays: 2000,
                     daysUntil: 765,
                     progress: 0.62,
                   ),
                   const MilestoneInfo(
                     title: '5th Anniversary',
+                    targetDays: 1826,
                     daysUntil: 591,
                     progress: 0.70,
                   ),
@@ -146,7 +131,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
     );
     final milestone = milestones[selectedIndex];
 
-    final targetDays = _getTargetDaysForMilestone(milestone, startDate);
+    final targetDays = milestone.targetDays;
     final isAnniversary = milestone.title.contains('Anniversary');
 
     final milestoneHeadingText = isAnniversary
@@ -225,7 +210,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                   mainAxisSize: MainAxisSize.min,
                   children: List.generate(visibleSegmentCount, (index) {
                     final item = milestones[index];
-                    final target = _getTargetDaysForMilestone(item, startDate);
+                    final target = item.targetDays;
                     final isSelected = selectedIndex == index;
 
                     return MergeSemantics(
