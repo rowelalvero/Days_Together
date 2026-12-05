@@ -5,12 +5,22 @@ class TopicCard {
   final bool isCustom;
   final bool isLiked;
 
+  /// Who created it, or null when no author was recorded (items from before
+  /// authorship, a deleted account's items, or ones not synced yet).
+  final String? createdBy;
+
+  /// Whether [userId]'s partner created it. Only the author may change or
+  /// delete such an item; the partner asks through a deletion request.
+  bool isPartners(String? userId) =>
+      createdBy != null && userId != null && createdBy != userId;
+
   TopicCard({
     required this.id,
     required this.category,
     required this.question,
     this.isCustom = false,
     this.isLiked = false,
+    this.createdBy,
   });
 
   TopicCard copyWith({
@@ -26,6 +36,7 @@ class TopicCard {
       question: question ?? this.question,
       isCustom: isCustom ?? this.isCustom,
       isLiked: isLiked ?? this.isLiked,
+      createdBy: createdBy,
     );
   }
 
@@ -36,6 +47,7 @@ class TopicCard {
       'question': question,
       'isCustom': isCustom,
       'isLiked': isLiked,
+      'createdBy': createdBy,
     };
   }
 
@@ -46,6 +58,7 @@ class TopicCard {
       question: json['question'] ?? '',
       isCustom: json['isCustom'] ?? false,
       isLiked: json['isLiked'] ?? false,
+      createdBy: json['createdBy'] as String?,
     );
   }
 }

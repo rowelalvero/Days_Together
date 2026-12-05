@@ -104,6 +104,7 @@ class BucketListController extends Notifier<BucketListState>
       scheduledAt: data['scheduled_at'] != null
           ? DateTime.parse(data['scheduled_at'] as String)
           : null,
+      createdBy: data['created_by'] as String?,
     );
   }
 
@@ -238,12 +239,18 @@ class BucketListController extends Notifier<BucketListState>
     );
   }
 
+  /// The partner added item [id]: only they can rename or delete it (the
+  /// server refuses too); the UI asks them through a deletion request.
+  bool _isPartners(String id) =>
+      state.items.any((i) => i.id == id && i.isPartners(sessionUserId));
+
   Future<void> updateItem(
     String id, {
     String? title,
     DateTime? scheduledAt,
     bool clearDate = false,
   }) async {
+    if (title != null && _isPartners(id)) return;
     _localMutations.add(id);
     if (coupleId != null) {
       try {
@@ -375,6 +382,7 @@ class BucketListController extends Notifier<BucketListState>
   }
 
   Future<void> updateItemTitle(String id, String newTitle) async {
+    if (_isPartners(id)) return;
     _localMutations.add(id);
     final index = state.items.indexWhere((item) => item.id == id);
     if (index != -1) {
@@ -398,6 +406,7 @@ class BucketListController extends Notifier<BucketListState>
   }
 
   Future<void> deleteItem(String id) async {
+    if (_isPartners(id)) return;
     _localMutations.add(id);
     final index = state.items.indexWhere((i) => i.id == id);
     if (index == -1) return;

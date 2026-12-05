@@ -311,6 +311,10 @@ class NotificationService implements PushTokenRegistry {
       'topic_cards' => (location: Routes.topicCards, replace: false),
       'relationship' => (location: Routes.license, replace: false),
       'gifts' => (location: Routes.gifts, replace: false),
+      'deletion_requests' => (
+        location: Routes.deletionRequests,
+        replace: false,
+      ),
       _ => null,
     };
   }

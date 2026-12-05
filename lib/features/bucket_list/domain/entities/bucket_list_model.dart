@@ -9,6 +9,15 @@ class BucketListItem {
   final DateTime createdAt;
   final DateTime? scheduledAt; // Added optional date/time
 
+  /// Who created it, or null when no author was recorded (items from before
+  /// authorship, a deleted account's items, or ones not synced yet).
+  final String? createdBy;
+
+  /// Whether [userId]'s partner created it. Only the author may change or
+  /// delete such an item; the partner asks through a deletion request.
+  bool isPartners(String? userId) =>
+      createdBy != null && userId != null && createdBy != userId;
+
   BucketListItem({
     String? id,
     required this.title,
@@ -17,6 +26,7 @@ class BucketListItem {
     required this.order,
     DateTime? createdAt,
     this.scheduledAt,
+    this.createdBy,
   }) : id = id ?? const Uuid().v4(),
        createdAt = createdAt ?? DateTime.now();
 
@@ -39,6 +49,7 @@ class BucketListItem {
       scheduledAt: identical(scheduledAt, _unset)
           ? this.scheduledAt
           : scheduledAt as DateTime?,
+      createdBy: createdBy,
     );
   }
 
@@ -50,6 +61,7 @@ class BucketListItem {
     'order': order,
     'createdAt': createdAt.toIso8601String(),
     'scheduledAt': scheduledAt?.toIso8601String(),
+    'createdBy': createdBy,
   };
 
   factory BucketListItem.fromJson(Map<String, dynamic> json) {
@@ -67,6 +79,7 @@ class BucketListItem {
       scheduledAt: json['scheduledAt'] != null
           ? DateTime.parse(json['scheduledAt'] as String)
           : null,
+      createdBy: json['createdBy'] as String?,
     );
   }
 }

@@ -34,7 +34,7 @@ class ChatBubble extends StatelessWidget {
     required this.isRevealed,
     required this.visibleNotes,
     required this.onToggleReveal,
-    required this.onLongPress,
+    this.onLongPress,
   });
 
   final LoveChatMessage message;
@@ -45,7 +45,10 @@ class ChatBubble extends StatelessWidget {
   final bool isRevealed;
   final List<NoteitItem> visibleNotes;
   final VoidCallback onToggleReveal;
-  final VoidCallback onLongPress;
+
+  /// Opens the message's options; null for the partner's messages, which
+  /// only their author can delete.
+  final VoidCallback? onLongPress;
 
   BorderRadius _borderRadius() {
     if (isMe) {
@@ -366,7 +369,7 @@ class ChatBubble extends StatelessWidget {
           MergeSemantics(
             child: Semantics(
               onTapHint: isScrapbook ? 'open note' : 'show time sent',
-              onLongPressHint: 'message options',
+              onLongPressHint: onLongPress == null ? null : 'message options',
               child: GestureDetector(
                 onTap: () {
                   if (isScrapbook && scrapbookItem != null) {

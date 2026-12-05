@@ -7,12 +7,22 @@ class TimeCapsule {
   final bool isOpened;
   final DateTime createdAt;
 
+  /// Who created it, or null when no author was recorded (items from before
+  /// authorship, a deleted account's items, or ones not synced yet).
+  final String? createdBy;
+
+  /// Whether [userId]'s partner created it. Only the author may change or
+  /// delete such an item; the partner asks through a deletion request.
+  bool isPartners(String? userId) =>
+      createdBy != null && userId != null && createdBy != userId;
+
   TimeCapsule({
     String? id,
     required this.message,
     required this.openDate,
     this.isOpened = false,
     DateTime? createdAt,
+    this.createdBy,
   }) : id = id ?? const Uuid().v4(),
        createdAt = createdAt ?? DateTime.now();
 
@@ -37,6 +47,7 @@ class TimeCapsule {
       openDate: openDate ?? this.openDate,
       isOpened: isOpened ?? this.isOpened,
       createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy,
     );
   }
 
@@ -46,6 +57,7 @@ class TimeCapsule {
     'openDate': openDate.toIso8601String(),
     'isOpened': isOpened,
     'createdAt': createdAt.toIso8601String(),
+    'createdBy': createdBy,
   };
 
   factory TimeCapsule.fromJson(Map<String, dynamic> json) {
@@ -57,6 +69,7 @@ class TimeCapsule {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'] as String)
           : DateTime.now(),
+      createdBy: json['createdBy'] as String?,
     );
   }
 }

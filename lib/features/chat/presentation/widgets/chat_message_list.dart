@@ -127,7 +127,8 @@ class ChatMessageList extends StatelessWidget {
           isRevealed: revealedMessageIds.contains(message.id),
           visibleNotes: visibleNotes,
           onToggleReveal: () => onToggleReveal(message.id),
-          onLongPress: () => _showActions(context, message),
+          // Only a message's author deletes it.
+          onLongPress: isMe ? () => _showActions(context, message) : null,
         );
       },
     );

@@ -127,6 +127,35 @@ void main() {
       expect(labels, contains('Delete'));
       handle.dispose();
     });
+
+    testWidgets("the partner's entry is asked about and stays in the list", (
+      tester,
+    ) async {
+      final asked = <String>[];
+      await _pump(
+        tester,
+        ListView(
+          children: [
+            SwipeToDelete(
+              dismissKey: const ValueKey('d2'),
+              itemName: 'Visit Kyoto',
+              theme: _theme,
+              askAuthorName: 'Sam',
+              onDelete: () => asked.add('kyoto'),
+              child: const ListTile(title: Text('Visit Kyoto')),
+            ),
+          ],
+        ),
+      );
+      await tester.drag(find.text('Visit Kyoto'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Ask Sam to delete “Visit Kyoto”?'), findsOneWidget);
+      await tester.tap(find.text('Ask'));
+      await tester.pumpAndSettle();
+      expect(asked, ['kyoto']);
+      // Still listed: it goes only once Sam approves.
+      expect(find.text('Visit Kyoto'), findsOneWidget);
+    });
   });
 
   group('StatefulButton', () {

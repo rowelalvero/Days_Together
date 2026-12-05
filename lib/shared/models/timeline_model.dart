@@ -12,13 +12,23 @@ class CommentData {
   final DateTime date;
   final bool isPinned;
 
+  /// The author's user id, stamped by the server when the note is added.
+  /// Null for notes written before authorship was recorded -- those either
+  /// partner may delete.
+  final String? authorId;
+
   CommentData({
     String? id,
     required this.authorName,
     required this.content,
     required this.date,
     this.isPinned = false,
+    this.authorId,
   }) : id = id ?? const Uuid().v4();
+
+  /// Whether [userId]'s partner wrote it: only its author may delete it.
+  bool isPartners(String? userId) =>
+      authorId != null && userId != null && authorId != userId;
 
   CommentData copyWith({
     String? id,
@@ -33,6 +43,7 @@ class CommentData {
       content: content ?? this.content,
       date: date ?? this.date,
       isPinned: isPinned ?? this.isPinned,
+      authorId: authorId,
     );
   }
 
@@ -42,6 +53,7 @@ class CommentData {
     'content': content,
     'date': date.toIso8601String(),
     'isPinned': isPinned,
+    'authorId': ?authorId,
   };
 
   factory CommentData.fromJson(Map<String, dynamic> json) {
@@ -51,6 +63,7 @@ class CommentData {
       content: json['content'] as String? ?? '',
       date: DateTime.parse(json['date'] as String),
       isPinned: json['isPinned'] as bool? ?? false,
+      authorId: json['authorId'] as String?,
     );
   }
 }
@@ -75,6 +88,15 @@ class TimelineItemData {
   final bool isPinned; // Featured on widget
   final List<CommentData> comments;
 
+  /// Who created the memory, or null when no author was recorded (memories
+  /// from before authorship, a deleted account's, or ones not synced yet).
+  final String? createdBy;
+
+  /// Whether [userId]'s partner created it. Only the author may change or
+  /// delete it; the partner asks through a deletion request.
+  bool isPartners(String? userId) =>
+      createdBy != null && userId != null && createdBy != userId;
+
   TimelineItemData({
     String? id,
     required this.title,
@@ -89,6 +111,7 @@ class TimelineItemData {
     this.photoUrls = const [],
     this.isPinned = false,
     this.comments = const [],
+    this.createdBy,
   }) : id = id ?? const Uuid().v4();
 
   /// How many photos one memory can hold.
@@ -152,6 +175,7 @@ class TimelineItemData {
       photoUrls: photoUrls ?? this.photoUrls,
       isPinned: isPinned ?? this.isPinned,
       comments: comments ?? this.comments,
+      createdBy: createdBy,
     );
   }
 
@@ -169,6 +193,7 @@ class TimelineItemData {
     'photoUrls': photoUrls,
     'isPinned': isPinned,
     'comments': comments.map((c) => c.toJson()).toList(),
+    'createdBy': createdBy,
   };
 
   factory TimelineItemData.fromJson(Map<String, dynamic> json) {
@@ -188,6 +213,7 @@ class TimelineItemData {
       comments: (json['comments'] as List? ?? [])
           .map((c) => CommentData.fromJson(c as Map<String, dynamic>))
           .toList(),
+      createdBy: json['createdBy'] as String?,
     );
   }
 }

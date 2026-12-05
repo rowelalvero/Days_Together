@@ -6,6 +6,10 @@ import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/calendar/calendar_controller.dart';
 import 'package:days_together/features/calendar/domain/entities/calendar_event_model.dart';
+import 'package:days_together/features/deletion_requests/deletion_requests_controller.dart';
+import 'package:days_together/features/deletion_requests/deletion_requests_state.dart';
+import 'package:days_together/features/relationship/profile_controller.dart';
+import 'package:days_together/features/relationship/session_controller.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/shared/widgets/wheel_picker.dart';
 
@@ -133,6 +137,20 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
     Navigator.pop(context);
   }
 
+  /// The partner's event: only they can delete it, so ask them to.
+  Future<void> _askToDelete(String partnerName) async {
+    final existing = widget.existingEvent;
+    if (existing == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await ref
+        .read(deletionRequestsControllerProvider.notifier)
+        .request(DeletableKind.calendarEvent, existing.id);
+    messenger.showSnackBar(
+      SnackBar(content: Text(result.message(partnerName))),
+    );
+    if (mounted) Navigator.pop(context);
+  }
+
   void _save() {
     if (_titleController.text.trim().isEmpty) {
       setState(() => _titleError = 'Give this event a title');
@@ -146,6 +164,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
       date: _eventDate,
       type: _selectedType,
       time: _selectedTime,
+      createdBy: widget.existingEvent?.createdBy,
     );
     final notifier = ref.read(calendarControllerProvider.notifier);
     if (widget.existingEvent == null) {
@@ -160,6 +179,19 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   Widget build(BuildContext context) {
     final theme = ref.watch(themeControllerProvider).currentLoveTheme;
     final existingEvent = widget.existingEvent;
+    final partnerName =
+        ref.watch(profileControllerProvider).partnerName ?? 'Your partner';
+    // Only an event's author can change or delete it.
+    final readOnly =
+        existingEvent?.isPartners(
+          ref.watch(sessionControllerProvider).userId,
+        ) ??
+        false;
+    final deletionPending =
+        readOnly &&
+        ref
+            .watch(deletionRequestsControllerProvider)
+            .isPending(DeletableKind.calendarEvent, existingEvent!.id);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -183,7 +215,11 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  existingEvent == null ? 'New Event' : 'Edit Event',
+                  existingEvent == null
+                      ? 'New Event'
+                      : readOnly
+                      ? "$partnerName's event"
+                      : 'Edit Event',
                   style: AppTypography.display(
                     fontSize: 24,
                     fontWeight: FontWeight.w600,
@@ -205,7 +241,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
               child: Semantics(
                 button: true,
                 child: InkWell(
-                  onTap: () => _pickDate(theme),
+                  onTap: readOnly ? null : () => _pickDate(theme),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -239,6 +275,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
             TextField(
               controller: _titleController,
               focusNode: _titleFocus,
+              readOnly: readOnly,
               onChanged: (_) {
                 if (_titleError != null) setState(() => _titleError = null);
               },
@@ -253,6 +290,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
             const SizedBox(height: 12),
             TextField(
               controller: _descController,
+              readOnly: readOnly,
               maxLines: 2,
               style: AppTypography.body(color: theme.textColor),
               decoration: _inputDecoration(
@@ -282,7 +320,9 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                   return ChoiceChip(
                     label: Text(_eventTypeName(type)),
                     selected: isSelected,
-                    onSelected: (val) => setState(() => _selectedType = type),
+                    onSelected: readOnly
+                        ? null
+                        : (val) => setState(() => _selectedType = type),
                     selectedColor: theme.accentColor,
                     backgroundColor: theme.textColor.withValues(alpha: 0.05),
                     labelStyle: AppTypography.button(
@@ -307,7 +347,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
               child: Semantics(
                 button: true,
                 child: InkWell(
-                  onTap: () => _pickTime(theme),
+                  onTap: readOnly ? null : () => _pickTime(theme),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -344,50 +384,81 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
               ),
             ),
             const SizedBox(height: 24),
-            Row(
-              children: [
-                if (existingEvent != null)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: OutlinedButton(
-                        onPressed: _delete,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: theme.errorTextColor,
-                          side: BorderSide(color: theme.semantic.error),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                        ),
-                        child: const Text('Delete'),
-                      ),
+            if (readOnly) ...[
+              Text(
+                'Only $partnerName can change or delete this event.',
+                style: AppTypography.caption(
+                  color: theme.secondaryTextColor,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: deletionPending
+                      ? null
+                      : () => _askToDelete(partnerName),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: theme.errorTextColor,
+                    side: BorderSide(color: theme.semantic.error),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
                     ),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
                   ),
-                Expanded(
-                  flex: 2,
-                  child: ElevatedButton(
-                    onPressed: _save,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: theme.accentColor,
-                      foregroundColor: theme.onAccentColor,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                    ),
-                    child: Text(
-                      existingEvent == null ? 'Add Event' : 'Save Changes',
-                      style: AppTypography.button(
-                        fontWeight: FontWeight.w600,
-                        color: theme.onAccentColor,
-                        fontSize: 14,
-                      ),
-                    ),
+                  child: Text(
+                    deletionPending
+                        ? 'Waiting for $partnerName to approve'
+                        : 'Ask $partnerName to delete',
                   ),
                 ),
-              ],
-            ),
+              ),
+            ] else
+              Row(
+                children: [
+                  if (existingEvent != null)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: OutlinedButton(
+                          onPressed: _delete,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: theme.errorTextColor,
+                            side: BorderSide(color: theme.semantic.error),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                          ),
+                          child: const Text('Delete'),
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    flex: 2,
+                    child: ElevatedButton(
+                      onPressed: _save,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: theme.accentColor,
+                        foregroundColor: theme.onAccentColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 15),
+                      ),
+                      child: Text(
+                        existingEvent == null ? 'Add Event' : 'Save Changes',
+                        style: AppTypography.button(
+                          fontWeight: FontWeight.w600,
+                          color: theme.onAccentColor,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
           ],
         ),
       ),

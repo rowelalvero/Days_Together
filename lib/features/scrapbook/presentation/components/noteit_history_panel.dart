@@ -93,10 +93,11 @@ class NoteitHistoryPanel extends StatelessWidget {
       label:
           '${fromYou ? 'Sent by you' : 'From your partner'}, $when. '
           '${_statusLabel(item) ?? ''}',
-      onLongPressHint: 'Delete',
+      // Only a note-it's author deletes it.
+      onLongPressHint: fromYou ? 'Delete' : null,
       excludeSemantics: true,
       onTap: () => _enlarge(context, item),
-      onLongPress: () => _confirmDelete(context, item),
+      onLongPress: fromYou ? () => _confirmDelete(context, item) : null,
       child: Material(
         color: theme.textColor.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(theme.radii.md + 4),
@@ -106,7 +107,7 @@ class NoteitHistoryPanel extends StatelessWidget {
             button: true,
             child: InkWell(
               onTap: () => _enlarge(context, item),
-              onLongPress: () => _confirmDelete(context, item),
+              onLongPress: fromYou ? () => _confirmDelete(context, item) : null,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -188,7 +189,9 @@ class NoteitHistoryPanel extends StatelessWidget {
       context,
       item,
       theme,
-      onDelete: () => notifier.deleteNote(item.id),
+      onDelete: item.sender == 'you'
+          ? () => notifier.deleteNote(item.id)
+          : null,
     );
   }
 

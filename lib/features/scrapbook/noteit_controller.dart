@@ -756,6 +756,8 @@ class NoteitController extends Notifier<NoteitState>
     final noteToDelete =
         state.notes.where((n) => n.id == id).firstOrNull ?? state.detached[id];
     if (noteToDelete == null) return;
+    // Only its author deletes a note-it (the server refuses too, silently).
+    if (noteToDelete.sender != 'you') return;
     if (noteToDelete.imagePath != null) {
       try {
         final file = File(noteToDelete.imagePath!);

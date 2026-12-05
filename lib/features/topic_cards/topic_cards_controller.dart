@@ -132,6 +132,7 @@ class TopicCardsController extends Notifier<TopicCardsState>
           question: data['question'] ?? '',
           isCustom: true,
           isLiked: false,
+          createdBy: data['created_by'] as String?,
         );
       }).toList();
 
@@ -198,6 +199,7 @@ class TopicCardsController extends Notifier<TopicCardsState>
                     question: data['question'] ?? '',
                     isCustom: true,
                     isLiked: state.likedCardIds.contains(docId),
+                    createdBy: data['created_by'] as String?,
                   ),
                 );
               }
@@ -431,6 +433,13 @@ class TopicCardsController extends Notifier<TopicCardsState>
   }
 
   Future<void> deleteCard(String id) async {
+    // Only its author deletes a card (the server refuses too); the UI asks
+    // them through a deletion request.
+    if (state.customCards.any(
+      (c) => c.id == id && c.isPartners(sessionUserId),
+    )) {
+      return;
+    }
     if (coupleId != null) {
       try {
         await Supabase.instance.client

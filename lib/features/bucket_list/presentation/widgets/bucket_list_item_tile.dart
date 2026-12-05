@@ -19,25 +19,39 @@ class BucketListItemTile extends StatelessWidget {
     required this.onToggle,
     required this.onEdit,
     required this.onDelete,
+    this.askAuthorName,
+    this.deletionPending = false,
   });
 
   final BucketListItem item;
   final LoveStoryTheme theme;
   final VoidCallback onToggle;
   final VoidCallback onEdit;
+
+  /// Deletes the item -- or, with [askAuthorName], asks its author to.
   final VoidCallback onDelete;
 
+  /// The partner who added this item, when it isn't the user's own: only
+  /// they can rename or delete it, so Edit is hidden and Delete asks them.
+  final String? askAuthorName;
+
+  /// A request to delete this item is waiting for its author.
+  final bool deletionPending;
+
   Future<void> _confirmDelete(BuildContext context) async {
+    final author = askAuthorName;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: theme.primaryColor,
         title: Text(
-          'Delete Adventure?',
+          author == null ? 'Delete Adventure?' : 'Ask $author to delete it?',
           style: AppTypography.title(color: theme.textColor),
         ),
         content: Text(
-          'Are you sure you want to remove this dream from your bucket list?',
+          author == null
+              ? 'Are you sure you want to remove this dream from your bucket list?'
+              : '$author added this, so it’s deleted only once they approve.',
           style: AppTypography.body(
             color: theme.textColor.withValues(alpha: 0.7),
           ),
@@ -55,7 +69,7 @@ class BucketListItemTile extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              'Delete',
+              author == null ? 'Delete' : 'Ask',
               style: AppTypography.button(color: theme.accentTextColor),
             ),
           ),
@@ -122,6 +136,17 @@ class BucketListItemTile extends StatelessWidget {
                           : null,
                     ),
               ),
+              if (deletionPending)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    'Waiting for $askAuthorName to approve deleting',
+                    style: AppTypography.caption(
+                      fontSize: 11,
+                      color: theme.secondaryTextColor,
+                    ),
+                  ),
+                ),
               if (item.scheduledAt != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
@@ -148,16 +173,19 @@ class BucketListItemTile extends StatelessWidget {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(
-                tooltip: 'Edit item',
-                icon: Icon(
-                  Icons.edit_outlined,
-                  color: theme.textColor.withValues(alpha: 0.38),
+              if (askAuthorName == null)
+                IconButton(
+                  tooltip: 'Edit item',
+                  icon: Icon(
+                    Icons.edit_outlined,
+                    color: theme.textColor.withValues(alpha: 0.38),
+                  ),
+                  onPressed: onEdit,
                 ),
-                onPressed: onEdit,
-              ),
               IconButton(
-                tooltip: 'Delete item',
+                tooltip: askAuthorName == null
+                    ? 'Delete item'
+                    : 'Ask to delete',
                 icon: Icon(
                   Icons.delete_outline_rounded,
                   color: theme.textColor.withValues(alpha: 0.38),

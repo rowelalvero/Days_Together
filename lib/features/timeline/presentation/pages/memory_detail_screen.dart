@@ -1,3 +1,7 @@
+import 'package:days_together/features/deletion_requests/deletion_requests_controller.dart';
+import 'package:days_together/features/deletion_requests/deletion_requests_state.dart';
+import 'package:days_together/features/relationship/profile_controller.dart';
+import 'package:days_together/features/relationship/session_controller.dart';
 import 'package:days_together/shared/models/timeline_model.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/features/timeline/timeline_controller.dart';
@@ -53,6 +57,44 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
     );
   }
 
+  /// The partner's memory: only they can delete it, so ask them to.
+  Future<void> _askToDelete(TimelineItemData item, String partnerName) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) {
+        final theme = ref.read(themeControllerProvider).currentLoveTheme;
+        return AlertDialog(
+          backgroundColor: theme.primaryColor,
+          title: Text('Ask $partnerName to delete this memory?'),
+          content: Text(
+            '$partnerName added it, so it’s deleted only once they approve.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: TextButton.styleFrom(
+                foregroundColor: theme.errorTextColor,
+              ),
+              child: const Text('Ask'),
+            ),
+          ],
+        );
+      },
+    );
+    if (ok != true || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await ref
+        .read(deletionRequestsControllerProvider.notifier)
+        .request(DeletableKind.memory, item.id);
+    messenger.showSnackBar(
+      SnackBar(content: Text(result.message(partnerName))),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final themeProvider = ref.watch(themeControllerProvider);
@@ -62,6 +104,11 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
     // opened from a notification), so live edits show for it too.
     final currentItem =
         timelineProvider.itemById(widget.item.id) ?? widget.item;
+    final partnersMemory = currentItem.isPartners(
+      ref.watch(sessionControllerProvider).userId,
+    );
+    final partnerName =
+        ref.watch(profileControllerProvider).partnerName ?? 'Your partner';
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -77,6 +124,9 @@ class _MemoryDetailScreenState extends ConsumerState<MemoryDetailScreen> {
                   theme: theme,
                   onScrollToNotes: _scrollToNotes,
                   onEdit: () => _openEditDialog(context, currentItem),
+                  onAskToDelete: partnersMemory
+                      ? () => _askToDelete(currentItem, partnerName)
+                      : null,
                 ),
                 SliverToBoxAdapter(
                   child: Padding(

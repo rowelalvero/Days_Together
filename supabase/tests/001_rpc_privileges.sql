@@ -59,6 +59,10 @@ select set_eq(
     'store_wrapped_key(uuid,text)',
     'upsert_user_fcm_token(text,text)',
     'delete_current_user()',
+    -- A partner asks to delete the other's item; the author answers
+    -- (20261205130000).
+    'request_deletion(text,uuid)',
+    'resolve_deletion_request(uuid,boolean)',
     -- RLS predicate used by every couple-scoped policy; policies run as the
     -- querying role, so it must stay executable. Side-effect free.
     'is_member_of_couple(uuid)',

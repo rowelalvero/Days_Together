@@ -8,6 +8,7 @@ import 'package:days_together/app/shell/widgets/liquid_profile_card.dart';
 import 'package:days_together/app/shell/widgets/settings_section_header.dart';
 import 'package:days_together/app/shell/widgets/settings_tile.dart';
 import 'package:days_together/app/shell/widgets/wrapped_tile.dart';
+import 'package:days_together/features/deletion_requests/deletion_requests_controller.dart';
 import 'package:days_together/features/relationship/session_controller.dart';
 import 'package:days_together/features/relationship/profile_controller.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
@@ -67,6 +68,10 @@ class SettingsTab extends ConsumerWidget {
     final theme = ref.watch(themeControllerProvider).currentLoveTheme;
     final session = ref.watch(sessionControllerProvider);
     final profile = ref.watch(profileControllerProvider);
+    final waitingForYou = ref
+        .watch(deletionRequestsControllerProvider)
+        .incoming(session.userId)
+        .length;
 
     return SafeArea(
       bottom: false,
@@ -124,6 +129,18 @@ class SettingsTab extends ConsumerWidget {
                   : 'Waiting for connection',
               theme: theme,
               onTap: () => context.push(Routes.profile),
+            ),
+            const SizedBox(height: 8),
+            SettingsTile(
+              icon: Icons.delete_sweep_outlined,
+              title: 'Deletion Requests',
+              subtitle: waitingForYou == 0
+                  ? 'Asking each other before deleting'
+                  : waitingForYou == 1
+                  ? '1 waiting for you'
+                  : '$waitingForYou waiting for you',
+              theme: theme,
+              onTap: () => context.push(Routes.deletionRequests),
             ),
             const SizedBox(height: 8),
             SettingsTile(

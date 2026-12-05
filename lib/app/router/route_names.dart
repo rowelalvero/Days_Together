@@ -41,6 +41,7 @@ class Routes {
   static const String gifts = '/gifts';
   static const String themeSelector = '/theme-selector';
   static const String notificationSettings = '/notification-settings';
+  static const String deletionRequests = '/deletion-requests';
   static const String profile = '/profile';
   static const String wrappedArchive = '/wrapped-archive';
   static const String wrapped = '/wrapped';

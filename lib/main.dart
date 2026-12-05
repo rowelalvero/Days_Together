@@ -16,6 +16,7 @@ import 'package:days_together/features/chat/love_chat_controller.dart';
 import 'package:days_together/features/topic_cards/topic_cards_controller.dart';
 import 'package:days_together/features/mood/daily_mood_controller.dart';
 import 'package:days_together/features/currently/currently_controller.dart';
+import 'package:days_together/features/deletion_requests/deletion_requests_controller.dart';
 import 'package:days_together/features/settings/notification_preferences_controller.dart';
 import 'package:days_together/app/router/app_router.dart';
 import 'package:days_together/core/ui/material.dart';
@@ -249,6 +250,9 @@ class _CoupleSessionBridgeState extends ConsumerState<_CoupleSessionBridge> {
       ref.read(topicCardsControllerProvider.notifier).updateSession(session);
       ref.read(dailyMoodControllerProvider.notifier).updateSession(session);
       ref.read(currentlyControllerProvider.notifier).updateSession(session);
+      ref
+          .read(deletionRequestsControllerProvider.notifier)
+          .updateSession(session);
       ref
           .read(notificationPreferencesControllerProvider.notifier)
           .updateSession(session);

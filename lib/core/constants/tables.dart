@@ -42,6 +42,10 @@ class Tables {
   /// column -- see ADR-005/ADR-013 and `core/models/scrapbook_ref.dart`.
   static const String loveNotes = 'love_notes';
 
+  /// A partner's request to delete an item the other partner created --
+  /// see `features/deletion_requests`.
+  static const String deletionRequests = 'deletion_requests';
+
   // Per-user settings and devices (keyed on user_id, not couple_id).
   static const String userNotificationPreferences =
       'user_notification_preferences';
@@ -65,6 +69,7 @@ class Tables {
     topicCards,
     topicCardLikes,
     loveNotes,
+    deletionRequests,
     userNotificationPreferences,
     userFcmTokens,
   ];

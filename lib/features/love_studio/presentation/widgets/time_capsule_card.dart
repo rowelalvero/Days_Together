@@ -18,25 +18,35 @@ class TimeCapsuleCard extends StatelessWidget {
     required this.isOpenable,
     required this.onOpen,
     required this.onDelete,
+    this.askAuthorName,
   });
 
   final TimeCapsule capsule;
   final LoveStoryTheme theme;
   final bool isOpenable;
   final VoidCallback onOpen;
+
+  /// Deletes the capsule -- or, with [askAuthorName], asks its author to.
   final VoidCallback onDelete;
 
+  /// The partner who sealed this capsule, when it isn't the user's own:
+  /// only they can delete it, so Delete asks them to.
+  final String? askAuthorName;
+
   Future<void> _confirmDelete(BuildContext context) async {
+    final author = askAuthorName;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: theme.primaryColor,
         title: Text(
-          'Delete Time Capsule?',
+          author == null ? 'Delete Time Capsule?' : 'Ask $author to delete it?',
           style: AppTypography.title(color: theme.textColor),
         ),
         content: Text(
-          'Are you sure you want to delete this time capsule? Its contents will be permanently lost.',
+          author == null
+              ? 'Are you sure you want to delete this time capsule? Its contents will be permanently lost.'
+              : '$author sealed this capsule, so it’s deleted only once they approve.',
           style: AppTypography.body(
             color: theme.textColor.withValues(alpha: 0.7),
           ),
@@ -54,7 +64,7 @@ class TimeCapsuleCard extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              'Delete',
+              author == null ? 'Delete' : 'Ask',
               style: AppTypography.button(color: theme.accentTextColor),
             ),
           ),
@@ -163,7 +173,9 @@ class TimeCapsuleCard extends StatelessWidget {
                   size: 18,
                 ),
               IconButton(
-                tooltip: 'Delete capsule',
+                tooltip: askAuthorName == null
+                    ? 'Delete capsule'
+                    : 'Ask to delete capsule',
                 icon: Icon(
                   Icons.delete_outline_rounded,
                   color: theme.textColor.withValues(alpha: 0.38),

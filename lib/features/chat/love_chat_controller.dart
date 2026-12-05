@@ -456,6 +456,10 @@ class LoveChatController extends Notifier<LoveChatState>
   }
 
   Future<void> deleteMessage(String messageId) async {
+    // Only its author deletes a message (the server refuses too, silently).
+    if (state.messages.any((m) => m.id == messageId && m.senderId != 'you')) {
+      return;
+    }
     state = state.copyWith(
       messages: state.messages.where((m) => m.id != messageId).toList(),
     );

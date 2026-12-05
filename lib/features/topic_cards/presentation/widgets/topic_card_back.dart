@@ -1,10 +1,15 @@
 import 'dart:math';
 
 import 'package:days_together/core/ui/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/features/deletion_requests/deletion_requests_controller.dart';
+import 'package:days_together/features/deletion_requests/deletion_requests_state.dart';
+import 'package:days_together/features/relationship/profile_controller.dart';
+import 'package:days_together/features/relationship/session_controller.dart';
 import 'package:days_together/features/topic_cards/domain/entities/topic_card_model.dart';
 import 'package:days_together/features/topic_cards/topic_cards_controller.dart';
 
@@ -15,7 +20,7 @@ import 'package:days_together/features/topic_cards/topic_cards_controller.dart';
 /// The `Transform(..rotateY(pi))` at the root un-mirrors this content: the
 /// parent flip animation rotates the whole card past 180 degrees to reveal
 /// this side, which would otherwise read backwards.
-class TopicCardBack extends StatelessWidget {
+class TopicCardBack extends ConsumerWidget {
   const TopicCardBack({
     super.key,
     required this.theme,
@@ -27,20 +32,29 @@ class TopicCardBack extends StatelessWidget {
   final TopicCard card;
   final TopicCardsController notifier;
 
-  void _confirmDelete(BuildContext context) {
+  /// Deletes the card -- or, when [askAuthorName] is set (the partner wrote
+  /// it), asks them to: only a card's author deletes it.
+  void _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    String? askAuthorName,
+  ) {
+    final author = askAuthorName;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: theme.backgroundColor,
         title: Text(
-          'Delete Card?',
+          author == null ? 'Delete Card?' : 'Ask $author to delete it?',
           style: AppTypography.title(
             fontWeight: FontWeight.w600,
             color: theme.textColor,
           ),
         ),
         content: Text(
-          'Are you sure you want to delete this custom topic card?',
+          author == null
+              ? 'Are you sure you want to delete this custom topic card?'
+              : '$author wrote this card, so it’s deleted only once they approve.',
           style: AppTypography.body(
             color: theme.textColor.withValues(alpha: 0.8),
           ),
@@ -52,12 +66,22 @@ class TopicCardBack extends StatelessWidget {
           ),
           TextButton(
             child: Text(
-              'Delete',
+              author == null ? 'Delete' : 'Ask',
               style: AppTypography.button(color: theme.errorTextColor),
             ),
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
-              notifier.deleteCard(card.id);
+              if (author == null) {
+                notifier.deleteCard(card.id);
+                return;
+              }
+              final messenger = ScaffoldMessenger.of(context);
+              final result = await ref
+                  .read(deletionRequestsControllerProvider.notifier)
+                  .request(DeletableKind.topicCard, card.id);
+              messenger.showSnackBar(
+                SnackBar(content: Text(result.message(author))),
+              );
             },
           ),
         ],
@@ -66,7 +90,11 @@ class TopicCardBack extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final askAuthorName =
+        card.isPartners(ref.watch(sessionControllerProvider).userId)
+        ? ref.watch(profileControllerProvider).partnerName ?? 'Your partner'
+        : null;
     return Transform(
       // We flip Y axis of the content so it reads correctly when Y-rotated 180 degrees
       transform: Matrix4.identity()..rotateY(pi),
@@ -125,13 +153,16 @@ class TopicCardBack extends StatelessWidget {
                       // Default IconButton constraints keep the 48dp minimum
                       // tap target; the icon itself stays 20px.
                       IconButton(
-                        tooltip: 'Delete card',
+                        tooltip: askAuthorName == null
+                            ? 'Delete card'
+                            : 'Ask to delete card',
                         icon: Icon(
                           Icons.delete_outline_rounded,
                           color: theme.semantic.error,
                           size: 20,
                         ),
-                        onPressed: () => _confirmDelete(context),
+                        onPressed: () =>
+                            _confirmDelete(context, ref, askAuthorName),
                       ),
                   ],
                 ),

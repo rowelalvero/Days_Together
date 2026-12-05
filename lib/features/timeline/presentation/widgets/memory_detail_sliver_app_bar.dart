@@ -14,12 +14,17 @@ class MemoryDetailSliverAppBar extends StatelessWidget {
     required this.theme,
     required this.onScrollToNotes,
     required this.onEdit,
+    this.onAskToDelete,
   });
 
   final TimelineItemData item;
   final LoveStoryTheme theme;
   final VoidCallback onScrollToNotes;
   final VoidCallback onEdit;
+
+  /// Set when the partner created this memory: only they edit or delete
+  /// it, so the edit action becomes asking them to delete it.
+  final VoidCallback? onAskToDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -43,15 +48,26 @@ class MemoryDetailSliverAppBar extends StatelessWidget {
           tooltip: 'Notes',
           onPressed: onScrollToNotes,
         ),
-        IconButton(
-          icon: Icon(
-            Icons.edit_note_rounded,
-            color: theme.accentColor,
-            size: 28,
+        if (onAskToDelete case final ask?)
+          IconButton(
+            icon: Icon(
+              Icons.delete_outline_rounded,
+              color: theme.accentColor,
+              size: 24,
+            ),
+            tooltip: 'Ask to delete',
+            onPressed: ask,
+          )
+        else
+          IconButton(
+            icon: Icon(
+              Icons.edit_note_rounded,
+              color: theme.accentColor,
+              size: 28,
+            ),
+            tooltip: 'Edit Memory',
+            onPressed: onEdit,
           ),
-          tooltip: 'Edit Memory',
-          onPressed: onEdit,
-        ),
         const SizedBox(width: 8),
       ],
       flexibleSpace: FlexibleSpaceBar(

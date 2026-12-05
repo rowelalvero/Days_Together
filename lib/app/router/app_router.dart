@@ -6,6 +6,7 @@ import 'package:days_together/core/session/couple_session.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/app/router/route_names.dart';
 import 'package:days_together/app/shell/love_story_screen.dart';
+import 'package:days_together/features/deletion_requests/presentation/pages/deletion_requests_screen.dart';
 import 'package:days_together/features/authentication/presentation/pages/auth_screen.dart';
 import 'package:days_together/features/authentication/presentation/pages/avatar_creation_screen.dart';
 import 'package:days_together/features/authentication/presentation/pages/create_couple_code_screen.dart';
@@ -366,6 +367,10 @@ GoRouter ensureAppRouter({required Listenable refreshListenable}) {
       GoRoute(
         path: Routes.notificationSettings,
         builder: (_, _) => const NotificationSettingsScreen(),
+      ),
+      GoRoute(
+        path: Routes.deletionRequests,
+        builder: (_, _) => const DeletionRequestsScreen(),
       ),
       GoRoute(
         path: Routes.profile,

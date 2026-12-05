@@ -83,6 +83,11 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
   ```
   Only offer "Delete" on your own messages in the UI. **Product decision needed:** may a partner delete the other's message or comment?
 - **Verify:** a pgTAP test that a forged-sender insert, a partner-message update and a partner-message delete each fail; and that the author's own still succeed.
+- **Status (2026-12-05): fixed, and applied to production** (recorded as version `20261205130000`; afterwards every fingerprint category matched a repo-built database exactly) (`20261205130000_authorship_and_deletion_requests.sql`, tested by `016_authorship.sql`; invariant S19). Product decision: only an item's author edits or deletes it.
+  - Chat messages, note-its, moods and memory notes: author-only, with no way for the partner to delete them. Messages and moods bind `sender_id`/`user_id` to the caller. Memory notes are stamped with `authorId` by a trigger, which refuses removing or rewriting the partner's notes; pinning stays open.
+  - Memories, bucket list items, calendar events, time capsules and custom topic cards gain `created_by`. Only the author edits content or deletes. The partner asks through `request_deletion`, and the author approves or declines in the new Deletion Requests screen (`resolve_deletion_request`). Shared actions stay open to both: ticking off, reordering, pinning, liking, opening a capsule.
+  - Rows created before the migration have no recorded author and stay open to both partners, as do rows whose author deleted their account.
+  - The app hides the actions it can no longer take. Memory notes now go through their RPCs instead of whole-row upserts.
 
 ### F-02 — Production runs database logic that is not in source control
 - **Severity:** 🟠 Major (production blocker) · **Category:** Migrations / deployment · **Status:** CONFIRMED (prod read-only + repo search)

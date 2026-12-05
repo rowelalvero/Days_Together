@@ -12,6 +12,15 @@ class CalendarEvent {
   final CalendarEventType type;
   final bool isRecurringYearly;
 
+  /// Who created it, or null when no author was recorded (items from before
+  /// authorship, a deleted account's items, or ones not synced yet).
+  final String? createdBy;
+
+  /// Whether [userId]'s partner created it. Only the author may change or
+  /// delete such an item; the partner asks through a deletion request.
+  bool isPartners(String? userId) =>
+      createdBy != null && userId != null && createdBy != userId;
+
   CalendarEvent({
     String? id,
     required this.title,
@@ -20,6 +29,7 @@ class CalendarEvent {
     this.time,
     this.type = CalendarEventType.other,
     this.isRecurringYearly = false,
+    this.createdBy,
   }) : id = id ?? const Uuid().v4();
 
   CalendarEvent copyWith({
@@ -38,6 +48,7 @@ class CalendarEvent {
       time: time ?? this.time,
       type: type ?? this.type,
       isRecurringYearly: isRecurringYearly ?? this.isRecurringYearly,
+      createdBy: createdBy,
     );
   }
 
@@ -50,6 +61,7 @@ class CalendarEvent {
     'minute': time?.minute,
     'type': type.index,
     'isRecurringYearly': isRecurringYearly,
+    'createdBy': createdBy,
   };
 
   factory CalendarEvent.fromJson(Map<String, dynamic> json) {
@@ -63,6 +75,7 @@ class CalendarEvent {
           : null,
       type: CalendarEventType.values[json['type'] ?? 4],
       isRecurringYearly: json['isRecurringYearly'] ?? false,
+      createdBy: json['createdBy'] as String?,
     );
   }
 }

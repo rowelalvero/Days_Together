@@ -6,6 +6,7 @@ import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/shared/models/timeline_model.dart';
 import 'package:days_together/features/timeline/timeline_controller.dart';
 import 'package:days_together/features/relationship/profile_controller.dart';
+import 'package:days_together/features/relationship/session_controller.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/shared/widgets/cached_avatar.dart';
@@ -506,6 +507,13 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
     TimelineController provider,
     LoveStoryTheme theme,
   ) {
+    // Only a note's author deletes it. Notes from before authorship was
+    // recorded fall back to the name they were signed with.
+    final userId = ref.read(sessionControllerProvider).userId;
+    final yourName = ref.read(profileControllerProvider).yourName ?? 'Me';
+    final canDelete = note.authorId != null
+        ? note.authorId == userId
+        : note.authorName == yourName;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -536,20 +544,21 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
                   Navigator.pop(ctx);
                 },
               ),
-              ListTile(
-                leading: Icon(
-                  Icons.delete_outline_rounded,
-                  color: theme.semantic.error,
+              if (canDelete)
+                ListTile(
+                  leading: Icon(
+                    Icons.delete_outline_rounded,
+                    color: theme.semantic.error,
+                  ),
+                  title: Text(
+                    'Delete Note',
+                    style: AppTypography.body(color: theme.errorTextColor),
+                  ),
+                  onTap: () {
+                    provider.deleteCommentFromItem(widget.item.id, note.id);
+                    Navigator.pop(ctx);
+                  },
                 ),
-                title: Text(
-                  'Delete Note',
-                  style: AppTypography.body(color: theme.errorTextColor),
-                ),
-                onTap: () {
-                  provider.deleteCommentFromItem(widget.item.id, note.id);
-                  Navigator.pop(ctx);
-                },
-              ),
             ],
           ),
         ),

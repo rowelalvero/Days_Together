@@ -76,6 +76,7 @@ class CalendarController extends Notifier<CalendarState>
           : null,
       type: type,
       isRecurringYearly: data['is_recurring_yearly'] ?? false,
+      createdBy: data['created_by'] as String?,
     );
   }
 
@@ -230,7 +231,13 @@ class CalendarController extends Notifier<CalendarState>
     );
   }
 
+  /// The partner added event [id]: only they can change or delete it (the
+  /// server refuses too); the UI asks them through a deletion request.
+  bool _isPartners(String id) =>
+      state.events.any((e) => e.id == id && e.isPartners(sessionUserId));
+
   Future<void> updateEvent(CalendarEvent updatedEvent) async {
+    if (_isPartners(updatedEvent.id)) return;
     _localMutations.add(updatedEvent.id);
     if (coupleId != null) {
       try {
@@ -284,6 +291,7 @@ class CalendarController extends Notifier<CalendarState>
   }
 
   Future<void> deleteEvent(String id) async {
+    if (_isPartners(id)) return;
     _localMutations.add(id);
     final eventToDelete = state.events.firstWhere(
       (e) => e.id == id,

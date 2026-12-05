@@ -16,7 +16,8 @@ void main() {
       expect(Tables.all, contains(Tables.users));
       expect(Tables.all, contains(Tables.loveNotes));
       expect(Tables.all, contains(Tables.userFcmTokens));
-      expect(Tables.all.length, 17);
+      expect(Tables.all, contains(Tables.deletionRequests));
+      expect(Tables.all.length, 18);
     });
 
     test('names are snake_case, matching Postgres', () {

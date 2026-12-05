@@ -219,6 +219,7 @@ class TimelineController extends Notifier<TimelineState>
       photoUrls: List<String>.from(data['photo_urls'] ?? []),
       isPinned: data['is_pinned'] ?? false,
       comments: parsedComments,
+      createdBy: data['created_by'] as String?,
     );
   }
 
@@ -888,6 +889,10 @@ class TimelineController extends Notifier<TimelineState>
       debugPrint('TimelineController.updateTimelineItem: id $id not found');
       return;
     }
+    if (existing.isPartners(sessionUserId)) {
+      await _updatePartnersItem(existing, updatedItem);
+      return;
+    }
 
     if (coupleId != null) {
       try {
@@ -929,24 +934,13 @@ class TimelineController extends Notifier<TimelineState>
           'mood': updatedItem.mood,
           'photo_urls': photos,
           'is_pinned': updatedItem.isPinned,
-          'comments': updatedItem.comments.map((c) => c.toJson()).toList(),
+          // No comments: notes change only through their RPCs (see
+          // addCommentToItem), so a stale copy here can't drop a new one.
         };
 
-        try {
-          await Supabase.instance.client
-              .from(Tables.timelineItems)
-              .upsert(dbData);
-        } catch (e) {
-          if (_isMissingCommentsColumn(e)) {
-            final fallbackData = Map<String, dynamic>.from(dbData)
-              ..remove('comments');
-            await Supabase.instance.client
-                .from(Tables.timelineItems)
-                .upsert(fallbackData);
-          } else {
-            rethrow;
-          }
-        }
+        await Supabase.instance.client
+            .from(Tables.timelineItems)
+            .upsert(dbData);
         // No local apply on success, matching the original.
       } catch (e) {
         debugPrint('TimelineController.updateTimelineItem Supabase error: $e');
@@ -968,6 +962,42 @@ class TimelineController extends Notifier<TimelineState>
       referenceId: id,
       route: 'timeline',
     );
+  }
+
+  /// The partner's memory: only its author edits the content (the server
+  /// refuses too), so only the shared pin can change.
+  Future<void> _updatePartnersItem(
+    TimelineItemData existing,
+    TimelineItemData updatedItem,
+  ) async {
+    final contentChanged =
+        updatedItem.title != existing.title ||
+        updatedItem.description != existing.description ||
+        updatedItem.location != existing.location ||
+        updatedItem.date != existing.date ||
+        updatedItem.mood != existing.mood ||
+        updatedItem.isImageCard != existing.isImageCard ||
+        !listEquals(updatedItem.photoRefs, existing.photoRefs);
+    if (contentChanged) {
+      debugPrint('TimelineController: only its author edits a memory');
+      return;
+    }
+    if (updatedItem.isPinned == existing.isPinned) return;
+    final pinned = existing.copyWith(isPinned: updatedItem.isPinned);
+    _applyLocalUpdate(existing.id, pinned);
+    await _persist();
+    if (coupleId == null) return;
+    try {
+      await Supabase.instance.client
+          .from(Tables.timelineItems)
+          .update({'is_pinned': pinned.isPinned})
+          .eq('id', existing.id);
+    } catch (e) {
+      debugPrint('TimelineController pin error: $e');
+      if (!ref.mounted) return;
+      _applyLocalUpdate(existing.id, existing);
+      await _persist();
+    }
   }
 
   void _applyLocalUpdate(String id, TimelineItemData updatedItem) {
@@ -995,6 +1025,10 @@ class TimelineController extends Notifier<TimelineState>
       debugPrint('TimelineController.deleteTimelineItem: id $id not found');
       return;
     }
+    // Only its author deletes a memory (the server refuses too, silently:
+    // the row is just filtered out). The UI asks them through a deletion
+    // request, so never remove it locally here.
+    if (item.isPartners(sessionUserId)) return;
 
     // Add to locally deleted set to prevent stream updates from bringing it back.
     _locallyDeletedIds.add(id);
@@ -1264,6 +1298,37 @@ class TimelineController extends Notifier<TimelineState>
     }
   }
 
+  /// Replaces [itemId]'s notes locally (and in the offline cache).
+  Future<void> _setLocalComments(
+    String itemId,
+    List<CommentData> comments,
+  ) async {
+    final item = state.itemById(itemId);
+    if (item == null) return;
+    _applyLocalUpdate(itemId, item.copyWith(comments: comments));
+    await _persist();
+  }
+
+  /// Runs a note RPC after an optimistic local change, restoring
+  /// [previous] if the server refuses.
+  Future<bool> _commentRpc(
+    String itemId,
+    List<CommentData> previous,
+    String function,
+    Map<String, dynamic> params,
+  ) async {
+    if (coupleId == null) return true;
+    try {
+      final ok = await Supabase.instance.client.rpc(function, params: params);
+      if (ok == true) return true;
+      debugPrint('TimelineController.$function: memory $itemId not found');
+    } catch (e) {
+      debugPrint('TimelineController.$function error: $e');
+    }
+    if (ref.mounted) await _setLocalComments(itemId, previous);
+    return false;
+  }
+
   Future<void> addCommentToItem(
     String itemId,
     String content,
@@ -1271,55 +1336,69 @@ class TimelineController extends Notifier<TimelineState>
   ) async {
     final existing = state.itemById(itemId);
     if (existing == null) return;
+    _localMutations.add(itemId);
 
-    final updatedComments = List<CommentData>.from(existing.comments)
-      ..add(
-        CommentData(
-          authorName: authorName,
-          content: content,
-          date: DateTime.now(),
-        ),
+    final comment = CommentData(
+      authorName: authorName,
+      content: content,
+      date: DateTime.now(),
+      authorId: sessionUserId,
+    );
+    await _setLocalComments(itemId, [...existing.comments, comment]);
+    final ok = await _commentRpc(
+      itemId,
+      existing.comments,
+      'add_timeline_comment',
+      {'p_item_id': itemId, 'p_comment': comment.toJson()},
+    );
+    if (!ok || coupleId == null) return;
+
+    try {
+      await NotificationService().sendPartnerNotification(
+        title: 'New Comment on Memory 💬',
+        body: '$authorName commented: "$content"',
+        feature: 'timeline',
+        itemId: itemId,
       );
-
-    final updatedItem = existing.copyWith(comments: updatedComments);
-    await updateTimelineItem(itemId, updatedItem);
-
-    if (coupleId != null) {
-      try {
-        await NotificationService().sendPartnerNotification(
-          title: 'New Comment on Memory 💬',
-          body: '$authorName commented: "$content"',
-          feature: 'timeline',
-          itemId: itemId,
-        );
-      } catch (e) {
-        debugPrint(
-          'TimelineController: Failed to send comment notification: $e',
-        );
-      }
+    } catch (e) {
+      debugPrint('TimelineController: Failed to send comment notification: $e');
     }
   }
 
+  /// Deletes a note. Only its author can: the partner's notes are refused
+  /// here and by the server.
   Future<void> deleteCommentFromItem(String itemId, String commentId) async {
     final existing = state.itemById(itemId);
     if (existing == null) return;
+    final comment = existing.comments.where((c) => c.id == commentId);
+    if (comment.isEmpty || comment.first.isPartners(sessionUserId)) return;
+    _localMutations.add(itemId);
 
-    final updatedComments = existing.comments
-        .where((c) => c.id != commentId)
-        .toList();
-    final updatedItem = existing.copyWith(comments: updatedComments);
-    await updateTimelineItem(itemId, updatedItem);
+    await _setLocalComments(itemId, [
+      for (final c in existing.comments)
+        if (c.id != commentId) c,
+    ]);
+    await _commentRpc(itemId, existing.comments, 'delete_timeline_comment', {
+      'p_item_id': itemId,
+      'p_comment_id': commentId,
+    });
   }
 
   Future<void> togglePinComment(String itemId, String commentId) async {
     final existing = state.itemById(itemId);
     if (existing == null) return;
+    _localMutations.add(itemId);
 
-    final updatedComments = existing.comments.map((c) {
-      return c.id == commentId ? c.copyWith(isPinned: !c.isPinned) : c;
-    }).toList();
-    final updatedItem = existing.copyWith(comments: updatedComments);
-    await updateTimelineItem(itemId, updatedItem);
+    await _setLocalComments(itemId, [
+      for (final c in existing.comments)
+        c.id == commentId ? c.copyWith(isPinned: !c.isPinned) : c,
+    ]);
+    await _commentRpc(
+      itemId,
+      existing.comments,
+      'toggle_timeline_comment_pin',
+      {'p_item_id': itemId, 'p_comment_id': commentId},
+    );
   }
 }
 

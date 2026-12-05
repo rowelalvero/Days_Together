@@ -81,6 +81,7 @@ class TimeCapsuleController extends Notifier<TimeCapsuleState>
           createdAt: data['created_at'] != null
               ? DateTime.parse(data['created_at'] as String).toLocal()
               : DateTime.now(),
+          createdBy: data['created_by'] as String?,
         );
       }).toList()..sort((a, b) => a.openDate.compareTo(b.openDate));
 
@@ -106,6 +107,7 @@ class TimeCapsuleController extends Notifier<TimeCapsuleState>
         createdAt: data['created_at'] != null
             ? DateTime.parse(data['created_at'] as String)
             : DateTime.now(),
+        createdBy: data['created_by'] as String?,
       );
     }).toList()..sort((a, b) => a.openDate.compareTo(b.openDate));
 
@@ -262,6 +264,11 @@ class TimeCapsuleController extends Notifier<TimeCapsuleState>
   }
 
   Future<void> deleteCapsule(String id) async {
+    // Only its author deletes a capsule (the server refuses too); the UI
+    // asks them through a deletion request.
+    if (state.capsules.any((c) => c.id == id && c.isPartners(sessionUserId))) {
+      return;
+    }
     if (coupleId != null) {
       try {
         await Supabase.instance.client
