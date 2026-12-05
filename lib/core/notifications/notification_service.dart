@@ -209,6 +209,9 @@ class NotificationService implements PushTokenRegistry {
         'send-push-notification',
         body: {
           'sender_id': userId,
+          // The server picks the text by this name (audit F-09/F-10); title
+          // and body only serve function versions deployed before that.
+          'notice': notice.name,
           'title': notice.title,
           'body': notice.body,
           'feature': notice.feature,

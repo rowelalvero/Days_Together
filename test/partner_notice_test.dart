@@ -52,4 +52,28 @@ void main() {
     expect(calls, greaterThan(20)); // the call sites were actually scanned
     expect(offenders, isEmpty);
   });
+
+  test('the push function sends the same catalog (it picks the text)', () {
+    final ts = File(
+      'supabase/functions/send-push-notification/notices.ts',
+    ).readAsStringSync();
+    // Only the NOTICES block, not the fallbacks for older builds after it.
+    final start = ts.indexOf('export const NOTICES');
+    final catalog = ts.substring(start, ts.indexOf('\n};', start));
+    final entry = RegExp(
+      r'''^  (\w+): \{ feature: '([^']+)', title: '([^']+)', body: ('[^']*'|"[^"]*") \},$''',
+      multiLine: true,
+    );
+    final server = {
+      for (final m in entry.allMatches(catalog))
+        m[1]!: (m[2]!, m[3]!, m[4]!.substring(1, m[4]!.length - 1)),
+    };
+    expect(
+      server.keys,
+      unorderedEquals(PartnerNotice.values.map((n) => n.name)),
+    );
+    for (final n in PartnerNotice.values) {
+      expect(server[n.name], (n.feature, n.title, n.body), reason: n.name);
+    }
+  });
 }

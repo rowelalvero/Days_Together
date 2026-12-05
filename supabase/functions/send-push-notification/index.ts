@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.177.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.8"
 import { isWithinQuietHours } from "./quiet_hours.ts"
 import { createAccessTokenCache, isStaleTokenResponse } from "./fcm.ts"
+import { MAX_REQUEST_BYTES, RATE_LIMIT, RATE_WINDOW, resolveNotification } from "./notices.ts"
 
 const FIREBASE_SERVICE_ACCOUNT = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -40,7 +41,25 @@ serve(async (req) => {
     }
 
     const sender_id = authData.user.id;
-    const { sender_id: claimedSenderId, title, body, feature, item_id, data } = await req.json();
+
+    // Bounded before parsing (audit F-10): a request only names a notice.
+    const raw = await req.text();
+    if (new TextEncoder().encode(raw).length > MAX_REQUEST_BYTES) {
+      return new Response(JSON.stringify({ error: "Request too large" }), {
+        status: 413,
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+      });
+    }
+    let request: any;
+    try {
+      request = JSON.parse(raw);
+    } catch (_) {
+      return new Response(JSON.stringify({ error: "Invalid JSON" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+      });
+    }
+    const claimedSenderId = request?.sender_id;
 
     // Older app versions send sender_id. Accept it only when it agrees with
     // the authenticated user; a body field must never select the sender.
@@ -51,11 +70,35 @@ serve(async (req) => {
       });
     }
 
-    if (typeof title !== 'string' || !title.trim() || typeof body !== 'string' || !body.trim()) {
-      return new Response(JSON.stringify({ error: "Missing parameters" }), {
+    // The text comes from the server's catalog, never from the request
+    // (audit F-09): what a client sends as title, body or data is ignored.
+    const resolved = resolveNotification(request);
+    if (!resolved.ok) {
+      return new Response(JSON.stringify({ error: resolved.error }), {
         status: 400,
         headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
       });
+    }
+    const { title, body, feature } = resolved.notice;
+    const item_id = resolved.itemId;
+
+    // At most RATE_LIMIT notifications per user per RATE_WINDOW (audit
+    // F-10). Counted per verified sender, before any other work.
+    const { error: quotaErr } = await supabase.rpc('consume_write_quota_for', {
+      p_user_id: sender_id,
+      p_bucket: 'push',
+      p_limit: RATE_LIMIT,
+      p_window: RATE_WINDOW,
+    });
+    if (quotaErr) {
+      if (quotaErr.code === 'RL429') {
+        const retryAfter = /^\d+$/.test(quotaErr.hint ?? '') ? quotaErr.hint! : '60';
+        return new Response(JSON.stringify({ error: "Too many notifications" }), {
+          status: 429,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Retry-After": retryAfter }
+        });
+      }
+      throw new Error(`rate limit check failed: ${quotaErr.message}`);
     }
 
     // 1. Get the sender's couple_id
@@ -104,7 +147,7 @@ serve(async (req) => {
       }
 
       // Check Feature Specific Toggle
-      if (feature) {
+      {
         const prefKey = `${feature}_enabled`;
         if (Object.prototype.hasOwnProperty.call(prefs, prefKey) && !prefs[prefKey]) {
           return new Response(JSON.stringify({ success: true, message: `Notification for feature ${feature} is disabled, skipped` }), {
@@ -150,21 +193,14 @@ serve(async (req) => {
     // 6. Standardize Payload Data
     const fcmData: Record<string, string> = {
       click_action: "FLUTTER_NOTIFICATION_CLICK",
-      notification_type: feature || "general",
+      notification_type: feature,
       sender_id: sender_id,
       couple_id: sender.couple_id,
-      feature: feature || "general",
+      feature: feature,
       item_id: item_id || "",
       timestamp: new Date().toISOString(),
-      deep_link: feature ? `app://days_together/${feature}` : "",
+      deep_link: `app://days_together/${feature}`,
     };
-
-    if (data && typeof data === 'object' && !Array.isArray(data)) {
-      const reserved = new Set(Object.keys(fcmData));
-      for (const [key, val] of Object.entries(data)) {
-        if (!reserved.has(key)) fcmData[key] = String(val);
-      }
-    }
 
     // 7. Send FCM alerts, to every device at once.
     const outcomes = await Promise.all(tokens.map(async (token) => {

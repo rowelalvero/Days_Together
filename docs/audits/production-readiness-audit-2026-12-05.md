@@ -182,6 +182,14 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Evidence:** `supabase/functions/send-push-notification/index.ts` authenticates the caller and derives the sender and recipient on the server (good), but passes client `title`, `body` and `data` through unbounded, with no per-user rate limit.
 - **Impact:** a partner or a stolen token can flood the other partner with arbitrary text; the cost scales with calls.
 - **Fix:** cap the lengths, and reuse `consume_write_quota` (once it's in the repo, F-02) at e.g. 30 per minute per user.
+- **Status (2026-12-06): fixed and live in production.** Migration `20261206120000` is applied and recorded, and `send-push-notification` v6 is deployed with `verify_jwt` still on. The production schema fingerprint matches the repo in all ten categories.
+  - **Size.** Requests over 4 KB are refused (413) before parsing.
+  - **Text.** The function picks the text itself from `notices.ts`, mirroring the app's `PartnerNotice`; a Dart test keeps the two equal. It ignores the request's title, body and `data`. An unknown notice or feature is refused (400), and `item_id` must be a short id. Older builds still get a notification, with their feature's generic text, so this also closes the F-09 residual: no client, old or modified, can put text on the partner's lock screen.
+  - **Rate limit.** Each sender gets at most 30 a minute, and the 31st gets 429 with `Retry-After`. This uses a new `consume_write_quota_for(user, …)` that only the service role can call. `consume_write_quota` itself counts against `auth.uid()`, which is null under the function's service role, so it would never limit anything there.
+  - **Verified.** pgTAP `018_push_rate_limit.sql` (9) and Node `notices.test.mjs` (5) pass. Against the served function with two real users:
+    - Oversized, unknown, free-text, bad-id and forged-sender requests are refused.
+    - 30 sends pass, mixing new and old request shapes; the 31st gets 429 with `Retry-After`.
+    - The partner's own quota is untouched.
 
 ### F-11 — The push token survives a server-side sign-out
 - **Severity:** 🟡 Moderate · **Status:** CONFIRMED (STATIC)
