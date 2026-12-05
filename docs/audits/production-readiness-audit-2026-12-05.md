@@ -170,6 +170,16 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Severity:** 🟡 Moderate · **Status:** partly CONFIRMED
 - **Evidence:** the production advisor reports **leaked password protection disabled** (CONFIRMED). The repo's `supabase/config.toml` uses CLI defaults (`minimum_password_length = 6`, `enable_confirmations = false`, `secure_password_change = false`); the production values for these live in the dashboard and are UNVERIFIED.
 - **Fix:** enable leaked-password protection; a minimum length of 8 or more; email confirmation; secure password change. Record the intended production auth settings in the repo.
+- **Status (2026-12-06): fixed in the repo; the dashboard settings are a manual step.**
+  - **Recorded.** The intended production auth settings are in `docs/security/manual-actions.md` §13: length 8, leaked-password protection, email confirmation, secure password change, and secure email change. No migration or MCP tool can set them.
+  - **Local config.** `supabase/config.toml` now uses `minimum_password_length = 8` and `secure_password_change = true`. Email confirmation stays off locally only so e2e sign-ups get a session; that is documented in the file.
+  - **App.**
+    - Signing up and resetting a password require 8+ characters (`password_policy.dart`). Signing in does not, so accounts with older 6-character passwords keep working.
+    - `authErrorMessage` names a breached password (`weak_password` with reason `pwned`) and a change that needs a recent sign-in (`reauthentication_needed`).
+  - **Verified.**
+    - `test/password_policy_test.dart` (6).
+    - The local auth server, restarted with the new config, refuses a 7-character sign-up with `weak_password` (reason `length`).
+    - pgTAP 440, e2e 10 and the full Flutter suite (1019) pass.
 
 ### F-09 — Notification previews carry private content
 - **Severity:** 🟡 Moderate · **Status:** CONFIRMED (STATIC)

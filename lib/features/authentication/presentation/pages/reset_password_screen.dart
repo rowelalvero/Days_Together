@@ -5,6 +5,7 @@ import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/authentication/presentation/widgets/auth_input_decoration.dart';
 import 'package:days_together/features/authentication/presentation/widgets/auth_page_frame.dart';
+import 'package:days_together/features/authentication/presentation/widgets/password_policy.dart';
 import 'package:days_together/features/authentication/presentation/widgets/primary_action_button.dart';
 import 'package:days_together/features/relationship/session_controller.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
@@ -101,15 +102,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                   theme: theme,
                   suffixIcon: visibility(),
                 ),
-                validator: (val) {
-                  if (val == null || val.isEmpty) {
-                    return 'Please enter a new password';
-                  }
-                  if (val.length < 6) {
-                    return 'Password must be at least 6 characters';
-                  }
-                  return null;
-                },
+                validator: (val) => validateNewPassword(
+                  val,
+                  emptyMessage: 'Please enter a new password',
+                ),
               ),
               const SizedBox(height: 16),
               TextFormField(

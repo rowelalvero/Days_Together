@@ -3,6 +3,7 @@ import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/authentication/presentation/widgets/auth_input_decoration.dart';
+import 'package:days_together/features/authentication/presentation/widgets/password_policy.dart';
 
 /// The email/password/(sign-up only) confirm-password fields on
 /// [AuthScreen], including their validators. Extracted from the screen's
@@ -89,13 +90,10 @@ class AuthFormFields extends StatelessWidget {
             ),
           ),
           validator: (val) {
-            if (val == null || val.isEmpty) {
-              return 'Please enter a password';
-            }
-            if (val.length < 6) {
-              return 'Password must be at least 6 characters';
-            }
-            return null;
+            if (isSignUp) return validateNewPassword(val);
+            return val == null || val.isEmpty
+                ? 'Please enter a password'
+                : null;
           },
         ),
         if (isSignUp) ...[

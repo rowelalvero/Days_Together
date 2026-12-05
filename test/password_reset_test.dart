@@ -153,7 +153,7 @@ void main() {
       await tester.tap(find.text('Save password'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Password must be at least 6 characters'),
+        find.text('Password must be at least 8 characters'),
         findsOneWidget,
       );
 

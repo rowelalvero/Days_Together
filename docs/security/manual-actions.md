@@ -221,3 +221,36 @@ The app links to `https://rowelalvero.github.io/Days_Together/privacy-policy/`
 4. **Before anything changes what the app stores or who sees it**, update the
    policy first. `test/privacy_policy_test.dart` checks its key statements.
 
+
+## 13. Auth settings on the hosted project (audit F-08) — NOT DONE
+
+These are dashboard settings: no migration or API call this repo makes can
+set them. This section is the record of what production should use.
+`supabase/config.toml` keeps the same values locally, except email
+confirmation (see the table).
+
+| Setting | Dashboard location | Production value | Local `config.toml` |
+|---|---|---|---|
+| Minimum password length | Authentication → Sign In / Providers → Email | **8** | `minimum_password_length = 8` |
+| Leaked password protection (HaveIBeenPwned) | Authentication → Sign In / Providers → Email (Pro plan) | **On** | not available locally |
+| Confirm email | Authentication → Sign In / Providers → Email | **On** | off, so e2e sign-ups get a session straight away |
+| Secure password change | Authentication → Sign In / Providers → Email | **On** | `secure_password_change = true` |
+| Secure email change (both addresses confirm) | Authentication → Sign In / Providers → Email | **On** | `double_confirm_changes = true` |
+
+1. **Configure SMTP first** (section 10, step 2). With "Confirm email" on and
+   no working email, nobody can finish signing up.
+2. **Set the values above.** The app already handles each of them:
+   - It requires 8+ characters when signing up or resetting a password, and
+     still lets accounts with older 6-character passwords sign in.
+   - A breached password gets "That password has appeared in a data breach".
+   - After sign-up with confirmation on, it shows "Verification link sent".
+   - A password change that needs a recent sign-in asks you to sign in again.
+     The reset link counts as a fresh sign-in.
+3. **Check the result.** The Supabase security advisor should no longer
+   report "Leaked password protection disabled". Then sign up on a phone with
+   a 7-character password, which is refused, and with `password123`, which is
+   refused as breached.
+
+Leaked-password protection is checked by Supabase against HaveIBeenPwned using
+only the first five characters of the password's SHA-1 hash (k-anonymity), so
+no password or account detail leaves Supabase.

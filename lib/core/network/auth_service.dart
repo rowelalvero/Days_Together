@@ -25,7 +25,17 @@ String authErrorMessage(Object error) {
       case 'email_exists':
         return 'An account with this email already exists. Try logging in.';
       case 'weak_password':
-        return 'Please choose a stronger password.';
+        // The server also refuses passwords seen in data breaches (audit
+        // F-08), so the length the form checks is not the only reason.
+        if (error is AuthWeakPasswordException &&
+            error.reasons.contains('pwned')) {
+          return 'That password has appeared in a data breach. '
+              'Please choose a different one.';
+        }
+        return 'Please choose a stronger password: at least 8 characters.';
+      case 'reauthentication_needed':
+      case 'reauthentication_not_valid':
+        return 'For your security, sign in again before changing your password.';
       case 'same_password':
         return "That's your current password. Please choose a new one.";
       case 'over_request_rate_limit':
