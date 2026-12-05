@@ -65,7 +65,7 @@ class PartnerInvitePrompt extends StatelessWidget {
           'Waiting for your partner',
           style: AppTypography.body(
             fontSize: 15,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w500,
             color: theme.textColor,
           ),
         ),

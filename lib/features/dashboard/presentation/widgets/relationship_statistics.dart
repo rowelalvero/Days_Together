@@ -37,191 +37,88 @@ class RelationshipStatistics extends ConsumerWidget {
     final timelineYears = (daysDiff / 365.25).toStringAsFixed(1);
 
     final stats = [
-      _StatItem(
-        label: 'Total Memories',
-        value: '$totalMemories',
-        color: const Color(0xFFEC4899), // Pink
-      ),
-      _StatItem(
-        label: 'Total Photos',
-        value: '$totalPhotos',
-        color: const Color(0xFF8B5CF6), // Purple
-      ),
-      _StatItem(
-        label: 'Timeline Years',
-        value: timelineYears,
-        color: const Color(0xFFF59E0B), // Yellow/Amber
-      ),
-      _StatItem(
-        label: 'Bucket Completed',
-        value: bucketStats,
-        color: const Color(0xFF10B981), // Green
-      ),
-      _StatItem(
-        label: 'Capsules',
-        value: '$totalCapsules',
-        color: const Color(0xFF06B6D4), // Cyan
-      ),
-      _StatItem(
-        label: 'Shared Notes',
-        value: '$totalNotes',
-        color: const Color(0xFFEF4444), // Red
-      ),
+      _StatItem(label: 'Memories', value: '$totalMemories'),
+      _StatItem(label: 'Photos', value: '$totalPhotos'),
+      _StatItem(label: 'Years together', value: timelineYears),
+      _StatItem(label: 'Bucket list done', value: bucketStats),
+      _StatItem(label: 'Time capsules', value: '$totalCapsules'),
+      _StatItem(label: 'Scrapbook pages', value: '$totalNotes'),
     ];
 
+    final figureStyle = AppTypography.bodyMono(
+      fontSize: 24,
+      fontWeight: FontWeight.w400,
+      color: theme.textColor,
+    ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+    Widget figure(_StatItem item) {
+      final numeric = double.tryParse(item.value);
+      final text = numeric == null
+          ? Text(item.value, style: figureStyle)
+          // One count-up for the whole card, on the shared curve.
+          : TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: numeric),
+              duration: const Duration(milliseconds: 900),
+              curve: LoveStoryMotion.easeOut,
+              builder: (context, value, _) => Text(
+                item.value.contains('.')
+                    ? value.toStringAsFixed(1)
+                    : value.toInt().toString(),
+                style: figureStyle,
+              ),
+            );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          text,
+          const SizedBox(height: 4),
+          Text(
+            item.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.caption(
+              fontSize: 12,
+              color: theme.secondaryTextColor,
+            ),
+          ),
+        ],
+      );
+    }
+
+    final hairline = theme.textColor.withValues(alpha: 0.08);
+    final rows = <Widget>[];
+    for (var i = 0; i < stats.length; i += 2) {
+      rows.add(
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            border: i == 0 ? null : Border(top: BorderSide(color: hairline)),
+          ),
+          child: Row(
+            children: [
+              Expanded(child: figure(stats[i])),
+              const SizedBox(width: 16),
+              Expanded(child: figure(stats[i + 1])),
+            ],
+          ),
+        ),
+      );
+    }
+
     return GlassContainer(
-      padding: const EdgeInsets.all(20),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
       borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 4.0),
-                child: Icon(
-                  Icons.show_chart_rounded,
-                  color: theme.accentColor,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Synced Relationship',
-                      style: AppTypography.body(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: theme.textColor,
-                        height: 1.2,
-                      ),
-                    ),
-                    Text(
-                      'Statistics',
-                      style: AppTypography.body(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: theme.textColor,
-                        height: 1.2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    'Together in numbers',
-                    style: AppTypography.caption(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: theme.secondaryTextColor,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '100%',
-                    style: AppTypography.caption(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: theme.secondaryTextColor,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+          Text(
+            'Together in numbers',
+            style: AppTypography.title(fontSize: 16, color: theme.textColor),
           ),
-          const SizedBox(height: 20),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              childAspectRatio: 1.6,
-            ),
-            itemCount: stats.length,
-            itemBuilder: (context, index) {
-              final item = stats[index];
-              final numericValue = double.tryParse(item.value);
-              return Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.textColor.withValues(alpha: 0.03),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: theme.textColor.withValues(alpha: 0.04),
-                    width: 1,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (numericValue != null)
-                      TweenAnimationBuilder<double>(
-                        tween: Tween<double>(begin: 0, end: numericValue),
-                        duration: Duration(milliseconds: 900 + index * 100),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, value, _) {
-                          final display = item.value.contains('.')
-                              ? value.toStringAsFixed(1)
-                              : value.toInt().toString();
-                          return Text(
-                            display,
-                            style: AppTypography.body(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w600,
-                              color: item.color,
-                            ),
-                          );
-                        },
-                      )
-                    else
-                      TweenAnimationBuilder<double>(
-                        tween: Tween<double>(begin: 0, end: 1),
-                        duration: Duration(milliseconds: 600 + index * 100),
-                        curve: Curves.easeIn,
-                        builder: (context, value, _) {
-                          return Opacity(
-                            opacity: value,
-                            child: Text(
-                              item.value,
-                              style: AppTypography.body(
-                                fontSize: 26,
-                                fontWeight: FontWeight.w600,
-                                color: item.color,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.label,
-                      style: AppTypography.caption(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: theme.secondaryTextColor,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
+          const SizedBox(height: 4),
+          ...rows,
         ],
       ),
     );
@@ -231,11 +128,6 @@ class RelationshipStatistics extends ConsumerWidget {
 class _StatItem {
   final String label;
   final String value;
-  final Color color;
 
-  const _StatItem({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
+  const _StatItem({required this.label, required this.value});
 }

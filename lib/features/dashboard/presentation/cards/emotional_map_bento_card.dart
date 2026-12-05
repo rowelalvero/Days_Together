@@ -7,11 +7,12 @@ import 'package:days_together/app/router/route_names.dart';
 import 'package:days_together/features/relationship/session_controller.dart';
 import 'package:days_together/features/mood/daily_mood_controller.dart';
 import 'package:days_together/features/mood/daily_mood_state.dart';
-import 'package:days_together/shared/widgets/glass_container.dart';
+import 'package:days_together/features/dashboard/presentation/widgets/dashboard_parts.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 
-/// Bento card for the Emotional Wave Map / Mood Trend analysis on the dashboard.
+/// Dashboard card for the week's moods: both partners' scores as two lines,
+/// yours in the accent. The one chart on the dashboard.
 class EmotionalMapBentoCard extends StatelessWidget {
   final LoveStoryTheme theme;
 
@@ -24,166 +25,42 @@ class EmotionalMapBentoCard extends StatelessWidget {
         final dailyMood = ref.watch(dailyMoodControllerProvider);
         final isPaired = ref.watch(sessionControllerProvider).isPaired;
 
-        return MergeSemantics(
-          child: Semantics(
-            button: true,
-            child: InkWell(
-              onTap: () => context.push(Routes.loveMeter),
-              borderRadius: BorderRadius.circular(16),
-              child: GlassContainer(
-                padding: const EdgeInsets.all(20),
-                borderRadius: 16,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: theme.accentColor.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            'Mood trend',
-                            style: AppTypography.cardCategory(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: theme.accentTextColor,
-                            ),
-                          ),
-                        ),
-                        Container(
-                          width: 26,
-                          height: 26,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: theme.accentColor.withValues(alpha: 0.3),
-                              width: 1,
-                            ),
-                          ),
-                          child: Center(
-                            child: Icon(
-                              Icons.trending_up_rounded,
-                              color: theme.accentColor,
-                              size: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Emotional Wave Map',
-                          style: AppTypography.title(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: theme.textColor,
-                          ),
-                        ),
-                        if (isPaired)
-                          Row(
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: theme.accentColor,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'You',
-                                style: AppTypography.caption(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: theme.secondaryTextColor,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: theme.textColor.withValues(alpha: 0.2),
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Partner',
-                                style: AppTypography.caption(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: theme.secondaryTextColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: theme.textColor.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: _buildEmotionalMapContent(context, dailyMood),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '30-Day Trend Analysis',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.captionMono(
-                              fontSize: 11,
-                              color: theme.secondaryTextColor,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Row(
-                          children: [
-                            Text(
-                              'View Mood Map',
-                              style: AppTypography.button(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: theme.accentTextColor,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 9,
-                              color: theme.accentColor,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
+        return DashboardCard(
+          onTap: () => context.push(Routes.loveMeter),
+          header: DashboardCardHeader(
+            icon: Icons.show_chart_rounded,
+            title: 'Mood, last 7 days',
+            theme: theme,
+            trailing: isPaired ? _legend() : null,
           ),
+          child: _buildEmotionalMapContent(context, dailyMood),
         );
       },
+    );
+  }
+
+  Widget _legend() {
+    Widget key(Color color, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 8, height: 2, color: color),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: AppTypography.caption(
+            fontSize: 12,
+            color: theme.secondaryTextColor,
+          ),
+        ),
+      ],
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        key(theme.accentColor, 'You'),
+        const SizedBox(width: 12),
+        key(theme.textColor.withValues(alpha: 0.35), 'Partner'),
+      ],
     );
   }
 
@@ -203,9 +80,9 @@ class EmotionalMapBentoCard extends StatelessWidget {
           'Log your mood for a few days to see your emotional map',
           textAlign: TextAlign.center,
           style: AppTypography.caption(
-            fontSize: 11,
+            fontSize: 12,
             color: theme.secondaryTextColor,
-          ).copyWith(fontStyle: FontStyle.italic),
+          ),
         ),
       );
     }
@@ -247,7 +124,7 @@ class EmotionalMapBentoCard extends StatelessWidget {
               drawVerticalLine: false,
               getDrawingHorizontalLine: (value) {
                 return FlLine(
-                  color: theme.textColor.withValues(alpha: 0.05),
+                  color: theme.textColor.withValues(alpha: 0.06),
                   strokeWidth: 1,
                 );
               },
@@ -352,8 +229,8 @@ class EmotionalMapBentoCard extends StatelessWidget {
                         color: isUser
                             ? theme.accentTextColor
                             : theme.textColor.withValues(alpha: 0.7),
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
                       ),
                     );
                   }).toList();
@@ -366,58 +243,36 @@ class EmotionalMapBentoCard extends StatelessWidget {
                   spots: userSpots,
                   isCurved: true,
                   color: theme.accentColor,
-                  barWidth: 3,
+                  barWidth: 2.5,
                   isStrokeCapRound: true,
                   dotData: FlDotData(
                     show: true,
                     getDotPainter: (spot, percent, barData, index) =>
                         FlDotCirclePainter(
-                          radius: 3.5,
+                          radius: 3,
                           color: theme.accentColor,
-                          strokeWidth: 1.0,
-                          strokeColor: Colors.white,
+                          strokeWidth: 0,
                         ),
                   ),
-                  belowBarData: BarAreaData(
-                    show: true,
-                    gradient: LinearGradient(
-                      colors: [
-                        theme.accentColor.withValues(alpha: 0.15),
-                        theme.accentColor.withValues(alpha: 0.0),
-                      ],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ),
-                  ),
+                  belowBarData: BarAreaData(show: false),
                 ),
               if (partnerSpots.isNotEmpty)
                 LineChartBarData(
                   spots: partnerSpots,
                   isCurved: true,
-                  color: theme.textColor.withValues(alpha: 0.2),
-                  barWidth: 3,
+                  color: theme.textColor.withValues(alpha: 0.35),
+                  barWidth: 2,
                   isStrokeCapRound: true,
                   dotData: FlDotData(
                     show: true,
                     getDotPainter: (spot, percent, barData, index) =>
                         FlDotCirclePainter(
-                          radius: 3.5,
-                          color: theme.textColor.withValues(alpha: 0.3),
-                          strokeWidth: 1.0,
-                          strokeColor: Colors.white,
+                          radius: 3,
+                          color: theme.textColor.withValues(alpha: 0.35),
+                          strokeWidth: 0,
                         ),
                   ),
-                  belowBarData: BarAreaData(
-                    show: true,
-                    gradient: LinearGradient(
-                      colors: [
-                        theme.textColor.withValues(alpha: 0.05),
-                        theme.textColor.withValues(alpha: 0.0),
-                      ],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ),
-                  ),
+                  belowBarData: BarAreaData(show: false),
                 ),
             ],
           ),

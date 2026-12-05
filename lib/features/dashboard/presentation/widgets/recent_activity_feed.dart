@@ -177,7 +177,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'The selected item no longer exists. Opening section...',
+            'That item no longer exists, opening the section instead',
           ),
           duration: Duration(seconds: 2),
         ),
@@ -300,7 +300,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Local Activity Timeline',
+                'Saved on this phone',
                 style: AppTypography.caption(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
@@ -326,33 +326,12 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: theme.accentColor,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'Recent activity',
-              style: AppTypography.title(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: theme.textColor,
-              ),
-            ),
-          ],
-        ),
         Text(
-          'Timeline',
-          style: AppTypography.caption(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: theme.secondaryTextColor,
+          'Recent activity',
+          style: AppTypography.title(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: theme.textColor,
           ),
         ),
       ],
@@ -449,7 +428,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
                                       activity.title,
                                       style: AppTypography.body(
                                         fontSize: 13,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w500,
                                         color: theme.textColor,
                                       ),
                                       maxLines: 1,

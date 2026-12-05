@@ -96,10 +96,10 @@ class _MilestoneCardState extends State<MilestoneCard> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Next Milestone',
+                  'Next milestone',
                   style: AppTypography.bodyLarge(
                     fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w500,
                     color: widget.theme.textColor.withValues(alpha: 0.95),
                   ),
                 ),
@@ -136,7 +136,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
 
     final milestoneHeadingText = isAnniversary
         ? milestone.title
-        : '${NumberFormat('#,###').format(targetDays)} Days Together';
+        : '${NumberFormat('#,###').format(targetDays)} days together';
 
     // Show up to 3 segments in the selector capsule
     final visibleSegmentCount = milestones.length < 3 ? milestones.length : 3;
@@ -186,10 +186,10 @@ class _MilestoneCardState extends State<MilestoneCard> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Next Milestone',
+                    'Next milestone',
                     style: AppTypography.bodyLarge(
                       fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       color: widget.theme.textColor.withValues(alpha: 0.95),
                     ),
                   ),
@@ -240,7 +240,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                               '$target',
                               style: AppTypography.button(
                                 fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w500,
                                 color: isSelected
                                     ? widget.theme.textColor
                                     : widget.theme.secondaryTextColor,
@@ -269,7 +269,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                       milestoneHeadingText,
                       style: AppTypography.heading(
                         fontSize: 20,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w500,
                         color: widget.theme.textColor,
                       ),
                       maxLines: 1,
@@ -314,7 +314,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                                 NumberFormat('#,###').format(value.toInt()),
                                 style: AppTypography.heading(
                                   fontSize: 24,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w500,
                                   color: widget.theme.textColor.withValues(
                                     alpha: 0.9,
                                   ),
@@ -388,7 +388,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                             '${value.toInt()}%',
                             style: AppTypography.body(
                               fontSize: 15,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w500,
                               color: isCompleted
                                   ? const Color(0xFF10B981)
                                   : const Color(0xFFF43F5E),
@@ -400,7 +400,7 @@ class _MilestoneCardState extends State<MilestoneCard> {
                         'Done',
                         style: AppTypography.body(
                           fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                           color: widget.theme.secondaryTextColor,
                         ),
                       ),

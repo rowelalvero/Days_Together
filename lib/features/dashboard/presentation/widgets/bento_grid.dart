@@ -7,10 +7,13 @@ import 'package:days_together/features/dashboard/presentation/cards/emotional_ma
 import 'package:days_together/features/dashboard/presentation/cards/love_chat_bento_card.dart';
 import 'package:days_together/features/dashboard/presentation/cards/shared_calendar_bento_card.dart';
 import 'package:days_together/features/dashboard/presentation/cards/time_capsule_bento_card.dart';
+import 'package:days_together/features/dashboard/presentation/widgets/dashboard_parts.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 
-/// Bento Grid dashboard layout orchestrator.
-/// Arranges responsive cards for all core couple experiences.
+/// The dashboard's feature section. Features that show content (the latest
+/// scrapbook page, today's moods, the mood chart) are cards; features that
+/// summarise in a line are rows grouped on one surface. The order is the
+/// order the dashboard has always had.
 class BentoGrid extends StatelessWidget {
   final LoveStoryTheme theme;
 
@@ -22,19 +25,24 @@ class BentoGrid extends StatelessWidget {
       children: [
         DoodleNotesBentoCard(theme: theme),
         const SizedBox(height: 12),
-        SharedCalendarBentoCard(theme: theme),
+        DashboardRowGroup(
+          theme: theme,
+          children: [SharedCalendarBentoCard(theme: theme)],
+        ),
         const SizedBox(height: 12),
         DailyMoodBentoCard(theme: theme),
         const SizedBox(height: 12),
         EmotionalMapBentoCard(theme: theme),
         const SizedBox(height: 12),
-        DailySyncBentoCard(theme: theme),
-        const SizedBox(height: 12),
-        BucketListBentoCard(theme: theme),
-        const SizedBox(height: 12),
-        TimeCapsuleBentoCard(theme: theme),
-        const SizedBox(height: 12),
-        LoveChatBentoCard(theme: theme),
+        DashboardRowGroup(
+          theme: theme,
+          children: [
+            DailySyncBentoCard(theme: theme),
+            BucketListBentoCard(theme: theme),
+            TimeCapsuleBentoCard(theme: theme),
+            LoveChatBentoCard(theme: theme),
+          ],
+        ),
       ],
     );
   }

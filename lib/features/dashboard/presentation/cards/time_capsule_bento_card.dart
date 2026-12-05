@@ -1,14 +1,15 @@
 import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:days_together/app/router/route_names.dart';
-import 'package:days_together/features/love_studio/time_capsule_controller.dart';
-import 'package:days_together/shared/widgets/glass_container.dart';
-import 'package:days_together/app/theme/app_typography.dart';
-import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:intl/intl.dart';
 
-/// Bento card for the Time Capsule / Future Letters on the dashboard.
-/// Displays sealed lockbox countdown and unlock date alerts.
+import 'package:days_together/app/router/route_names.dart';
+import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/features/dashboard/presentation/widgets/dashboard_parts.dart';
+import 'package:days_together/features/love_studio/time_capsule_controller.dart';
+
+/// Dashboard row for time capsules: when the next sealed letter opens, and
+/// how many are sealed.
 class TimeCapsuleBentoCard extends StatelessWidget {
   final LoveStoryTheme theme;
 
@@ -18,235 +19,40 @@ class TimeCapsuleBentoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer(
       builder: (context, ref, child) {
-        final lockedCapsules = ref
-            .watch(timeCapsuleControllerProvider)
-            .lockedCapsules;
-        final hasCapsules = lockedCapsules.isNotEmpty;
+        final sealed = ref.watch(timeCapsuleControllerProvider).lockedCapsules;
 
-        final latestLockedMessage = hasCapsules
-            ? lockedCapsules.first.message
-            : 'No sealed capsules yet';
-
-        final openDate = hasCapsules ? lockedCapsules.first.openDate : null;
-
-        String countdownText = '--d --h --m';
-        if (openDate != null) {
-          final duration = openDate.difference(DateTime.now());
-          if (duration.isNegative) {
-            countdownText = 'Ready to open';
+        final String detail;
+        if (sealed.isEmpty) {
+          detail = 'Seal a letter today and choose the day it opens';
+        } else {
+          final openDate = sealed.first.openDate.toLocal();
+          final now = DateTime.now();
+          // Calendar days, like the calendar row: elapsed hours truncated
+          // to whole days read one short ("in 6 days" for a week out).
+          final daysLeft = DateTime(
+            openDate.year,
+            openDate.month,
+            openDate.day,
+          ).difference(DateTime(now.year, now.month, now.day)).inDays;
+          final date = DateFormat('d MMM yyyy').format(openDate);
+          if (!openDate.isAfter(now)) {
+            detail = 'Ready to open';
+          } else if (daysLeft == 0) {
+            detail = 'Next opens today';
+          } else if (daysLeft == 1) {
+            detail = 'Next opens tomorrow, $date';
           } else {
-            final days = duration.inDays;
-            final hours = duration.inHours % 24;
-            final minutes = duration.inMinutes % 60;
-            countdownText = '${days}d ${hours}h ${minutes}m';
+            detail = 'Next opens $date, in $daysLeft days';
           }
         }
 
-        final sealedCount = lockedCapsules.length;
-
-        return MergeSemantics(
-          child: Semantics(
-            button: true,
-            child: InkWell(
-              onTap: () => context.push(Routes.timeCapsule),
-              borderRadius: BorderRadius.circular(16),
-              child: GlassContainer(
-                padding: const EdgeInsets.all(20),
-                borderRadius: 16,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: theme.accentColor.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            'Time capsules',
-                            style: AppTypography.cardCategory(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: theme.accentTextColor,
-                            ),
-                          ),
-                        ),
-                        Container(
-                          width: 26,
-                          height: 26,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: theme.accentColor.withValues(alpha: 0.3),
-                              width: 1,
-                            ),
-                          ),
-                          child: Center(
-                            child: Icon(
-                              Icons.hourglass_empty_rounded,
-                              color: theme.accentColor,
-                              size: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Time Capsules',
-                      style: AppTypography.title(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: theme.textColor,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: theme.textColor.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: !hasCapsules
-                          ? Container(
-                              height: 100,
-                              alignment: Alignment.center,
-                              child: Text(
-                                'Write a letter to your future selves. Seal it today, and unlock a beautiful memory later! ✉️',
-                                textAlign: TextAlign.center,
-                                style: AppTypography.bodyMedium(
-                                  fontSize: 12,
-                                  color: theme.textColor.withValues(alpha: 0.7),
-                                  height: 1.4,
-                                ),
-                              ),
-                            )
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        latestLockedMessage,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.heading(
-                                          fontSize: 13.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: theme.textColor,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: theme.accentColor.withValues(
-                                          alpha: 0.1,
-                                        ),
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: Text(
-                                        'Sealed',
-                                        style: AppTypography.bodyMono(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
-                                          color: theme.accentTextColor,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 12),
-                                Container(
-                                  height: 1,
-                                  color: theme.textColor.withValues(
-                                    alpha: 0.05,
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Icon(
-                                          Icons.access_time_rounded,
-                                          color: theme.accentColor,
-                                          size: 14,
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Text(
-                                          'REMAINING:',
-                                          style: AppTypography.captionMono(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            color: theme.secondaryTextColor,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    Text(
-                                      countdownText,
-                                      style: AppTypography.bodyMono(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: theme.accentTextColor,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '$sealedCount Sealed Lockboxes',
-                          style: AppTypography.button(
-                            fontSize: 11,
-                            color: theme.secondaryTextColor,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            Text(
-                              'Launch Capsule',
-                              style: AppTypography.button(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: theme.accentTextColor,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 9,
-                              color: theme.accentColor,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        return DashboardRow(
+          icon: Icons.mark_email_unread_outlined,
+          title: 'Time capsules',
+          detail: detail,
+          meta: sealed.isEmpty ? null : '${sealed.length} sealed',
+          theme: theme,
+          onTap: () => context.push(Routes.timeCapsule),
         );
       },
     );

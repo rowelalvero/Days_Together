@@ -31,25 +31,24 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
     with TickerProviderStateMixin {
   late AnimationController _heartController;
   late AnimationController _celebrationController;
-  late AnimationController _pulseController;
 
   final List<String> _presetActivities = [
-    '☕ Making coffee...',
-    '💻 Working hard...',
-    '🎮 Gaming session...',
-    '😴 Sleeping soundly...',
-    '📖 Reading a book...',
-    '🚗 Traveling...',
-    '🏋️ Working out...',
-    '🎵 Listening to music...',
-    '🍿 Watching movies...',
+    'Making coffee',
+    'Working',
+    'Gaming',
+    'Sleeping',
+    'Reading',
+    'Traveling',
+    'Working out',
+    'Listening to music',
+    'Watching a movie',
   ];
 
   final List<String> _successMessages = [
     'You both thought of each other',
-    'Love Tap completed.',
-    'Connection made.',
-    'Your hearts met today.',
+    'Love Tap completed',
+    'Connection made',
+    'Your hearts met today',
     'Linked in love',
     'Shared heartbeat captured',
   ];
@@ -72,24 +71,12 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
       vsync: this,
       duration: const Duration(seconds: 3),
     );
-
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _pulseController.repeatUnlessReducedMotion(context, reverse: true);
   }
 
   @override
   void dispose() {
     _heartController.dispose();
     _celebrationController.dispose();
-    _pulseController.dispose();
     super.dispose();
   }
 
@@ -143,10 +130,9 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Share what you're doing...",
+                  "What are you doing?",
                   style: AppTypography.title(
                     fontSize: 20,
-                    fontWeight: FontWeight.bold,
                     color: theme.textColor,
                   ),
                 ),
@@ -156,7 +142,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                   maxLength: 40,
                   style: AppTypography.body(color: theme.textColor),
                   decoration: InputDecoration(
-                    hintText: 'e.g. ☕ Making coffee...',
+                    hintText: 'e.g. Making coffee',
                     hintStyle: AppTypography.body(
                       color: theme.secondaryTextColor,
                     ),
@@ -231,9 +217,12 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: theme.accentColor,
-                        foregroundColor: Colors.white,
+                        // White on the light accents (Violet Dusk, Rose
+                        // Quartz) was unreadable on device; the theme's
+                        // on-accent colour is tuned for every preset.
+                        foregroundColor: theme.onAccentColor,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,
@@ -242,7 +231,10 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                       ),
                       child: Text(
                         'Update',
-                        style: AppTypography.body(fontWeight: FontWeight.bold),
+                        style: AppTypography.body(
+                          fontWeight: FontWeight.w500,
+                          color: theme.onAccentColor,
+                        ),
                       ),
                     ),
                   ],
@@ -272,7 +264,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
           copied: _codeCopied,
           onCopy: () => _copyCode(coupleCode!),
           onShare: () => Share.share(
-            'Connect with me on Days Together! Enter my connection code: $coupleCode to link our hearts 💕',
+            'Join me on Days Together with my connection code: $coupleCode',
           ),
         ),
       );
@@ -294,7 +286,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
     }
 
     return AnimatedBuilder(
-      animation: Listenable.merge([_celebrationController, _pulseController]),
+      animation: _celebrationController,
       builder: (context, child) {
         final celebrationVal = _celebrationController.value;
 
@@ -376,10 +368,9 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            profile.partnerName ?? 'Waiting for partner...',
-                            style: AppTypography.body(
+                            profile.partnerName ?? 'Your partner',
+                            style: AppTypography.title(
                               fontSize: 15,
-                              fontWeight: FontWeight.bold,
                               color: theme.textColor,
                             ),
                             maxLines: 1,
@@ -387,9 +378,9 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            isOnline ? 'Online • Just now' : 'Offline',
+                            isOnline ? 'Online' : 'Offline',
                             style: AppTypography.caption(
-                              fontSize: 11,
+                              fontSize: 12,
                               color: theme.secondaryTextColor,
                             ),
                           ),
@@ -409,8 +400,8 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: theme.textColor.withValues(alpha: 0.03),
-                    borderRadius: BorderRadius.circular(16),
+                    color: theme.textColor.withValues(alpha: 0.04),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     (partnerActivity == null || partnerActivity.trim().isEmpty)
@@ -418,11 +409,14 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                         : partnerActivity,
                     style: AppTypography.body(
                       fontSize: 13,
-                      color: theme.textColor.withValues(alpha: 0.8),
-                    ).copyWith(fontStyle: FontStyle.italic),
+                      color: theme.textColor,
+                    ),
                   ),
                 ),
-                const Divider(color: Colors.white10, height: 20),
+                Divider(
+                  color: theme.textColor.withValues(alpha: 0.08),
+                  height: 24,
+                ),
                 // Bottom Controls: Self Activity Editor & Streaks
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -453,7 +447,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                                 Text(
                                   (presence.yourActivity == null ||
                                           presence.yourActivity!.trim().isEmpty)
-                                      ? "Share what you're doing..."
+                                      ? "Share what you're doing"
                                       : presence.yourActivity!,
                                   style: AppTypography.caption(
                                     fontSize: 11,
@@ -487,7 +481,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                       Text(
                         'Tap to connect today',
                         style: AppTypography.caption(
-                          fontSize: 11,
+                          fontSize: 12,
                           color: theme.secondaryTextColor,
                         ),
                       ),
@@ -505,15 +499,10 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
                           horizontal: 14,
                           vertical: 6,
                         ),
-                        decoration: BoxDecoration(
-                          color: theme.accentColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
                         child: Text(
                           _successMessage,
                           style: AppTypography.caption(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
                             color: theme.accentTextColor,
                           ),
                         ),
@@ -568,14 +557,11 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
     }
 
     final celebrationVal = _celebrationController.value;
-    final pulseVal = _pulseController.value;
 
     Border? buttonBorder;
 
     if (currently.state == LoveTapState.mutual) {
-      final pulseColor = theme.accentColor.withValues(
-        alpha: 0.3 + 0.3 * sin(pulseVal * pi),
-      );
+      final pulseColor = theme.accentColor.withValues(alpha: 0.5);
       buttonBorder = Border.all(color: pulseColor);
     } else {
       buttonBorder = Border.all(color: theme.textColor.withValues(alpha: 0.04));
@@ -611,17 +597,6 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
             child: IgnorePointer(
               child: CustomPaint(
                 painter: FloatingHeartsPainter(
-                  progress: celebrationVal,
-                  accentColor: theme.accentColor,
-                ),
-              ),
-            ),
-          ),
-        if (celebrationVal > 0 && celebrationVal < 1.0)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: SparkleParticlesPainter(
                   progress: celebrationVal,
                   accentColor: theme.accentColor,
                 ),
@@ -678,53 +653,6 @@ class FloatingHeartsPainter extends CustomPainter {
     path.cubicTo(-12, 10, -6, 14, 0, 20);
     path.cubicTo(6, 14, 12, 10, 12, 4);
     path.cubicTo(12, -2, 6, -6, 0, 0);
-    path.close();
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
-}
-
-class SparkleParticlesPainter extends CustomPainter {
-  final double progress;
-  final Color accentColor;
-
-  SparkleParticlesPainter({required this.progress, required this.accentColor});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.amberAccent.withValues(
-        alpha: (1.0 - progress).clamp(0.0, 1.0),
-      )
-      ..style = PaintingStyle.fill;
-
-    final random = Random(
-      42,
-    ); // Seed to keep positions stable during frame repaints
-    for (int i = 0; i < 15; i++) {
-      final double angle = random.nextDouble() * pi * 2;
-      final double distance = (30 + random.nextDouble() * 120) * progress;
-      final double currentX = size.width * 0.5 + cos(angle) * distance;
-      final double currentY = size.height * 0.5 + sin(angle) * distance;
-
-      final double sparkleScale = (0.4 + 0.6 * sin(progress * pi));
-      canvas.save();
-      canvas.translate(currentX, currentY);
-      canvas.scale(sparkleScale);
-      _drawSparkle(canvas, paint);
-      canvas.restore();
-    }
-  }
-
-  void _drawSparkle(Canvas canvas, Paint paint) {
-    final path = Path();
-    path.moveTo(0, -8);
-    path.quadraticBezierTo(0, 0, 8, 0);
-    path.quadraticBezierTo(0, 0, 0, 8);
-    path.quadraticBezierTo(0, 0, -8, 0);
-    path.quadraticBezierTo(0, 0, 0, -8);
     path.close();
     canvas.drawPath(path, paint);
   }

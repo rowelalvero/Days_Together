@@ -176,7 +176,9 @@ void main() {
       }
     }
 
-    expect(tints, greaterThan(20));
+    // A floor so the scan can't pass on nothing; 18 after the dashboard's
+    // accent tag pills were removed (2026-12).
+    expect(tints, greaterThan(12));
     expect(
       violations,
       isEmpty,
@@ -202,7 +204,9 @@ void main() {
       }
     }
 
-    expect(loops, greaterThanOrEqualTo(5));
+    // A floor so the scan can't pass on nothing; 4 after the Love Tap
+    // button's breathing border was removed (2026-12).
+    expect(loops, greaterThanOrEqualTo(3));
     expect(
       violations,
       isEmpty,

@@ -8,7 +8,7 @@ import 'package:days_together/features/scrapbook/noteit_controller.dart';
 import 'package:days_together/features/scrapbook/noteit_state.dart';
 import 'package:days_together/shared/models/noteit_model.dart';
 import 'package:days_together/core/storage/storage_url_service.dart';
-import 'package:days_together/shared/widgets/glass_container.dart';
+import 'package:days_together/features/dashboard/presentation/widgets/dashboard_parts.dart';
 import 'package:days_together/shared/widgets/scale_drawing_painter.dart';
 import 'package:days_together/shared/widgets/storage_image.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -58,129 +58,20 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
         final notes = noteit.visibleNotes;
         final latest = notes.isNotEmpty ? notes.first : null;
 
-        String footerText = 'No shared notes';
+        String? meta;
         if (latest != null) {
           final senderName = latest.sender == 'you' ? 'You' : 'Partner';
-          footerText = '$senderName • ${_formatRelativeTime(latest.createdAt)}';
+          meta = '$senderName · ${_formatRelativeTime(latest.createdAt)}';
         }
-
-        return MergeSemantics(
-          child: Semantics(
-            button: true,
-            child: InkWell(
-              onTap: () => context.push(Routes.notes),
-              borderRadius: BorderRadius.circular(16),
-              child: GlassContainer(
-                padding: const EdgeInsets.all(20),
-                borderRadius: 16,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: widget.theme.accentColor.withValues(
-                              alpha: 0.15,
-                            ),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            'Scrapbook',
-                            style: AppTypography.cardCategory(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: widget.theme.accentTextColor,
-                            ),
-                          ),
-                        ),
-                        Container(
-                          width: 26,
-                          height: 26,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: widget.theme.accentColor.withValues(
-                                alpha: 0.3,
-                              ),
-                              width: 1,
-                            ),
-                          ),
-                          child: Center(
-                            child: Icon(
-                              Icons.draw_outlined,
-                              color: widget.theme.accentColor,
-                              size: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Scrapbook',
-                      style: AppTypography.title(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: widget.theme.textColor,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: widget.theme.textColor.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: _buildNoteItContent(context, noteit),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            footerText,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.captionMono(
-                              fontSize: 11,
-                              color: widget.theme.secondaryTextColor,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Row(
-                          children: [
-                            Text(
-                              'Draw & Write',
-                              style: AppTypography.button(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: widget.theme.accentTextColor,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 9,
-                              color: widget.theme.accentColor,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
+        return DashboardCard(
+          onTap: () => context.push(Routes.notes),
+          header: DashboardCardHeader(
+            icon: Icons.draw_outlined,
+            title: 'Scrapbook',
+            meta: meta,
+            theme: widget.theme,
           ),
+          child: _buildNoteItContent(context, noteit),
         );
       },
     );
@@ -192,20 +83,18 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
     if (notes.isEmpty) {
       return Text(
         'Draw a sketch, write a note or pin a photo for your partner',
-        style: AppTypography.bodyMedium(
-          fontSize: 12,
-          color: widget.theme.textColor.withValues(alpha: 0.7),
+        style: AppTypography.body(
+          fontSize: 13,
+          color: widget.theme.secondaryTextColor,
           height: 1.4,
         ),
       );
     }
 
     final latest = notes.first;
-    String previewText = '';
     Widget canvasContent = const SizedBox.shrink();
 
     if (latest.type == NoteitType.text) {
-      previewText = latest.content ?? '';
       canvasContent = Container(
         alignment: Alignment.center,
         padding: const EdgeInsets.all(16),
@@ -215,16 +104,14 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
           style: AppTypography.lora(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            fontStyle: FontStyle.italic,
+            fontSize: 15,
+            fontWeight: FontWeight.w400,
             color: Colors.white,
             height: 1.4,
           ),
         ),
       );
     } else if (latest.type == NoteitType.drawing) {
-      previewText = 'Doodle';
       Widget drawingWidget;
       if (latest.imagePath != null && _cachedFileExists(latest.imagePath!)) {
         drawingWidget = Image.file(
@@ -257,7 +144,6 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
       }
       canvasContent = drawingWidget;
     } else if (latest.type == NoteitType.photo) {
-      previewText = 'Photo';
       canvasContent =
           latest.imagePath != null && _cachedFileExists(latest.imagePath!)
           ? Image.file(
@@ -295,28 +181,17 @@ class _DoodleNotesBentoCardState extends State<DoodleNotesBentoCard> {
             decoration: BoxDecoration(
               color:
                   latest.backgroundColor ??
-                  widget.theme.accentColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(16),
+                  widget.theme.textColor.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: widget.theme.textColor.withValues(alpha: 0.1),
+                color: widget.theme.textColor.withValues(alpha: 0.08),
                 width: 1,
               ),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(10),
               child: canvasContent,
             ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          latest.type == NoteitType.text ? 'Note' : previewText,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.heading(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: widget.theme.textColor.withValues(alpha: 0.95),
           ),
         ),
       ],
