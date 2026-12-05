@@ -130,6 +130,22 @@ serve(async (req) => {
       });
     }
 
+    // 2b. Only to someone still signed in (audit F-11): a sign-out made
+    //     elsewhere (sessions revoked, "sign out everywhere") leaves their
+    //     device tokens behind. With no live session they are deleted here
+    //     and nothing is sent.
+    const { data: partnerSignedIn, error: sessionErr } = await supabase.rpc(
+      'prune_push_tokens_if_signed_out',
+      { p_user_id: partner.id },
+    );
+    if (sessionErr) throw new Error(`session check failed: ${sessionErr.message}`);
+    if (partnerSignedIn !== true) {
+      return new Response(JSON.stringify({ success: true, message: "Partner is signed out, skipped" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+      });
+    }
+
     // 3. Fetch partner's notification preferences
     const { data: prefs, error: prefsErr } = await supabase
       .from('user_notification_preferences')

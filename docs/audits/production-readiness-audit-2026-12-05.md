@@ -203,6 +203,13 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Evidence:** `logout()` unregisters the token (`couple_session.dart:2014-2015`), but the revoked/expired-session branch cannot (`:630-637`, as its comment notes). The token stays registered to the old user until another account registers on that device.
 - **Impact:** after a remote sign-out, a phone still receives the partner's notifications, including content previews (F-09).
 - **Fix:** delete tokens server-side when sessions are revoked, or have the function drop tokens whose user has no live session; on the device, call `FirebaseMessaging.deleteToken()` in the signed-out branch.
+- **Status (2026-12-06): fixed; server half live in production.** Migration `20261206140000` is applied and recorded, `send-push-notification` v7 is deployed with `verify_jwt` on, and the schema fingerprint matches the repo in all ten categories. The device half (`forgetDevice`) ships with the next app build.
+  - **On the device.** The signed-out branch calls `forgetDevice()`, which runs `FirebaseMessaging.deleteToken()` and needs no session. Pushes to the old token stop arriving, and FCM's UNREGISTERED makes the function prune the row. After a normal logout it runs too, but only after the row is deleted.
+  - **On the server.** Before sending, `send-push-notification` calls `prune_push_tokens_if_signed_out(partner)` (service role only). If the partner has no live `auth.sessions` row (revoked, or past `not_after`), their tokens are deleted and nothing is sent. This also covers a phone that never opens again.
+  - **Verified.**
+    - pgTAP `020_push_requires_live_session.sql` (9).
+    - `account_isolation_test.dart`: the revoked-session test now requires the token to be invalidated.
+    - Against the served function with real users: B registers a token and signs out everywhere; A's next notification is skipped and B's token row is deleted.
 
 ### F-12 — No crash reporting or monitoring
 - **Severity:** 🟠 Major (operations) · **Status:** CONFIRMED

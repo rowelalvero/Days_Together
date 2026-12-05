@@ -28,6 +28,9 @@ class _NoopPushTokens implements PushTokenRegistry {
 
   @override
   Future<void> unregister() async {}
+
+  @override
+  Future<void> forgetDevice() async {}
 }
 
 AuthState _signedIn(String userId) => AuthState(

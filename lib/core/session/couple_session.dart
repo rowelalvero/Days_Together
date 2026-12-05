@@ -650,9 +650,11 @@ class CoupleSession extends ChangeNotifier {
       // revocation, an expired refresh token, a sign-out from elsewhere.
       // Wipe exactly as logout() does (audit F-06) -- this path used to drop
       // only the userId mirror, leaving the previous account's profile,
-      // partner PII and activity log for whoever signed in next. The FCM
-      // token cannot be unregistered here (no JWT any more); the next
-      // account's registration takes the token over server-side.
+      // partner PII and activity log for whoever signed in next. With no
+      // JWT the token row can't be deleted, so the token itself is
+      // invalidated at Firebase: the old account's pushes stop reaching
+      // this phone, and the push function prunes the dead row (audit F-11).
+      unawaited(_pushTokens.forgetDevice());
       _presence.disconnect();
       _resetIdentityState();
       await _dataWiper.wipeAccountData();

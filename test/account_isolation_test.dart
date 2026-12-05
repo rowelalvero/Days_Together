@@ -54,6 +54,16 @@ class _FakePushTokens implements PushTokenRegistry {
     }
     _events.add('unregister:$user');
   }
+
+  /// Tokens invalidated at Firebase: no push reaches the device through
+  /// them, whoever the row still names (audit F-11).
+  final Set<String> deadTokens = {};
+
+  @override
+  Future<void> forgetDevice() async {
+    deadTokens.add(_deviceToken);
+    _events.add('forgetDevice');
+  }
 }
 
 AuthState _signedIn(String userId) => AuthState(
@@ -261,6 +271,13 @@ void main() {
       lessThan(h.events.indexOf('signOut')),
     );
     expect(h.tokens.owners, isEmpty);
+    // A normal logout deletes the row while it still can; the signed-out
+    // event it causes then also invalidates the token (no account on this
+    // phone should get pushes), but only after the row is gone.
+    expect(
+      h.events.indexOf('unregister:user-a'),
+      lessThan(h.events.indexOf('forgetDevice')),
+    );
 
     await _signInB(h);
     h.activity.add('Bea added "Kyoto"');
@@ -283,11 +300,14 @@ void main() {
 
       expect(h.session.userId, isNull);
       expect(h.session.yourName, isNull);
-      // Known residual: with the JWT already gone, the device cannot delete
-      // its own token row, so it stays A's until the next account takes it
-      // over (upsert_user_fcm_token reassigns a token to the new caller).
+      // With the JWT gone the device can't delete its token row, so it
+      // invalidates the token at Firebase instead (audit F-11): the row
+      // still names A, but nothing sent to it reaches this phone, and the
+      // push function prunes it on the next send.
       await _expectNoTraceOfA(h, tokenReleased: false);
       expect(h.tokens.owners[_deviceToken], 'user-a');
+      expect(h.tokens.deadTokens, contains(_deviceToken));
+      expect(h.events, contains('forgetDevice'));
 
       await _signInB(h);
       _expectBsServerData(h);

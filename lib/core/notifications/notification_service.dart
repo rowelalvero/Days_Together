@@ -22,6 +22,13 @@ abstract interface class PushTokenRegistry {
   /// run BEFORE sign-out: the delete is authorised by the session's JWT.
   /// Never throws.
   Future<void> unregister();
+
+  /// For a sign-out that happened elsewhere (revoked, expired), when there
+  /// is no session left to authorise [unregister]: invalidates this
+  /// device's token at Firebase itself, so pushes for the old account stop
+  /// arriving and the server forgets the token on the next send (audit
+  /// F-11). Needs no session. Never throws.
+  Future<void> forgetDevice();
 }
 
 class NotificationService implements PushTokenRegistry {
@@ -58,6 +65,20 @@ class NotificationService implements PushTokenRegistry {
 
   @override
   Future<void> unregister() => clearToken();
+
+  @override
+  Future<void> forgetDevice() async {
+    _syncedUserId = null;
+    try {
+      // Only once Firebase is up (init() runs after the first frame); a
+      // token never fetched this run is deleted the same way next launch,
+      // when the signed-out session is noticed again.
+      if (Firebase.apps.isEmpty) return;
+      await _fcm.deleteToken();
+    } catch (e) {
+      debugPrint('NotificationService: Failed to delete the device token: $e');
+    }
+  }
 
   Future<void> init() async {
     if (_initialized) return;
