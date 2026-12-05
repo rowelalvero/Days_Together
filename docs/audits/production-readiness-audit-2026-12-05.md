@@ -257,6 +257,10 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Severity:** 🔵 Minor · **Status:** CONFIRMED
 - **Evidence:** `authenticated` holds `TRUNCATE`, `TRIGGER` and `REFERENCES` on every public table (the Supabase default). PostgREST exposes no TRUNCATE, so it isn't reachable today. The production advisor flags mutable `search_path` on `handle_updated_at` and `update_updated_at_column` (invoker functions, low risk).
 - **Fix:** `revoke truncate, trigger, references on all tables in schema public from anon, authenticated;` and set `search_path` on the two functions.
+- **Status (2026-12-06): fixed and applied to production.** Migration `20261206150000` is recorded (63 in all), no extra grants remain, and the schema fingerprint matches the repo in all ten categories. The advisor no longer reports `function_search_path_mutable`.
+  - `anon` and `authenticated` lose TRUNCATE, REFERENCES, TRIGGER and MAINTAIN on every public table, and on tables later migrations create (default privileges for `postgres`). SELECT/INSERT/UPDATE/DELETE, which RLS governs, are unchanged.
+  - `handle_updated_at` and `update_updated_at_column` now have `search_path = ''`.
+  - **Verified.** pgTAP `021_narrow_default_grants.sql` (7) passes, and so do the full suite after `supabase db reset` (447), e2e (10) and Flutter.
 
 ### F-16 — `CoupleSession` is a 2,087-line god class
 - **Severity:** 🟡 Moderate (maintainability) · **Status:** CONFIRMED
