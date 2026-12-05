@@ -146,6 +146,12 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Scenario:** both partners comment on the same memory within the same realtime round trip, or one comments from a stale (offline) copy. The later write replaces the array and erases the other's comment; the same happens to title, description and photos.
 - **Fix:** move comments to their own table (one row per comment, with an author column — this also closes F-01 for comments); for the memory row, update only changed columns, guarded by `version` (`.eq('version', expected)`), and re-fetch on conflict.
 - **Verify:** an integration test with two clients commenting concurrently ends with both comments present.
+- **Status (2026-12-06): fixed in the app** (no schema change: the version counter and `update_timeline_item` were already in production, captured by F-02).
+  - **Notes.** Since F-01 they go through `add_timeline_comment` / `delete_timeline_comment` / `toggle_timeline_comment_pin`, which change one note server-side. The memory save no longer sends the notes array at all.
+  - **Content.** It is saved through `update_timeline_item` with the version the edit started from. A stale save is refused (`conflict`). The app then re-fetches the memory, shows the newer version, and says the edit wasn't saved. A failed save keeps the edit dialog open instead of faking success locally.
+  - **Pin.** It is written on its own and isn't part of the version, so the partner pinning never makes an edit stale, and an edit never puts back an old pin.
+  - **Photos.** Ones an edit dropped are removed only after it is saved (they used to be removed before the write). New uploads are removed again if the save is refused.
+  - **Verified.** `test/e2e/memory_concurrency_e2e_test.dart` runs against the real server and now runs in CI. Two clients wrote 20 notes at once and all 20 survived, each stamped with its real author. A stale save got a conflict and left the newer title. The partner's pin neither blocked the author's edit nor was undone by it. The partner couldn't save over the author's content.
 
 ### F-07 — Chat has no outbox; a failed send looks sent
 - **Severity:** 🟡 Moderate · **Category:** Offline / reliability · **Status:** STATIC

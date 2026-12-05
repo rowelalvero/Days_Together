@@ -5,8 +5,8 @@
 #               tests; the live e2e tests skip themselves here).
 #   database -- a real local Supabase stack: every migration from scratch,
 #               the pgTAP security suite, then the e2e tests against the real
-#               Realtime server (things pgTAP cannot see -- see
-#               test/e2e/realtime_e2e_test.dart).
+#               server (things pgTAP cannot see -- see test/e2e/: Realtime
+#               routing, and two clients editing one memory at once).
 #
 # Versions are pinned to the ones these checks were verified with; bump them
 # deliberately, not implicitly.
@@ -96,8 +96,8 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Realtime end-to-end (real server)
+      - name: End-to-end against the real server (Realtime, concurrent memory edits)
         run: |
           eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY)=')"
           E2E_SUPABASE_URL="$API_URL" E2E_SUPABASE_ANON_KEY="$ANON_KEY" \
-            flutter test test/e2e/realtime_e2e_test.dart
+            flutter test test/e2e/

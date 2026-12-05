@@ -220,6 +220,7 @@ class TimelineController extends Notifier<TimelineState>
       isPinned: data['is_pinned'] ?? false,
       comments: parsedComments,
       createdBy: data['created_by'] as String?,
+      version: (data['version'] as num?)?.toInt() ?? 1,
     );
   }
 
@@ -877,7 +878,15 @@ class TimelineController extends Notifier<TimelineState>
             errorStr.contains('not found'));
   }
 
-  Future<void> updateTimelineItem(
+  /// Saves an edit to a memory.
+  ///
+  /// Only the content goes through `update_timeline_item`, and only if the
+  /// memory is still at the [TimelineItemData.version] the edit started
+  /// from (audit F-06). Otherwise nothing is written, the newer copy is
+  /// fetched in its place, and this returns [MemorySaveResult.conflict]. A
+  /// changed pin is written on its own, so an edit never puts back a stale
+  /// pin. Notes are never written here (see [addCommentToItem]).
+  Future<MemorySaveResult> updateTimelineItem(
     String id,
     TimelineItemData updatedItem,
   ) async {
@@ -887,73 +896,24 @@ class TimelineController extends Notifier<TimelineState>
     final existing = state.itemById(id);
     if (existing == null) {
       debugPrint('TimelineController.updateTimelineItem: id $id not found');
-      return;
+      return MemorySaveResult.failed;
     }
     if (existing.isPartners(sessionUserId)) {
-      await _updatePartnersItem(existing, updatedItem);
-      return;
+      return _updatePartnersItem(existing, updatedItem);
     }
 
-    if (coupleId != null) {
-      try {
-        final photos = await _uploadPhotos(
-          updatedItem.id,
-          updatedItem.photoRefs,
-        );
-        final imageRef = photos.isEmpty ? null : photos.first;
-        // Photos dropped in this edit leave Storage too.
-        await _removeStoredPhotos(
-          existing.photoRefs.where((ref) => !photos.contains(ref)),
-        );
-
-        final sortedList = List<TimelineItemData>.from(state.items);
-        final idx = sortedList.indexWhere((item) => item.id == updatedItem.id);
-        if (idx != -1) {
-          sortedList[idx] = updatedItem;
-        } else {
-          sortedList.add(updatedItem);
-        }
-        sortedList.sort(
-          (a, b) => state.isAscending
-              ? a.date.compareTo(b.date)
-              : b.date.compareTo(a.date),
-        );
-        final calculatedPosition = sortedList.indexOf(updatedItem);
-
-        final Map<String, dynamic> dbData = {
-          'id': updatedItem.id,
-          'couple_id': coupleId,
-          'title': updatedItem.title,
-          'description': updatedItem.description,
-          'location': updatedItem.location,
-          'image_path': updatedItem.imagePath,
-          'network_image_url': imageRef,
-          'date': updatedItem.date.toUtc().toIso8601String(),
-          'is_image_card': updatedItem.isImageCard,
-          'position': calculatedPosition,
-          'mood': updatedItem.mood,
-          'photo_urls': photos,
-          'is_pinned': updatedItem.isPinned,
-          // No comments: notes change only through their RPCs (see
-          // addCommentToItem), so a stale copy here can't drop a new one.
-        };
-
-        await Supabase.instance.client
-            .from(Tables.timelineItems)
-            .upsert(dbData);
-        // No local apply on success, matching the original.
-      } catch (e) {
-        debugPrint('TimelineController.updateTimelineItem Supabase error: $e');
-        if (!ref.mounted) return;
-        _applyLocalUpdate(id, updatedItem);
-        await _persist();
-      }
-    } else {
+    if (coupleId == null) {
       _applyLocalUpdate(id, updatedItem);
       await _persist();
+    } else {
+      final result = await _saveContent(existing, updatedItem);
+      if (result != MemorySaveResult.saved) return result;
+      if (updatedItem.isPinned != existing.isPinned) {
+        await _writePin(id, updatedItem.isPinned);
+      }
     }
 
-    if (!ref.mounted) return;
+    if (!ref.mounted) return MemorySaveResult.saved;
     await RecentActivityService.instance.logActivity(
       activityType: 'updated',
       title: 'Memory updated',
@@ -962,11 +922,12 @@ class TimelineController extends Notifier<TimelineState>
       referenceId: id,
       route: 'timeline',
     );
+    return MemorySaveResult.saved;
   }
 
   /// The partner's memory: only its author edits the content (the server
   /// refuses too), so only the shared pin can change.
-  Future<void> _updatePartnersItem(
+  Future<MemorySaveResult> _updatePartnersItem(
     TimelineItemData existing,
     TimelineItemData updatedItem,
   ) async {
@@ -980,22 +941,113 @@ class TimelineController extends Notifier<TimelineState>
         !listEquals(updatedItem.photoRefs, existing.photoRefs);
     if (contentChanged) {
       debugPrint('TimelineController: only its author edits a memory');
-      return;
+      return MemorySaveResult.failed;
     }
-    if (updatedItem.isPinned == existing.isPinned) return;
-    final pinned = existing.copyWith(isPinned: updatedItem.isPinned);
-    _applyLocalUpdate(existing.id, pinned);
+    if (updatedItem.isPinned != existing.isPinned) {
+      await _writePin(existing.id, updatedItem.isPinned);
+    }
+    return MemorySaveResult.saved;
+  }
+
+  /// Writes the memory's content under its version check: new photos are
+  /// uploaded first, photos the edit dropped are removed only once it is
+  /// saved, and new uploads are removed again if it isn't.
+  Future<MemorySaveResult> _saveContent(
+    TimelineItemData existing,
+    TimelineItemData updatedItem,
+  ) async {
+    final id = existing.id;
+    var uploaded = const <String>[];
+    try {
+      final photos = await _uploadPhotos(id, updatedItem.photoRefs);
+      uploaded = [
+        for (final p in photos)
+          if (!existing.photoRefs.contains(p)) p,
+      ];
+      final result = Map<String, dynamic>.from(
+        await Supabase.instance.client.rpc(
+              'update_timeline_item',
+              params: {
+                'p_id': id,
+                'p_expected_version': existing.version,
+                'p_title': updatedItem.title,
+                'p_description': updatedItem.description,
+                'p_location': updatedItem.location,
+                'p_date': updatedItem.date.toUtc().toIso8601String(),
+                'p_mood': updatedItem.mood,
+                'p_image_path': updatedItem.imagePath,
+                'p_network_image_url': photos.firstOrNull,
+                'p_photo_urls': photos,
+                'p_is_image_card': updatedItem.isImageCard,
+              },
+            )
+            as Map,
+      );
+      if (result['success'] != true) {
+        await _removeStoredPhotos(uploaded);
+        if (!ref.mounted) return MemorySaveResult.failed;
+        if (result['error_code'] == 'conflict') {
+          await _refetchItem(id);
+          return MemorySaveResult.conflict;
+        }
+        return MemorySaveResult.failed;
+      }
+      if (!ref.mounted) return MemorySaveResult.saved;
+      _applyLocalUpdate(
+        id,
+        updatedItem.copyWith(
+          photoUrls: photos,
+          networkImageUrl: photos.firstOrNull,
+          isPinned: existing.isPinned,
+          comments: (state.itemById(id) ?? existing).comments,
+          version: (result['version'] as num?)?.toInt(),
+        ),
+      );
+      await _persist();
+      await _removeStoredPhotos(
+        List<String>.from(result['removed_refs'] as List? ?? const []),
+      );
+      return MemorySaveResult.saved;
+    } catch (e) {
+      debugPrint('TimelineController.updateTimelineItem error: $e');
+      await _removeStoredPhotos(uploaded);
+      return MemorySaveResult.failed;
+    }
+  }
+
+  /// Replaces the local copy of memory [id] with the server's.
+  Future<void> _refetchItem(String id) async {
+    try {
+      final row = await Supabase.instance.client
+          .from(Tables.timelineItems)
+          .select()
+          .eq('id', id)
+          .maybeSingle();
+      if (row == null || !ref.mounted) return;
+      _applyLocalUpdate(id, _parseItem(row));
+      await _persist();
+    } catch (e) {
+      debugPrint('TimelineController._refetchItem error: $e');
+    }
+  }
+
+  /// Sets memory [id]'s pin on its own: shared, so either partner may.
+  Future<void> _writePin(String id, bool pinned) async {
+    final before = state.itemById(id);
+    if (before == null) return;
+    _applyLocalUpdate(id, before.copyWith(isPinned: pinned));
     await _persist();
     if (coupleId == null) return;
     try {
       await Supabase.instance.client
           .from(Tables.timelineItems)
-          .update({'is_pinned': pinned.isPinned})
-          .eq('id', existing.id);
+          .update({'is_pinned': pinned})
+          .eq('id', id);
     } catch (e) {
       debugPrint('TimelineController pin error: $e');
       if (!ref.mounted) return;
-      _applyLocalUpdate(existing.id, existing);
+      final now = state.itemById(id);
+      if (now != null) _applyLocalUpdate(id, now.copyWith(isPinned: !pinned));
       await _persist();
     }
   }
@@ -1416,3 +1468,15 @@ final timelineControllerProvider =
       TimelineController.new,
       dependencies: [coupleSessionProvider],
     );
+
+/// How saving an edit to a memory went.
+enum MemorySaveResult {
+  saved,
+
+  /// The memory changed since the edit began (another device, or the
+  /// partner): nothing was written, and the newer copy is now shown.
+  conflict,
+
+  /// Nothing was written: offline, refused, or the memory is gone.
+  failed,
+}

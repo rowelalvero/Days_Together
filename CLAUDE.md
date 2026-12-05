@@ -23,7 +23,7 @@ supabase start && supabase db reset   # local Postgres with every migration appl
 supabase test db                   # pgTAP security suite (supabase/tests/) -- see docs/security/security-invariants.md
 # Realtime end-to-end tests against the real local server (skipped without these env vars):
 eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY)=')"
-E2E_SUPABASE_URL="$API_URL" E2E_SUPABASE_ANON_KEY="$ANON_KEY" flutter test test/e2e/realtime_e2e_test.dart
+E2E_SUPABASE_URL="$API_URL" E2E_SUPABASE_ANON_KEY="$ANON_KEY" flutter test test/e2e/   # Realtime + concurrent memory edits
 flutter build appbundle            # Android release build
 flutter build ipa                  # iOS release build
 ```

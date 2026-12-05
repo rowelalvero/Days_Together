@@ -250,9 +250,35 @@ class _EditItemDialogState extends ConsumerState<EditItemDialog> {
       mood: _selectedMood,
       date: combinedDate,
     );
-    await ref
+    final result = await ref
         .read(timelineControllerProvider.notifier)
         .updateTimelineItem(widget.item.id, updated);
-    if (mounted) Navigator.pop(context);
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    switch (result) {
+      case MemorySaveResult.saved:
+        Navigator.pop(context);
+      case MemorySaveResult.conflict:
+        // The detail screen behind already shows the newer version.
+        Navigator.pop(context);
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'This memory changed on another device, so your edit wasn’t '
+              'saved. Here’s the latest version.',
+            ),
+          ),
+        );
+      case MemorySaveResult.failed:
+        // Stay open: nothing typed is lost.
+        setState(() => _isSaving = false);
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Couldn’t save your changes. Check your connection and try again.',
+            ),
+          ),
+        );
+    }
   }
 }

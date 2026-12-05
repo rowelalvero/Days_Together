@@ -92,6 +92,12 @@ class TimelineItemData {
   /// from before authorship, a deleted account's, or ones not synced yet).
   final String? createdBy;
 
+  /// The server's edit counter for the memory's content (bumped by a
+  /// trigger on every content change). An edit is saved only if it is
+  /// still the version the edit started from, so a stale copy can't
+  /// overwrite a newer one (audit F-06).
+  final int version;
+
   /// Whether [userId]'s partner created it. Only the author may change or
   /// delete it; the partner asks through a deletion request.
   bool isPartners(String? userId) =>
@@ -112,6 +118,7 @@ class TimelineItemData {
     this.isPinned = false,
     this.comments = const [],
     this.createdBy,
+    this.version = 1,
   }) : id = id ?? const Uuid().v4();
 
   /// How many photos one memory can hold.
@@ -154,6 +161,7 @@ class TimelineItemData {
     List<String>? photoUrls,
     bool? isPinned,
     List<CommentData>? comments,
+    int? version,
   }) {
     return TimelineItemData(
       id: id ?? this.id,
@@ -176,6 +184,7 @@ class TimelineItemData {
       isPinned: isPinned ?? this.isPinned,
       comments: comments ?? this.comments,
       createdBy: createdBy,
+      version: version ?? this.version,
     );
   }
 
@@ -194,6 +203,7 @@ class TimelineItemData {
     'isPinned': isPinned,
     'comments': comments.map((c) => c.toJson()).toList(),
     'createdBy': createdBy,
+    'version': version,
   };
 
   factory TimelineItemData.fromJson(Map<String, dynamic> json) {
@@ -214,6 +224,7 @@ class TimelineItemData {
           .map((c) => CommentData.fromJson(c as Map<String, dynamic>))
           .toList(),
       createdBy: json['createdBy'] as String?,
+      version: (json['version'] as num?)?.toInt() ?? 1,
     );
   }
 }

@@ -122,11 +122,12 @@ void main() {
         final item = _item('Old title', DateTime(2026, 3, 3));
         await notifier.addTimelineItem(item);
 
-        await notifier.updateTimelineItem(
+        final result = await notifier.updateTimelineItem(
           item.id,
           item.copyWith(title: 'New title'),
         );
 
+        expect(result, MemorySaveResult.saved);
         final state = container.read(timelineControllerProvider);
         expect(state.items, hasLength(1));
         expect(state.items.first.title, 'New title');

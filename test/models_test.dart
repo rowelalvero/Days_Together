@@ -14,6 +14,24 @@ void main() {
       expect(item.id, 'abc');
       expect(item.isImageCard, false);
       expect(item.position, 0);
+      // A cache written before versions existed reads as the first version.
+      expect(item.version, 1);
+    });
+
+    test('the edit version survives the offline cache and copyWith', () {
+      final item = TimelineItemData(
+        id: 'v',
+        title: 'T',
+        description: '',
+        date: DateTime(2026, 12, 6),
+        isImageCard: false,
+        position: 0,
+        version: 7,
+      );
+      final back = TimelineItemData.fromJson(item.toJson());
+      expect(back.version, 7);
+      expect(back.copyWith(title: 'T2').version, 7);
+      expect(back.copyWith(version: 8).version, 8);
     });
 
     test('copyWith preserves untouched fields and supports clearing them', () {
