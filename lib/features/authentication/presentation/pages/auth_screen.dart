@@ -1,4 +1,6 @@
 import 'package:days_together/core/ui/material.dart';
+import 'package:days_together/core/utils/privacy_policy.dart';
+import 'package:days_together/app/theme/app_typography.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/features/authentication/presentation/sheets/forgot_password_sheet.dart';
 import 'package:days_together/features/authentication/presentation/widgets/auth_form_fields.dart';
@@ -232,6 +234,25 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             isLoading: _isLoading,
                             onPressed: _handleGoogleSignIn,
                             theme: theme,
+                          ),
+                          const SizedBox(height: 24),
+                          // Before any account exists (audit F-19).
+                          Text(
+                            'Only photos are end-to-end encrypted. See what '
+                            'we store and how to delete it.',
+                            textAlign: TextAlign.center,
+                            style: AppTypography.caption(
+                              color: theme.secondaryTextColor,
+                            ),
+                          ),
+                          Center(
+                            child: TextButton(
+                              onPressed: () => openPrivacyPolicy(context),
+                              style: TextButton.styleFrom(
+                                foregroundColor: theme.secondaryTextColor,
+                              ),
+                              child: const Text('Privacy Policy'),
+                            ),
                           ),
                         ],
                       ),

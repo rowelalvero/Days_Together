@@ -22,4 +22,10 @@ class AppConfig {
     'GOOGLE_CLIENT_ID_IOS',
     defaultValue: '',
   );
+
+  /// The public privacy policy (audit F-19). Its source is
+  /// legal/privacy-policy.html, published to GitHub Pages; the store
+  /// listings link here too.
+  static const String privacyPolicyUrl =
+      'https://rowelalvero.github.io/Days_Together/privacy-policy/';
 }

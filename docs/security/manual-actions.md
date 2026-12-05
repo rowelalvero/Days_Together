@@ -196,3 +196,28 @@ The app reports crashes to Firebase Crashlytics from release builds.
 Reports never carry who sent them or what they wrote: see "Crash reporting"
 in `CLAUDE.md`. Don't add `setUserIdentifier` or user-data custom keys.
 
+## 12. Privacy policy (audit F-19) — NOT DONE
+
+The app links to `https://rowelalvero.github.io/Days_Together/privacy-policy/`
+(`AppConfig.privacyPolicyUrl`). Until it is published that link is a 404.
+
+1. **Publish** `legal/privacy-policy.html` as `privacy-policy/index.html` on the
+   `gh-pages` branch. That branch holds only the published pages, so Pages
+   never serves the rest of the repo.
+   Then in GitHub → Settings → Pages, choose "Deploy from a branch",
+   `gh-pages`, `/ (root)`. Re-publish whenever the policy changes, and update
+   its effective date.
+2. **Google Play Console:** put the URL under App content → Privacy policy,
+   and fill in the Data safety form to match the policy:
+   - Personal info: email, name, and optionally phone, address and health details.
+   - Messages, photos, and other user-generated content.
+   - App activity.
+   - Crash logs and diagnostics.
+   - Device or other IDs (FCM token, Crashlytics installation ID).
+   - Encrypted in transit: yes. Users can request deletion: yes, in the app.
+   - Data shared with third parties: no; Supabase and Google act as service providers.
+3. **App Store** (when iOS ships): the same URL, and matching privacy
+   nutrition labels.
+4. **Before anything changes what the app stores or who sees it**, update the
+   policy first. `test/privacy_policy_test.dart` checks its key statements.
+

@@ -1,4 +1,5 @@
 import 'package:days_together/core/ui/material.dart';
+import 'package:days_together/core/utils/privacy_policy.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerWidget, WidgetRef;
 import 'package:go_router/go_router.dart';
@@ -141,6 +142,14 @@ class SettingsTab extends ConsumerWidget {
                   : '$waitingForYou waiting for you',
               theme: theme,
               onTap: () => context.push(Routes.deletionRequests),
+            ),
+            const SizedBox(height: 8),
+            SettingsTile(
+              icon: Icons.privacy_tip_outlined,
+              title: 'Privacy Policy',
+              subtitle: 'What we store and who can see it',
+              theme: theme,
+              onTap: () => openPrivacyPolicy(context),
             ),
             const SizedBox(height: 8),
             SettingsTile(

@@ -230,6 +230,11 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Severity:** 🟠 Major (for a store release) · **Status:** CONFIRMED
 - **Evidence:** no privacy policy or data-retention document in the repo or app; no data export. In-app account deletion exists. Google Play requires a privacy policy for an app handling personal data and photos.
 - **Fix:** a privacy policy covering what is encrypted (photos only) and what isn't (chat, memories, moods, profile details are readable by the operator), retention, and deletion; linked in the app and the store listing.
+- **Status (2026-12-06): policy written and linked in the app; publishing and store steps outstanding** (`manual-actions.md` §12).
+  - **Policy.** `legal/privacy-policy.html` says plainly that only photos are end-to-end encrypted and that everything else is readable by the operator. It names every outside service (Supabase, FCM, Crashlytics, Google Sign-In, Google Fonts), and that some notifications carry a short preview (F-09). It gives retention as it actually works: account deletion is immediate, shared items stay with the partner, the whole shared space is deleted when the last partner leaves, and photos are removed by the hourly job. It also covers rights, children and a contact address.
+  - **Links.** It is linked on the sign-in/sign-up screen (before any account exists) and in Settings, at `AppConfig.privacyPolicyUrl` (GitHub Pages).
+  - **Tests.** `test/privacy_policy_test.dart` checks both links and that the key statements stay in the text.
+  - **Not done:** a data export (on request by email, per the policy).
 
 ### Encryption scope (not a finding — documented for accuracy)
 Only **photos** are end-to-end encrypted (avatars, memory photos, scrapbook images). Chat text, memory titles, descriptions and comments, moods, notes, profile details (phone, address, blood type, conditions), calendar events and time capsules are plaintext in Postgres and readable by anyone with the service role or database access. The app makes no broader claim — I found no "end-to-end" wording in UI strings or the README — but the privacy policy (F-19) must say this plainly.

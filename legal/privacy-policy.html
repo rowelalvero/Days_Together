@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Days Together — Privacy Policy</title>
+<!--
+  The source of truth for the policy the app links to (AppConfig.privacyPolicyUrl).
+  Published to GitHub Pages from the gh-pages branch: see
+  docs/security/manual-actions.md section 12. Change the effective date
+  whenever the content changes.
+-->
+<style>
+  :root { color-scheme: light dark; --text: #1f1d1b; --muted: #5f5a55; --line: rgba(31,29,27,.1); --bg: #faf8f6; --accent: #9c3d54; }
+  @media (prefers-color-scheme: dark) { :root { --text: #ece8e4; --muted: #a8a19a; --line: rgba(236,232,228,.1); --bg: #171513; --accent: #e08ea0; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font: 500 32px/1.2 Georgia, "Times New Roman", serif; margin: 0 0 8px; }
+  h2 { font: 500 20px/1.3 Georgia, "Times New Roman", serif; margin: 40px 0 12px; padding-top: 24px; border-top: 1px solid var(--line); }
+  p, li { margin: 0 0 12px; }
+  ul { padding-left: 20px; margin: 0 0 12px; }
+  .meta { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+  .note { border-left: 2px solid var(--accent); padding: 4px 0 4px 16px; margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+  th { font-weight: 500; color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy Policy</h1>
+<p class="meta">Days Together · Effective 6 December 2026</p>
+
+<p>Days Together is an app for two people in a relationship to keep a shared timeline, calendar, chat, notes and other keepsakes. It is made and run by an independent developer (“we”, “us”). This policy explains what the app stores, who can see it, how long it is kept, and how you can delete it.</p>
+
+<p>Questions or requests: <a href="mailto:rjalvero90@gmail.com">rjalvero90@gmail.com</a>.</p>
+
+<h2>The short version</h2>
+<ul>
+  <li>What you add is shared with one person: the partner you pair with. No one else using the app can see it.</li>
+  <li><strong>Photos are end-to-end encrypted.</strong> They are encrypted on your phone, and only your and your partner’s devices hold the key. We cannot see them.</li>
+  <li><strong>Everything else is not end-to-end encrypted.</strong> Chat messages, memories, notes, moods, calendar events, profile details and the rest are stored on our servers in a form we could technically read. We do not read, sell or share them, and we do not use them for advertising or to train AI.</li>
+  <li>There are no ads and no advertising or analytics trackers.</li>
+  <li>You can delete your account from inside the app at any time.</li>
+</ul>
+
+<h2>What we store</h2>
+<table>
+  <tr><th>What</th><th>Why</th></tr>
+  <tr><td>Your account: email address, a password (stored only as a secure hash by our authentication provider), or your Google account’s email and name if you sign in with Google</td><td>To sign you in and to send account emails such as password resets</td></tr>
+  <tr><td>Your profile: name, nickname, photo, birthday, and any optional details you add to the relationship “license” (such as phone number, address, blood type or health conditions)</td><td>To show them to your partner. These fields are optional; add only what you are comfortable sharing</td></tr>
+  <tr><td>What you create together: memories (titles, descriptions, places, dates, notes), chat messages, note-its, bucket list, calendar events, moods, daily questions, topic cards, time capsules, love taps and requests to delete each other’s items</td><td>This is the app’s purpose: keeping it and showing it to both of you</td></tr>
+  <tr><td>Gift reminders</td><td>Visible only to the person who made them, not to the partner</td></tr>
+  <tr><td>Photos (profile pictures, memory photos, scrapbook images)</td><td>Stored end-to-end encrypted; see below</td></tr>
+  <tr><td>A push notification token for your device, and your notification settings</td><td>To notify you when your partner does something</td></tr>
+  <tr><td>Whether you are currently online in the app</td><td>Shown to your partner only; not stored after you leave</td></tr>
+  <tr><td>Security records: failed pairing and recovery attempts, and rate-limit counters</td><td>To stop people guessing pairing codes and to limit abuse</td></tr>
+  <tr><td>Crash reports (see below)</td><td>To find and fix bugs</td></tr>
+</table>
+<p>Your theme, a recent-activity list and cached copies of your data are also kept on your phone so the app opens quickly and works offline. They are removed from the phone when you sign out.</p>
+
+<h2>Encryption</h2>
+<p>Photos are encrypted on your device (AES-256-GCM) before they are uploaded. The key is shared between your and your partner’s devices using X25519 key agreement and never reaches our servers in a usable form. Neither we nor our hosting provider can view your photos. If both of you lose every device that holds the key, the photos cannot be recovered.</p>
+<p>Everything else is protected in transit (HTTPS) and at rest by our hosting provider, and is accessible only to you and your partner through the app. It is not end-to-end encrypted: someone with administrative access to the database, which means us and our hosting provider, could technically read it. We access it only when needed to run, secure or repair the service, or when the law requires it.</p>
+
+<h2>Who else processes your data</h2>
+<ul>
+  <li><strong>Supabase</strong> hosts the database, sign-in, file storage and server functions. Your data is stored on their infrastructure.</li>
+  <li><strong>Google Firebase Cloud Messaging</strong> delivers push notifications to your partner’s phone. Chat notifications never include the message. Some others include a short preview so your partner knows what changed, such as a memory, event or bucket-list title, or a note on a memory; that text passes through Google to reach their phone.</li>
+  <li><strong>Google Firebase Crashlytics</strong> receives crash reports: the error, the place in the app’s code where it happened, your device model, operating system and app version, and a random installation ID. Before a report leaves your phone, the app removes email addresses, tokens, links and account IDs from it. Reports are never linked to your account or to anything you wrote.</li>
+  <li><strong>Google Sign-In</strong>, if you choose to sign in with Google.</li>
+  <li><strong>Google Fonts</strong> may be downloaded the first time the app needs a font that isn’t built into it, which tells Google your device’s IP address.</li>
+</ul>
+<p>We do not sell your data or share it with anyone else, except where the law requires it.</p>
+
+<h2>How long we keep it</h2>
+<ul>
+  <li><strong>While you use the app,</strong> your data is kept so you and your partner can see it.</li>
+  <li><strong>When you delete your account,</strong> your sign-in, profile, profile photo, gift reminders, device tokens, settings and security records are deleted immediately. Things you created in the shared space (memories, messages, notes and so on) stay visible to your partner, no longer attributed to you, because they are part of their history too. Before deleting your account, you can delete your own items yourself.</li>
+  <li><strong>When the last partner leaves</strong> (both delete their accounts, or the remaining partner deletes theirs), the whole shared space is deleted: every memory, message, note, event and setting, and all of its photos. Photos are removed from storage by an automatic job that runs every hour.</li>
+  <li><strong>Crash reports</strong> are kept by Crashlytics for up to 90 days.</li>
+  <li><strong>Backups:</strong> deleted data may remain in our hosting provider’s encrypted backups for a limited time until those backups expire.</li>
+</ul>
+
+<h2>Your choices and rights</h2>
+<ul>
+  <li><strong>Delete your account</strong> in the app: Settings → Relationship Profile → Delete Account.</li>
+  <li><strong>Edit or delete</strong> your own items at any time. To remove something your partner created, the app sends them a deletion request; only they can approve it.</li>
+  <li><strong>Unlink</strong> from your partner: Settings → Relationship Profile → Unlink Relationship.</li>
+  <li><strong>Turn off notifications</strong> in the app’s settings or your phone’s settings.</li>
+  <li><strong>Access, correct or get a copy</strong> of your data: email us and we will reply within 30 days. Depending on where you live (for example under the GDPR or CCPA), you may also have the right to object to or restrict processing and to complain to your local data-protection authority.</li>
+</ul>
+<p>We rely on your agreement and on providing the service you asked for as the legal basis for processing, and on our legitimate interest in keeping the app secure and working (security records and crash reports).</p>
+
+<h2>Children</h2>
+<p>Days Together is not intended for children under 13 (or the minimum age for digital consent where you live, if higher), and we do not knowingly collect their data. If you believe a child has created an account, email us and we will delete it.</p>
+
+<h2>Changes</h2>
+<p>If we change this policy, we will update the date above, and for significant changes we will tell you in the app before they take effect.</p>
+
+<h2>Contact</h2>
+<p>Email <a href="mailto:rjalvero90@gmail.com">rjalvero90@gmail.com</a> with any question or request about your data.</p>
+</main>
+</body>
+</html>

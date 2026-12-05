@@ -48,6 +48,7 @@ dependencies:
   # and PhotoEncryptionService are the only two files that import this.
   cryptography: ^2.7.0
   firebase_crashlytics: ^5.4.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
