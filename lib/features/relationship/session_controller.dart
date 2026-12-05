@@ -80,6 +80,12 @@ class SessionController extends Notifier<SessionState> {
   Future<void> signInWithEmail(String email, String password) =>
       ref.read(coupleSessionProvider).signInWithEmail(email, password);
 
+  Future<void> sendPasswordReset(String email) =>
+      ref.read(coupleSessionProvider).sendPasswordReset(email);
+
+  Future<void> setNewPassword(String password) =>
+      ref.read(coupleSessionProvider).setNewPassword(password);
+
   Future<void> signInWithGoogle() =>
       ref.read(coupleSessionProvider).signInWithGoogle();
 

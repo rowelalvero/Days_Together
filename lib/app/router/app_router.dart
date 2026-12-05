@@ -9,6 +9,7 @@ import 'package:days_together/app/shell/love_story_screen.dart';
 import 'package:days_together/features/deletion_requests/presentation/pages/deletion_requests_screen.dart';
 import 'package:days_together/features/authentication/presentation/pages/auth_screen.dart';
 import 'package:days_together/features/authentication/presentation/pages/avatar_creation_screen.dart';
+import 'package:days_together/features/authentication/presentation/pages/reset_password_screen.dart';
 import 'package:days_together/features/authentication/presentation/pages/create_couple_code_screen.dart';
 import 'package:days_together/features/authentication/presentation/pages/genesis_screen.dart';
 import 'package:days_together/features/authentication/presentation/pages/join_couple_code_screen.dart';
@@ -49,6 +50,7 @@ const Set<String> _onboardingRoutes = {
   Routes.workspace,
   Routes.genesis,
   Routes.avatar,
+  Routes.resetPassword,
 };
 
 /// For each non-ready stage, every route the redirect must leave alone --
@@ -87,6 +89,8 @@ String? _routeForStage(SessionStage stage) {
       return Routes.genesis;
     case SessionStage.needsAvatar:
       return Routes.avatar;
+    case SessionStage.needsNewPassword:
+      return Routes.resetPassword;
     case SessionStage.ready:
       return null;
   }
@@ -194,6 +198,7 @@ String? appRedirect(BuildContext context, GoRouterState state) {
     onboardingCompleted: session.onboardingCompleted,
     startDate: session.startDate,
     recoveryCodePending: session.recoveryCode != null,
+    passwordRecovery: session.passwordRecovery,
   );
 
   final pending = _pendingLocation;
@@ -325,6 +330,10 @@ GoRouter ensureAppRouter({required Listenable refreshListenable}) {
       GoRoute(
         path: Routes.avatar,
         builder: (_, _) => const AvatarCreationScreen(),
+      ),
+      GoRoute(
+        path: Routes.resetPassword,
+        builder: (_, _) => const ResetPasswordScreen(),
       ),
       GoRoute(
         path: Routes.home,

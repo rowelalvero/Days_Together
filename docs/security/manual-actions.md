@@ -154,3 +154,25 @@ own `public.users` row; account deletion is unaffected (it goes through
    on the build machine (not in the repository) before `flutter build
    appbundle`; without it the release build now stops with an error instead
    of silently producing a debug-signed bundle.
+
+## 10. Password reset on the hosted project (audit F-04) — NOT DONE
+
+The app sends reset emails whose link opens `daystogether://app/reset-password`.
+Two dashboard settings decide whether that works in production; neither can be
+set from a migration.
+
+1. **Allow the redirect.** Authentication → URL Configuration → Redirect URLs:
+   add `daystogether://app/reset-password`. Without it, Supabase sends the link
+   to the Site URL instead and the app never sees it.
+2. **Send real email.** Supabase's built-in email service only delivers to the
+   project team's own addresses, at a few messages an hour, so users never get
+   a reset (or sign-up confirmation) email. Configure custom SMTP under
+   Authentication → Emails → SMTP Settings, using a provider such as Resend,
+   Postmark or SES with a verified sending domain.
+3. Optionally reword the "Reset password" email template (Authentication →
+   Emails → Templates). Keep `{{ .ConfirmationURL }}` as the link.
+
+To check it: on a phone with the new build, Forgot password → open the email
+on that phone → the app asks for a new password → sign out → sign in with it.
+The link must be opened on the phone that asked (PKCE).
+

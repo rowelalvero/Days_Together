@@ -127,6 +127,11 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Impact:** an email/password user who forgets their password loses access to the account, and with it the couple's history on that account.
 - **Fix:** add a reset flow via `resetPasswordForEmail` with a deep link (the `daystogether://` scheme is already registered in `AndroidManifest.xml:48`), plus a production redirect-URL allowlist.
 - **Verify:** an E2E flow from "Forgot password" through to signing in with the new password.
+- **Status (2026-12-06): fixed in the app; two dashboard settings outstanding** (`manual-actions.md` §10).
+  - "Forgot password?" on the sign-in form emails a link (`resetPasswordForEmail`, PKCE) to `daystogether://app/reset-password`. The scheme is now registered on iOS too.
+  - Opening the link signs the user in with a recovery session. A new `needsNewPassword` session stage then holds them on the new-password screen until they set one; going back signs out.
+  - Verified against the local stack through the real API and email: request, email, link, code exchange, new password set, new password signs in, old one refused. Also verified: a reused password is refused, the link only completes on the device that asked, and the link works once.
+  - Production still needs `daystogether://app/reset-password` in its allowed redirect URLs, and custom SMTP. Supabase's built-in email only reaches the project team.
 
 ### F-05 — Photos become permanently unreadable if no device holds the couple key
 - **Severity:** 🟠 Major (needs a product decision) · **Category:** Cryptography / data loss · **Status:** CONFIRMED (STATIC)

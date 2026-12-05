@@ -20,6 +20,10 @@ class Routes {
   static const String genesis = '/genesis';
   static const String avatar = '/avatar';
 
+  /// Where a password-reset email's link lands (`daystogether://app/reset-password`;
+  /// see AuthService.passwordResetRedirect).
+  static const String resetPassword = '/reset-password';
+
   /// The main app shell (`LoveStoryScreen`). Accepts an optional `tab` query
   /// parameter (see [home]) -- `LoveStoryScreenState` reads it to select the
   /// initial/target tab, replacing `notification_service.dart`'s old

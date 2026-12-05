@@ -1,5 +1,6 @@
 import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:days_together/features/authentication/presentation/sheets/forgot_password_sheet.dart';
 import 'package:days_together/features/authentication/presentation/widgets/auth_form_fields.dart';
 import 'package:days_together/features/authentication/presentation/widgets/auth_header.dart';
 import 'package:days_together/features/authentication/presentation/widgets/auth_mode_toggle.dart';
@@ -101,6 +102,25 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     }
   }
 
+  Future<void> _forgotPassword() async {
+    final theme = ref.read(themeControllerProvider).currentLoveTheme;
+    final sent = await showForgotPasswordSheet(
+      context,
+      theme: theme,
+      initialEmail: _emailController.text,
+    );
+    if (!sent || !mounted) return;
+    // Worded so it doesn't reveal whether the address has an account.
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text(
+          'If that email has an account, a reset link is on its way.',
+        ),
+        backgroundColor: theme.accentColor,
+      ),
+    );
+  }
+
   Future<void> _handleGoogleSignIn() async {
     setState(() => _isLoading = true);
     final session = ref.read(sessionControllerProvider.notifier);
@@ -187,7 +207,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             onSubmit: _submit,
                             theme: theme,
                           ),
-                          const SizedBox(height: 32),
+                          if (!_isSignUp)
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: _isLoading ? null : _forgotPassword,
+                                style: TextButton.styleFrom(
+                                  foregroundColor: theme.secondaryTextColor,
+                                ),
+                                child: const Text('Forgot password?'),
+                              ),
+                            ),
+                          SizedBox(height: _isSignUp ? 32 : 16),
                           AuthSubmitButton(
                             isLoading: _isLoading,
                             isSignUp: _isSignUp,

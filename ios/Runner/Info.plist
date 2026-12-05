@@ -53,5 +53,18 @@
 	<string>We need camera access so you can capture new memories to add to your timeline.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>This app does not record audio; this entry is only here because the audio playback library declares the entitlement.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>daystogether</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>daystogether</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

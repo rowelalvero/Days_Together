@@ -128,7 +128,7 @@ If a change breaks one of these, fix the code — or, when a path genuinely move
 
 ### Routing
 
-[lib/app/router/app_router.dart](lib/app/router/app_router.dart) owns navigation. `appRedirect` is the single place that decides where an in-flight navigation lands, driven by `computeSessionStage()` in `couple_session.dart` (`loading` / `unauthenticated` / `needsWorkspace` / `needsCouple` / `needsGenesis` / `needsAvatar` / `ready`). Add new onboarding states there rather than introducing a second redirect mechanism.
+[lib/app/router/app_router.dart](lib/app/router/app_router.dart) owns navigation. `appRedirect` is the single place that decides where an in-flight navigation lands, driven by `computeSessionStage()` in `couple_session.dart` (`loading` / `unauthenticated` / `needsWorkspace` / `needsCouple` / `needsGenesis` / `needsAvatar` / `needsNewPassword` / `ready`; `needsNewPassword` comes first for a session a password-reset link opened, until the user sets one). Add new onboarding states there rather than introducing a second redirect mechanism.
 
 ### E2EE photo encryption
 

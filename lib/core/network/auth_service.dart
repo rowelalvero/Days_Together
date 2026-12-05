@@ -26,6 +26,8 @@ String authErrorMessage(Object error) {
         return 'An account with this email already exists. Try logging in.';
       case 'weak_password':
         return 'Please choose a stronger password.';
+      case 'same_password':
+        return "That's your current password. Please choose a new one.";
       case 'over_request_rate_limit':
       case 'over_email_send_rate_limit':
         return 'Too many attempts. Please wait a moment and try again.';
@@ -59,6 +61,33 @@ class AuthService {
     return Supabase.instance.client.auth.signInWithPassword(
       email: email,
       password: password,
+    );
+  }
+
+  /// Where a password-reset email's link lands: the app, through the
+  /// `daystogether://` scheme, on the /reset-password route. Its path must
+  /// be a real route, because Flutter hands deep links to the router too.
+  /// Every Supabase project the app talks to must allow this URL
+  /// (Authentication > URL Configuration > Redirect URLs).
+  static const String passwordResetRedirect =
+      'daystogether://app/reset-password';
+
+  /// Emails [email] a link to choose a new password. Succeeds whether or not
+  /// an account exists, so it can't be used to find out who has one.
+  ///
+  /// The link has to be opened on this device: the PKCE verifier that
+  /// completes it is kept here.
+  Future<void> sendPasswordReset(String email) {
+    return Supabase.instance.client.auth.resetPasswordForEmail(
+      email,
+      redirectTo: passwordResetRedirect,
+    );
+  }
+
+  /// Sets the signed-in user's password -- after following a reset link.
+  Future<void> updatePassword(String password) async {
+    await Supabase.instance.client.auth.updateUser(
+      UserAttributes(password: password),
     );
   }
 

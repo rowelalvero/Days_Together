@@ -43,6 +43,10 @@ enum SessionStage {
   needsCouple,
   needsGenesis,
   needsAvatar,
+
+  /// Signed in through a password-reset link: choose a new password before
+  /// anything else.
+  needsNewPassword,
   ready,
 }
 
@@ -171,9 +175,11 @@ SessionStage computeSessionStage({
   required bool onboardingCompleted,
   required DateTime? startDate,
   bool recoveryCodePending = false,
+  bool passwordRecovery = false,
 }) {
   if (!isInitialized) return SessionStage.loading;
   if (userId == null) return SessionStage.unauthenticated;
+  if (passwordRecovery) return SessionStage.needsNewPassword;
   if (onboardingCompleted && coupleId != null) return SessionStage.ready;
 
   if (coupleId != null) {
@@ -234,6 +240,12 @@ class CoupleSession extends ChangeNotifier {
 
   bool _isInitialized = false;
   bool get isInitialized => _isInitialized;
+
+  /// Signed in by a password-reset link and no new password chosen yet
+  /// (audit F-04). In memory only: if the app is closed first, the user is
+  /// simply signed in and can request another link.
+  bool _passwordRecovery = false;
+  bool get passwordRecovery => _passwordRecovery;
 
   /// Safety valve: allows LoadingScreen to unblock the user after a timeout.
   /// The auth listener will correct state once connectivity returns.
@@ -590,6 +602,11 @@ class CoupleSession extends ChangeNotifier {
   /// it: key exchange restarts and the `users` stream is resubscribed.
   Future<void> _handleAuthChange(AuthState data) async {
     final user = data.session?.user;
+    if (data.event == AuthChangeEvent.passwordRecovery) {
+      _passwordRecovery = true;
+    } else if (user == null) {
+      _passwordRecovery = false;
+    }
 
     // Supabase emits `onAuthStateChange` for routine background events as
     // well as real sign-in/sign-out: `tokenRefreshed` fires roughly hourly
@@ -685,6 +702,7 @@ class CoupleSession extends ChangeNotifier {
   /// relationship. The on-disk counterpart is [SessionDataWiper]; every
   /// identity exit (logout, auth session gone, account switch) runs both.
   void _resetIdentityState() {
+    _passwordRecovery = false;
     _userId = null;
     _coupleId = null;
     _pendingOnboardedCoupleId = null;
@@ -1958,6 +1976,19 @@ class CoupleSession extends ChangeNotifier {
 
   Future<void> signInWithEmail(String email, String password) async {
     await AuthService.instance.signInWithEmail(email, password);
+  }
+
+  /// Emails [email] a link to choose a new password (see
+  /// [AuthService.sendPasswordReset]).
+  Future<void> sendPasswordReset(String email) =>
+      AuthService.instance.sendPasswordReset(email);
+
+  /// Sets the new password after a reset link, which lets the user into the
+  /// app.
+  Future<void> setNewPassword(String password) async {
+    await AuthService.instance.updatePassword(password);
+    _passwordRecovery = false;
+    notifyListeners();
   }
 
   Future<void> signInWithGoogle() async {
