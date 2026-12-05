@@ -176,3 +176,23 @@ To check it: on a phone with the new build, Forgot password → open the email
 on that phone → the app asks for a new password → sign out → sign in with it.
 The link must be opened on the phone that asked (PKCE).
 
+## 11. Crash reporting (audit F-12) — NOT DONE
+
+The app reports crashes to Firebase Crashlytics from release builds.
+
+1. **Turn Crashlytics on** in the Firebase console (Build → Crashlytics) for
+   the Android app. The first release build that crashes, or a test crash,
+   completes the setup.
+2. **iOS has no Firebase configuration at all** (no
+   `ios/Runner/GoogleService-Info.plist`), so neither push notifications nor
+   crash reports work there. Register the iOS app in the Firebase project,
+   add that file to the Runner target, and Crashlytics' dSYM upload build
+   phase (`flutterfire configure` does both).
+3. **Alerts.** In Crashlytics, enable email alerts for new fatal issues and
+   regressions. In Supabase (Logs → Alerts, or a log drain), alert on edge
+   function 5xx responses (`send-push-notification`, `storage-cleanup`) and on
+   the Postgres warning `storage_cleanup_queue: an entry has waited since`.
+
+Reports never carry who sent them or what they wrote: see "Crash reporting"
+in `CLAUDE.md`. Don't add `setUserIdentifier` or user-data custom keys.
+

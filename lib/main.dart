@@ -31,23 +31,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:days_together/app/config/app_config.dart';
+import 'package:days_together/core/errors/crash_reporter.dart';
 import 'package:days_together/core/notifications/notification_service.dart';
 
 @pragma('vm:entry-point')
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Handle Flutter framework errors
+  // Errors Flutter catches (build, layout, paint, gestures): shown in the
+  // console as before, and reported, scrubbed (audit F-12).
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.presentError(details);
-    debugPrint('Captured FlutterError: ${details.exception}');
-    debugPrintStack(stackTrace: details.stack, label: 'FlutterError stack');
+    CrashReporter.instance.recordFlutterError(details);
   };
 
-  // Handle platform errors
+  // Uncaught async errors: reported as fatal.
   PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
     debugPrint('Captured PlatformDispatcher error: $error');
     debugPrintStack(stackTrace: stack, label: 'PlatformDispatcher stack');
+    CrashReporter.instance.recordError(
+      error,
+      stack,
+      reason: 'uncaught',
+      fatal: true,
+    );
     return true;
   };
 
@@ -59,13 +66,20 @@ Future<void> _initializeApp() async {
   // single shared try/catch meant one failing step silently skipped every
   // later one (a throw inside NotificationService.init() took the home widget
   // and FCM token-refresh registration down with it).
+
+  // First, so a failure in anything below is reported. No permission prompt
+  // here (that is NotificationService's), so it doesn't hold the first
+  // frame; it never throws.
+  await CrashReporter.instance.init();
+
   try {
     await Supabase.initialize(
       url: AppConfig.supabaseUrl,
       publishableKey: AppConfig.supabaseAnonKey,
     );
-  } catch (e) {
+  } catch (e, st) {
     debugPrint('Supabase initialization error: $e');
+    CrashReporter.instance.recordError(e, st, reason: 'Supabase.initialize');
   }
 
   runApp(buildAppRoot(child: const MyApp()));

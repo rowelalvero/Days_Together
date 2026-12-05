@@ -47,6 +47,7 @@ dependencies:
   # X25519/AES-GCM/HKDF for end-to-end photo encryption -- KeyManagementService
   # and PhotoEncryptionService are the only two files that import this.
   cryptography: ^2.7.0
+  firebase_crashlytics: ^5.4.1
 
 dev_dependencies:
   flutter_test:

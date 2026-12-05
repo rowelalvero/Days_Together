@@ -185,6 +185,14 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Severity:** 🟠 Major (operations) · **Status:** CONFIRMED
 - **Evidence:** `pubspec.yaml` has no Crashlytics, Sentry or equivalent; errors go to `debugPrint` (210 call sites), which only reaches logcat.
 - **Fix:** Firebase Crashlytics (Firebase is already integrated) with PII scrubbing, plus Supabase log alerts for the edge functions.
+- **Status (2026-12-06): fixed in the app (Android); console setup outstanding** (`manual-actions.md` §11).
+  - Release builds send uncaught Flutter and async errors to Crashlytics through `CrashReporter`, which starts first at launch. Debug builds send nothing.
+  - **Scrubbing.** Every report goes through `scrubReportText`, which removes emails, JWTs and bearer tokens, URL query values (signed Storage URLs) and ids. It is sent as its type plus that text, never the original object. A `FormatException`'s quoted input is dropped, and messages are capped at 500 characters.
+  - **No identity.** Reports carry no user identifier and no custom keys.
+  - The Crashlytics Gradle plugin (3.0.8) is applied on Android.
+  - **Outstanding:**
+    - iOS has no Firebase configuration, so no push or crash reports there.
+    - Crashlytics alerts and Supabase log alerts for the edge functions are dashboard settings.
 
 ### F-13 — Chat order depends on the sender's device clock
 - **Severity:** 🟡 Moderate · **Status:** STATIC
