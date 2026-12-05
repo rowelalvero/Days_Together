@@ -36,8 +36,10 @@ class GiftRemindersAppBar extends StatelessWidget {
                     color: theme.textColor,
                   ),
                 ),
+                // Gift reminders are private to their creator (RLS, S17);
+                // say so, since every other feature here is shared.
                 Text(
-                  'Never forget a date. Prepare special surprises.',
+                  'Private to you. Your partner never sees these.',
                   style: AppTypography.spectral(
                     fontSize: 12,
                     color: theme.textColor.withValues(alpha: 0.7),

@@ -49,7 +49,9 @@ insert into rls_fixture values
    'insert into public.daily_questions (date, couple_id, question) values (''2026-01-02'', %1$L, ''evil'')',
    'question = ''evil'''),
   ('gift_reminders',
-   'insert into public.gift_reminders (couple_id, title, date) values (%1$L, ''seed'', now())',
+   -- Gift reminders are private to their creator (014): seed B's own, so
+   -- the member positive control below still has a row to see.
+   'insert into public.gift_reminders (couple_id, created_by, title, date) values (%1$L, %2$L, ''seed'', now())',
    'insert into public.gift_reminders (couple_id, title, date) values (%1$L, ''evil'', now())',
    'title = ''evil'''),
   ('time_capsules',

@@ -9,6 +9,8 @@ import 'package:days_together/features/gift_reminders/gift_reminder_controller.d
 import 'package:days_together/features/theme/theme_controller.dart';
 
 import 'package:days_together/shared/widgets/semantic_tap.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
+import 'package:days_together/shared/widgets/stateful_button.dart';
 
 /// The bottom sheet for adding or editing a gift reminder -- title, date,
 /// and optional time. Extracted from [GiftRemindersScreen]'s
@@ -48,22 +50,11 @@ class _AddGiftReminderSheetState extends ConsumerState<AddGiftReminderSheet> {
 
   Future<void> _pickDate(BuildContext context, LoveStoryTheme theme) async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showWheelDatePicker(
       context: context,
       initialDate: _selectedDate ?? now,
       firstDate: DateTime(now.year - 10),
       lastDate: DateTime(now.year + 20),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: theme.accentColor,
-              brightness: theme.isDark ? Brightness.dark : Brightness.light,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() => _selectedDate = picked);
@@ -71,28 +62,20 @@ class _AddGiftReminderSheetState extends ConsumerState<AddGiftReminderSheet> {
   }
 
   Future<void> _pickTime(BuildContext context, LoveStoryTheme theme) async {
-    final picked = await showTimePicker(
+    final picked = await showWheelTimePicker(
       context: context,
       initialTime: _selectedTime ?? TimeOfDay.now(),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: theme.accentColor,
-              brightness: theme.isDark ? Brightness.dark : Brightness.light,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() => _selectedTime = picked);
     }
   }
 
-  void _save() {
-    if (_titleController.text.trim().isEmpty || _selectedDate == null) return;
+  bool get _canSave =>
+      _titleController.text.trim().isNotEmpty && _selectedDate != null;
+
+  Future<void> _save() async {
+    if (!_canSave) return;
     final combinedDate = DateTime(
       _selectedDate!.year,
       _selectedDate!.month,
@@ -101,21 +84,18 @@ class _AddGiftReminderSheetState extends ConsumerState<AddGiftReminderSheet> {
       _selectedTime?.minute ?? 0,
     );
 
+    final notifier = ref.read(giftReminderControllerProvider.notifier);
     final existingReminder = widget.existingReminder;
     if (existingReminder == null) {
-      ref
-          .read(giftReminderControllerProvider.notifier)
-          .addReminder(_titleController.text.trim(), combinedDate);
+      await notifier.addReminder(_titleController.text.trim(), combinedDate);
     } else {
-      ref
-          .read(giftReminderControllerProvider.notifier)
-          .updateReminder(
-            existingReminder.id,
-            title: _titleController.text.trim(),
-            date: combinedDate,
-          );
+      await notifier.updateReminder(
+        existingReminder.id,
+        title: _titleController.text.trim(),
+        date: combinedDate,
+      );
     }
-    Navigator.pop(context);
+    if (mounted) Navigator.pop(context);
   }
 
   @override
@@ -310,26 +290,17 @@ class _AddGiftReminderSheetState extends ConsumerState<AddGiftReminderSheet> {
               ],
             ),
             const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                onPressed: _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.accentColor,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                ),
-                child: Text(
-                  existingReminder == null ? 'Add Reminder' : 'Update Reminder',
-                  style: AppTypography.button(
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                    fontSize: 14,
-                  ),
-                ),
+            // Rebuilds as the title is typed, so Save enables itself.
+            ListenableBuilder(
+              listenable: _titleController,
+              builder: (context, _) => StatefulButton(
+                label: existingReminder == null
+                    ? 'Add Reminder'
+                    : 'Update Reminder',
+                busyLabel: 'Saving…',
+                theme: theme,
+                height: 48,
+                onPressed: _canSave ? _save : null,
               ),
             ),
           ],

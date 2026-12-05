@@ -82,6 +82,10 @@ void main() {
 
       expect(find.text('Never forget a date.'), findsOneWidget);
       expect(
+        find.text('Private to you. Your partner never sees these.'),
+        findsOneWidget,
+      );
+      expect(
         find.text(
           'Add birthdays, anniversaries, or special surprise counters.',
         ),
@@ -124,7 +128,7 @@ void main() {
       );
       await tester.tap(find.text('Select Date'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Add Reminder'));
