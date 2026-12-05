@@ -9,18 +9,10 @@ import 'package:days_together/app/shell/widgets/settings_section_header.dart';
 import 'package:days_together/app/shell/widgets/settings_tile.dart';
 import 'package:days_together/app/shell/widgets/wrapped_tile.dart';
 import 'package:days_together/features/relationship/session_controller.dart';
-import 'package:days_together/features/relationship/workspace_controller.dart';
 import 'package:days_together/features/relationship/profile_controller.dart';
-import 'package:days_together/features/timeline/timeline_controller.dart';
-import 'package:days_together/features/scrapbook/noteit_controller.dart';
-import 'package:days_together/features/chat/love_chat_controller.dart';
-import 'package:days_together/features/bucket_list/bucket_list_controller.dart';
-import 'package:days_together/features/mood/daily_mood_controller.dart';
-import 'package:days_together/features/calendar/calendar_controller.dart';
-import 'package:days_together/features/love_studio/time_capsule_controller.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/app/router/route_names.dart';
-import 'package:days_together/features/wrapped/data/wrapped_service.dart';
+import 'package:days_together/features/wrapped/wrapped_controller.dart';
 import 'package:days_together/shared/widgets/safe_loading_dialog.dart';
 
 /// The "More" tab: profile summary, app settings, and account actions.
@@ -32,30 +24,14 @@ class SettingsTab extends ConsumerWidget {
   const SettingsTab({super.key});
 
   Future<void> _launchWrapped(BuildContext context, WidgetRef ref) async {
-    final year = DateTime.now().year;
-    // The timeline and scrapbook keep only a page loaded; Wrapped summarizes
-    // the whole year, so load it first (months already loaded are skipped).
-    final from = DateTime(year);
-    final to = DateTime(year + 1);
-    final timeline = ref.read(timelineControllerProvider.notifier);
-    final noteit = ref.read(noteitControllerProvider.notifier);
-    final chat = ref.read(loveChatControllerProvider.notifier);
-    var chatMessagesThisYear = 0;
-    final loaded = await SafeLoadingDialog.run<bool>(
+    final wrapped = ref.read(wrappedControllerProvider);
+    final data = await SafeLoadingDialog.run(
       context: context,
-      future: () async {
-        final (memories, notes, messages) = await (
-          timeline.ensureRangeLoaded(from, to),
-          noteit.ensureRangeLoaded(from, to),
-          chat.countInRange(from, to),
-        ).wait;
-        chatMessagesThisYear = messages;
-        return memories && notes;
-      },
+      future: () => wrapped.buildYear(DateTime.now().year),
       loadingMessage: 'Gathering your year...',
     );
     if (!context.mounted) return;
-    if (loaded != true) {
+    if (data == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Couldn't load this year's memories. Try again."),
@@ -63,30 +39,6 @@ class SettingsTab extends ConsumerWidget {
       );
       return;
     }
-
-    final workspace = ref.read(workspaceControllerProvider);
-    final profile = ref.read(profileControllerProvider);
-    final tp = ref.read(timelineControllerProvider);
-    final np = ref.read(noteitControllerProvider);
-    final bp = ref.read(bucketListControllerProvider);
-    final mp = ref.read(dailyMoodControllerProvider);
-    final cp = ref.read(calendarControllerProvider);
-    final cap = ref.read(timeCapsuleControllerProvider);
-
-    final data = WrappedService.aggregate(
-      year: year,
-      workspace: workspace,
-      profile: profile,
-      tp: tp,
-      np: np,
-      bp: bp,
-      mp: mp,
-      cp: cp,
-      cap: cap,
-      chatMessagesThisYear: chatMessagesThisYear,
-    );
-
-    if (!context.mounted) return;
     context.push(Routes.wrapped, extra: data);
   }
 
