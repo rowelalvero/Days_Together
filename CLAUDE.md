@@ -112,7 +112,7 @@ lib/features/<feature>/
 
 Use only the layers the feature actually needs — layering is not applied ceremonially. Controllers and state stay at the **feature root**, not under `presentation/providers/`: they are the feature's public API and they own REST sync and realtime, so they aren't purely presentational.
 
-Then: declare the provider with `dependencies: [coupleSessionProvider]`, wire its `updateSession` into `_CoupleSessionBridge` in `main.dart`, and add a route in [lib/app/router/route_names.dart](lib/app/router/route_names.dart) + [lib/app/router/app_router.dart](lib/app/router/app_router.dart).
+Then: declare the provider with `dependencies: [coupleSessionProvider]`, wire its `updateSession` into `_CoupleSessionBridge` in `main.dart` (the architecture test fails if you forget), and add a route in [lib/app/router/route_names.dart](lib/app/router/route_names.dart) + [lib/app/router/app_router.dart](lib/app/router/app_router.dart).
 
 ### Cross-feature rule
 

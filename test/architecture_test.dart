@@ -653,6 +653,77 @@ void main() {
     });
   });
 
+  group('every couple-scoped controller is wired into the session bridge', () {
+    test(
+      "main.dart's _CoupleSessionBridge updates or invalidates every feature "
+      'controller that holds couple data',
+      () {
+        // _CoupleSessionBridge is the only thing that tells a controller the
+        // couple changed: pairing syncs it, unlink and logout purge it. A
+        // controller left out never syncs, and keeps the previous couple's
+        // data in memory after logout. Nothing fails when that happens, so
+        // this rule does.
+        //
+        // A controller holds couple data if it has a session hook
+        // (updateSession / updateFromSession, own or via
+        // SupabaseLifecycleNotifier), or is a Notifier provider that depends
+        // on coupleSessionProvider (the license, which the bridge
+        // invalidates). A plain Provider holds no state -- WrappedController
+        // reads the others on demand -- so it needs no bridge line.
+        final hook = RegExp(
+          r'with\s+SupabaseLifecycleNotifier\b|'
+          r'(?:void|Future<void>)\s+update(?:From)?Session\(',
+        );
+        final declaration = RegExp(
+          r'final\s+(\w+Provider)\s*=\s*([\s\S]*?\n\s*\);)',
+        );
+        final bridge = File('lib/main.dart').readAsStringSync();
+
+        final scoped = <String>[];
+        final missing = <String>[];
+        for (final file in _dartFilesUnder('lib/features')) {
+          final path = file.path.replaceAll('\\', '/');
+          if (!path.endsWith('_controller.dart')) continue;
+          final content = file.readAsStringSync();
+          final hasHook = hook.hasMatch(content);
+          for (final m in declaration.allMatches(content)) {
+            final name = m.group(1)!;
+            final body = m.group(2)!;
+            final isNotifier = RegExp(
+              r'^(?:Async)?NotifierProvider\b',
+            ).hasMatch(body.trimLeft());
+            final dependsOnSession = RegExp(
+              r'dependencies:\s*\[[^\]]*\bcoupleSessionProvider\b',
+            ).hasMatch(body);
+            if (!isNotifier || !(hasHook || dependsOnSession)) continue;
+            scoped.add(name);
+            final wired = RegExp(
+              'ref\\s*\\.read\\(\\s*$name\\.notifier\\s*\\)\\s*'
+              '\\.update(?:From)?Session\\(|'
+              'ref\\s*\\.invalidate\\(\\s*$name\\s*\\)',
+            ).hasMatch(bridge);
+            if (!wired) missing.add('$name ($path)');
+          }
+        }
+
+        // Guard against a vacuous pass if the patterns stop matching.
+        expect(scoped, contains('timelineControllerProvider'));
+        expect(scoped, contains('licenseControllerProvider'));
+        expect(scoped, contains('notificationPreferencesControllerProvider'));
+        expect(scoped.length, greaterThanOrEqualTo(16));
+        expect(scoped, isNot(contains('wrappedControllerProvider')));
+        expect(scoped, isNot(contains('themeControllerProvider')));
+        expect(
+          missing,
+          isEmpty,
+          reason:
+              'Couple-scoped controllers missing from _CoupleSessionBridge in '
+              'lib/main.dart -- add ref.read(<provider>.notifier)'
+              '.updateSession(session) there: $missing',
+        );
+      },
+    );
+  });
   group(
     'Architecture Rule 12 -- shared/ and core/ must not depend on features/',
     () {
