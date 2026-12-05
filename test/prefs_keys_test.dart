@@ -5,9 +5,9 @@ import 'package:days_together/core/constants/prefs_keys.dart';
 void main() {
   group('PrefsKeys', () {
     test(
-      'contains exactly 44 entries (Phase 0 exit criterion; 42 after the Secret Vault removal dropped vaultPinFallback, then +1 for the mirrored userId, +1 for appSettings)',
+      'contains exactly 43 entries (Phase 0 exit criterion; 42 after the Secret Vault removal dropped vaultPinFallback, then +1 for the mirrored userId, +1 for appSettings, -1 when premium was removed)',
       () {
-        expect(PrefsKeys.all.length, 44);
+        expect(PrefsKeys.all.length, 43);
       },
     );
 

@@ -63,7 +63,7 @@ This table is the specification the architecture test suite and the Migration Ph
 | `CoupleSession` | `couple_id`, `partner_id`, `is_paired`, `is_creator`, `onboarding_completed` | Session identity |
 | `LicenseController` | 28 keys, one pair per license field (`your_gender`/`partner_gender`, `your_birthdate`/`partner_birthdate`, `your_signature`/`partner_signature`, …) | License/registry data |
 | `ProfileController` | `your_name`, `partner_name`, `your_avatar_path`, `partner_avatar_path`, join-date keys | Profile identity |
-| `WorkspaceController` | `couple_code`, `start_date`, `start_time`, `story_title`, `status`, `is_premium` | Workspace/pairing |
+| `WorkspaceController` | `couple_code`, `start_date`, `start_time`, `story_title`, `status` | Workspace/pairing |
 | `PresenceController` | (none persisted — presence is realtime-only, no prefs keys) | — |
 | `core/app_settings_store` (post-Phase-0 rename of `timeline_repository.dart`) | theme selection, music settings | App-wide settings |
 | `scrapbook` | `noteit_draft_canvas` | Feature draft |

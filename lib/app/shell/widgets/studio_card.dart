@@ -12,8 +12,6 @@ class StudioCard extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.desc,
-    required this.isPremium,
-    required this.isUnlocked,
     required this.theme,
     required this.onTap,
   });
@@ -21,8 +19,6 @@ class StudioCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String desc;
-  final bool isPremium;
-  final bool isUnlocked;
   final LoveStoryTheme theme;
   final VoidCallback onTap;
 
@@ -60,26 +56,12 @@ class StudioCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Text(
-                            title,
-                            style: AppTypography.title(
-                              color: theme.textColor,
-                              fontSize: 15,
-                            ),
-                          ),
-                          if (isPremium) ...[
-                            const SizedBox(width: 8),
-                            Icon(
-                              isUnlocked
-                                  ? Icons.star_rounded
-                                  : Icons.lock_outline_rounded,
-                              color: theme.secondaryTextColor,
-                              size: 14,
-                            ),
-                          ],
-                        ],
+                      Text(
+                        title,
+                        style: AppTypography.title(
+                          color: theme.textColor,
+                          fontSize: 15,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(

@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/features/relationship/workspace_state.dart';
 import 'package:days_together/core/session/couple_session.dart';
 
-/// Owns a Riverpod-native read+write surface over `CoupleSession`'s 7
-/// workspace fields (pairing code, story title, start date/time, premium
-/// flag, status, recovery code) -- Phase 6b-1 of the architecture
+/// Owns a Riverpod-native read+write surface over `CoupleSession`'s 6
+/// workspace fields (pairing code, story title, start date/time, status,
+/// recovery code) -- Phase 6b-1 of the architecture
 /// migration, unit 3 ("WorkspaceController real").
 ///
 /// **Delegates to `CoupleSession`, does not duplicate its fields** -- same
@@ -43,7 +43,6 @@ class WorkspaceController extends Notifier<WorkspaceState> {
       storyTitle: session.storyTitle,
       startDate: session.startDate,
       startTime: session.startTime,
-      isPremium: session.isPremium,
       status: session.status,
       recoveryCode: session.recoveryCode,
     );
@@ -60,9 +59,6 @@ class WorkspaceController extends Notifier<WorkspaceState> {
 
   Future<void> setStartTime(TimeOfDay time) =>
       ref.read(coupleSessionProvider).setStartTime(time);
-
-  Future<void> setPremium(bool value) =>
-      ref.read(coupleSessionProvider).setPremium(value);
 
   Future<void> createRelationshipWorkspace() =>
       ref.read(coupleSessionProvider).createRelationshipWorkspace();

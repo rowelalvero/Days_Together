@@ -23,7 +23,7 @@
 | `topic_cards` | deck, likes | `relationship`, `core` | all other feature-data domains | `topic_cards`, `topic_card_likes` | — |
 | `mood` | mood entries, prompts | `relationship`, `core` | all other feature-data domains | `moods`, `daily_questions` | — |
 | `currently` | love-tap status | `relationship`, `core` | all other feature-data domains | `love_taps` | — |
-| `love_studio` | (reads `WorkspaceController.isPremium`) | `relationship`, `core` | all other feature-data domains | `time_capsules` | `AIService` |
+| `love_studio` | AI letters, time capsules, insights | `relationship`, `core` | all other feature-data domains | `time_capsules` | `AIService` |
 | `wrapped` | (read-only aggregation) | `timeline`, `bucket_list`, `mood`, `currently`, `relationship`, `core` (public providers only) | writes to any other feature's data | — | — |
 | `dashboard` | (read-only summaries) | broadly, by design (public providers only) — `relationship`, `timeline`, `bucket_list`, `mood`, `currently`, `scrapbook`, `chat`, `core` | writes to any other feature's data | — | — |
 | `settings` | (no domain state of its own) | `authentication`, `relationship`, `core` | feature-data domains beyond triggering their logout/deletion effects | `user_notification_preferences` | — |
@@ -101,8 +101,7 @@
 **Table(s):** `love_taps`.
 
 ### `love_studio`
-**Owns:** AI love-letter generation (`AIService`), time capsules, relationship insights, the premium paywall gating these three.
-**Must not contain:** premium *state* (that's `WorkspaceController` in `relationship`) — it *reads* the premium flag, it does not own it.
+**Owns:** AI love-letter generation (`AIService`), time capsules, relationship insights. All three are open to every couple (premium was removed in 2026-12).
 **Depends on:** `relationship`.
 **Table(s):** `time_capsules`. AI letters and insights are generated client-side/templated, no dedicated table.
 

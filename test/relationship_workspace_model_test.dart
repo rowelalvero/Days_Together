@@ -13,7 +13,6 @@ void main() {
         'status': 'active',
         'pairing_code': 'PAIR12',
         'recovery_lookup_key': 'REC123',
-        'is_premium': true,
         'start_date': '2022-02-14T00:00:00.000Z',
         'start_time_hour': 18,
         'start_time_minute': 30,
@@ -27,7 +26,6 @@ void main() {
       expect(workspace.partnerAId, 'user-a');
       expect(workspace.partnerBId, 'user-b');
       expect(workspace.status, 'active');
-      expect(workspace.isPremium, true);
       expect(workspace.startTimeHour, 18);
       expect(workspace.startTimeMinute, 30);
       expect(workspace.storyTitle, 'Our Journey');
@@ -39,7 +37,6 @@ void main() {
 
       expect(workspace.id, 'couple-999');
       expect(workspace.status, 'waiting');
-      expect(workspace.isPremium, false);
     });
 
     test('toMap produces valid Map representation', () {
@@ -47,7 +44,6 @@ void main() {
         id: 'c-1',
         partnerAId: 'u-1',
         status: 'active',
-        isPremium: false,
         storyTitle: 'Love Story',
       );
 
@@ -57,7 +53,7 @@ void main() {
       expect(map['partner_a_id'], 'u-1');
       expect(map['status'], 'active');
       expect(map['story_title'], 'Love Story');
-      expect(map['is_premium'], false);
+      expect(map.containsKey('is_premium'), isFalse);
     });
 
     test('copyWith allows modifying individual properties', () {

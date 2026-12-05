@@ -8,7 +8,6 @@ class RelationshipWorkspace {
   final String? pairingCode;
   final String? recoveryLookupKey;
   final String? recoveryCodeHash;
-  final bool isPremium;
   final DateTime? startDate;
   final int? startTimeHour;
   final int? startTimeMinute;
@@ -25,7 +24,6 @@ class RelationshipWorkspace {
     this.pairingCode,
     this.recoveryLookupKey,
     this.recoveryCodeHash,
-    this.isPremium = false,
     this.startDate,
     this.startTimeHour,
     this.startTimeMinute,
@@ -44,7 +42,6 @@ class RelationshipWorkspace {
       pairingCode: map['pairing_code'] as String?,
       recoveryLookupKey: map['recovery_lookup_key'] as String?,
       recoveryCodeHash: map['recovery_code_hash'] as String?,
-      isPremium: map['is_premium'] as bool? ?? false,
       startDate: map['start_date'] != null
           ? DateTime.parse(map['start_date'] as String)
           : null,
@@ -68,7 +65,6 @@ class RelationshipWorkspace {
       'pairing_code': pairingCode,
       'recovery_lookup_key': recoveryLookupKey,
       'recovery_code_hash': recoveryCodeHash,
-      'is_premium': isPremium,
       'start_date': startDate?.toIso8601String(),
       'start_time_hour': startTimeHour,
       'start_time_minute': startTimeMinute,
@@ -87,7 +83,6 @@ class RelationshipWorkspace {
     String? pairingCode,
     String? recoveryLookupKey,
     String? recoveryCodeHash,
-    bool? isPremium,
     DateTime? startDate,
     int? startTimeHour,
     int? startTimeMinute,
@@ -104,7 +99,6 @@ class RelationshipWorkspace {
       pairingCode: pairingCode ?? this.pairingCode,
       recoveryLookupKey: recoveryLookupKey ?? this.recoveryLookupKey,
       recoveryCodeHash: recoveryCodeHash ?? this.recoveryCodeHash,
-      isPremium: isPremium ?? this.isPremium,
       startDate: startDate ?? this.startDate,
       startTimeHour: startTimeHour ?? this.startTimeHour,
       startTimeMinute: startTimeMinute ?? this.startTimeMinute,

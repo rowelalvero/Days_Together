@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/shell/dialogs/logout_confirmation_dialog.dart';
 import 'package:days_together/app/shell/widgets/liquid_profile_card.dart';
-import 'package:days_together/app/shell/widgets/premium_glass_card.dart';
 import 'package:days_together/app/shell/widgets/settings_section_header.dart';
 import 'package:days_together/app/shell/widgets/settings_tile.dart';
 import 'package:days_together/app/shell/widgets/wrapped_tile.dart';
@@ -116,7 +115,6 @@ class SettingsTab extends ConsumerWidget {
     final theme = ref.watch(themeControllerProvider).currentLoveTheme;
     final session = ref.watch(sessionControllerProvider);
     final profile = ref.watch(profileControllerProvider);
-    final workspace = ref.watch(workspaceControllerProvider);
 
     return SafeArea(
       bottom: false,
@@ -174,14 +172,6 @@ class SettingsTab extends ConsumerWidget {
                   : 'Waiting for connection',
               theme: theme,
               onTap: () => context.push(Routes.profile),
-            ),
-            const SizedBox(height: 8),
-            PremiumGlassCard(
-              isPremium: workspace.isPremium,
-              theme: theme,
-              onChanged: (val) => ref
-                  .read(workspaceControllerProvider.notifier)
-                  .setPremium(val),
             ),
             const SizedBox(height: 8),
             SettingsTile(
