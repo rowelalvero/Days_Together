@@ -412,3 +412,8 @@ enabled = true
 # declarative_schema_path = "./database"
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
+
+# storage-cleanup checks its caller itself (the service-role key or pg_cron's
+# Vault token, which is not a JWT), so the gateway's JWT check is off.
+[functions.storage-cleanup]
+verify_jwt = false

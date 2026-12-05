@@ -131,12 +131,20 @@ own `public.users` row; account deletion is unaffected (it goes through
    `20261003060000_storage_cleanup_queue.sql`.
 2. Deploy both edge functions: `supabase functions deploy send-push-notification`
    and `supabase functions deploy storage-cleanup`.
-3. Schedule `storage-cleanup`. It only accepts the project's service-role key
-   as its bearer token. One way is Supabase Cron (pg_cron + pg_net) calling the
-   function hourly, with the service-role key read from Supabase Vault, never
-   written into a migration or committed. Until it is scheduled, deleted
-   couples' photos stay queued (not lost, not removed). The function is
-   idempotent; a manual run is just a POST to `/functions/v1/storage-cleanup`.
+3. Schedule `storage-cleanup`. Migration `20261206090000` installs pg_cron
+   and pg_net, puts a random cron token in Vault and schedules the hourly
+   job; the function accepts that token (or the service-role key). Deploy it
+   with JWT verification off (`supabase/config.toml` sets this; with the CLI,
+   `supabase functions deploy storage-cleanup --no-verify-jwt`). One setting
+   per environment, in the SQL editor:
+   `select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/storage-cleanup', 'storage_cleanup_url');`
+   Without it the job only logs a warning, and queued photos stay queued (not
+   lost, not removed). To check it is working:
+   `select * from cron.job_run_details where jobid = (select jobid from cron.job where jobname = 'storage-cleanup') order by start_time desc limit 5;`
+   and `select status_code, content from net._http_response order by id desc limit 5;`.
+   A Postgres-log warning `storage_cleanup_queue: an entry has waited since ...`
+   means the queue is stuck; alert on it. A manual run is
+   `select public.invoke_storage_cleanup();` as postgres.
 4. Couples deleted *before* the migration was applied were never queued. To
    find their leftover folders, list `couples/<id>/` prefixes in the three
    photo buckets whose `<id>` is no longer in `public.couples`, check them,

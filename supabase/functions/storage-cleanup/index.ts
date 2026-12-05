@@ -4,11 +4,14 @@
 // then settles the queue. Postgres cannot do this itself: direct DML on
 // storage.objects is blocked so rows and backing files never diverge.
 //
-// Service-role only. Invoke on a schedule (see
-// docs/security/manual-actions.md); it is idempotent, so overlapping or
-// repeated runs are harmless and a failed run is simply retried next time.
+// Runs for the service-role key or pg_cron's token (see auth.ts). pg_cron
+// calls it hourly (migration 20261206090000); it is idempotent, so
+// overlapping or repeated runs are harmless and a failed run is simply
+// retried next time. Deployed with verify_jwt off: the cron token is not a
+// JWT, and this function checks its caller itself.
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.8"
+import { bearerToken, isAuthorized } from "./auth.ts"
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -23,26 +26,23 @@ const json = (status: number, body: unknown) =>
     headers: { "Content-Type": "application/json" },
   });
 
-function timingSafeEqual(a: string, b: string): boolean {
-  const enc = new TextEncoder();
-  const x = enc.encode(a);
-  const y = enc.encode(b);
-  let diff = x.length ^ y.length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) {
-    diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
-  }
-  return diff === 0;
-}
-
 serve(async (req) => {
-  const token = req.headers.get("Authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!token || !SUPABASE_SERVICE_ROLE_KEY || !timingSafeEqual(token, SUPABASE_SERVICE_ROLE_KEY)) {
-    return json(401, { error: "Service role required" });
-  }
+  if (req.method !== "POST") return json(405, { error: "POST only" });
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false },
   });
+
+  const authorized = await isAuthorized(
+    bearerToken(req.headers.get("Authorization")),
+    SUPABASE_SERVICE_ROLE_KEY,
+    async (token) => {
+      const { data, error } = await supabase.rpc("storage_cleanup_token_valid", { p_token: token });
+      if (error) throw error;
+      return data === true;
+    },
+  );
+  if (!authorized) return json(401, { error: "Not authorized" });
 
   let removed = 0;
   const failures: string[] = [];

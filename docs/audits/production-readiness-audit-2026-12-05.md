@@ -114,6 +114,12 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Impact:** "delete account" leaves the person's photos in storage indefinitely. They are AES-GCM encrypted, which limits harm, but this is still a retention promise not kept (store account-deletion policies, GDPR erasure).
 - **Fix:** enable Supabase Cron, schedule an hourly call with the service-role key from Vault, and add an alert if the queue's oldest row is over a day old.
 - **Verify:** delete a test couple; within an hour its `couples/<id>/` prefixes are gone and the queue is empty.
+- **Status (2026-12-06): fixed, and applied to production** (recorded as version `20261206090000`; afterwards every fingerprint category matched a repo-built database exactly). `storage-cleanup` had never been deployed, so it now is, with JWT verification off; it checks its own caller.
+  - pg_cron calls `invoke_storage_cleanup()` at :17 past each hour. That function makes the call through pg_net only when the queue holds something.
+  - The call authenticates with a random token kept in Vault. The function checks it through `storage_cleanup_token_valid()`, so neither that token nor the service-role key is copied anywhere.
+  - An entry that has waited over a day logs a Postgres warning, which an alert can watch. Per environment, the function URL is the Vault secret `storage_cleanup_url`.
+  - Verified: locally, an uploaded object was queued, removed by a cron-style run, and its entry settled. In production, calls with no token or a guessed token got 401. A run on an empty prefix returned 200 and settled.
+  - The leftover folders of couple `babef35f-…`, deleted before the queue existed, were queued, and their 5 objects (2 note-its, 3 memory photos) were removed.
 
 ### F-04 — No password reset
 - **Severity:** 🟠 Major · **Category:** Authentication · **Status:** CONFIRMED (STATIC)
