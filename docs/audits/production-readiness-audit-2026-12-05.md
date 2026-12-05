@@ -252,6 +252,10 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Evidence:** `PhotoEncryptionService.tryDecryptBytes` returns the input unchanged when decryption fails (`photo_encryption_service.dart:52-61`), to support legacy unencrypted photos.
 - **Impact:** anyone able to write to the couple's storage folder (the partner, or the service role) can make an unauthenticated image display as if it were genuine.
 - **Fix:** once legacy photos are migrated, require a valid AES-GCM tag, or use a magic header to tell the two apart.
+- **Status (2026-12-06): fixed in the app** (invariant S21).
+  - **Production check (read-only).** No legacy photos to migrate: storage holds only three 0-byte `.emptyFolderPlaceholder` objects.
+  - **Change.** Display goes through `PhotoEncryptionService.decryptForDisplay`, which returns bytes only for a valid AES-GCM box under the couple key, and null otherwise (no key yet, unencrypted, altered, or another key). `StorageImageBuilder` no longer shows bytes that merely look like an image. `tryDecryptBytes` and the image-header check are removed.
+  - **Verified.** `test/photo_encryption_service_test.dart` covers all four refusals plus a valid photo, and checks that no fallback remains. The full suite (1027) passes.
 
 ### F-15 — Default grants broader than needed
 - **Severity:** 🔵 Minor · **Status:** CONFIRMED

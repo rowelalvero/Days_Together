@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
@@ -60,37 +61,75 @@ void main() {
     );
   });
 
-  group('tryDecryptBytes', () {
-    test(
-      'falls back to the original bytes for legacy plaintext photos',
-      () async {
-        // A photo uploaded before this feature existed: raw bytes, never
-        // encrypted, too short/malformed to parse as a SecretBox concatenation
-        // in general -- but the important guarantee is that whatever garbage
-        // results, tryDecryptBytes never throws and never fabricates data.
-        final legacyPlaintext = Uint8List.fromList([
-          0xFF,
-          0xD8,
-          0xFF,
-          0xE0,
-          1,
-          2,
-        ]);
+  group('decryptForDisplay (audit F-14)', () {
+    // A JPEG header plus a few bytes: what someone with write access to the
+    // couple's folder could upload without encrypting it.
+    final unencryptedImage = Uint8List.fromList([
+      0xFF,
+      0xD8,
+      0xFF,
+      0xE0,
+      0,
+      16,
+      0x4A,
+      0x46,
+      0x49,
+      0x46,
+      0,
+      1,
+      1,
+      0,
+      ...List.filled(64, 7),
+    ]);
 
-        final result = await service.tryDecryptBytes(legacyPlaintext, keyOf(6));
-
-        expect(result, legacyPlaintext);
-      },
-    );
-
-    test('still decrypts genuinely encrypted bytes normally', () async {
-      final plaintext = Uint8List.fromList([1, 2, 3]);
+    test('shows a photo encrypted under the couple key', () async {
       final key = keyOf(7);
-      final ciphertext = await service.encryptBytes(plaintext, key);
+      final photo = Uint8List.fromList([1, 2, 3, 4]);
+      final stored = await service.encryptBytes(photo, key);
 
-      final result = await service.tryDecryptBytes(ciphertext, key);
-
-      expect(result, plaintext);
+      expect(await service.decryptForDisplay(stored, key), photo);
     });
+
+    test('refuses an image that was never encrypted', () async {
+      expect(
+        await service.decryptForDisplay(unencryptedImage, keyOf(6)),
+        isNull,
+      );
+    });
+
+    test('refuses a photo whose bytes were altered', () async {
+      final key = keyOf(8);
+      final stored = await service.encryptBytes(
+        Uint8List.fromList(List.filled(40, 9)),
+        key,
+      );
+      stored[stored.length - 20] ^= 0x01;
+
+      expect(await service.decryptForDisplay(stored, key), isNull);
+    });
+
+    test("refuses a photo encrypted under another couple's key", () async {
+      final stored = await service.encryptBytes(
+        Uint8List.fromList([5, 6, 7]),
+        keyOf(9),
+      );
+      expect(await service.decryptForDisplay(stored, keyOf(10)), isNull);
+    });
+
+    test('shows nothing before the couple key arrives', () async {
+      expect(await service.decryptForDisplay(unencryptedImage, null), isNull);
+    });
+  });
+
+  test('no plaintext fallback is left in lib/', () {
+    final image = File(
+      'lib/shared/widgets/storage_image.dart',
+    ).readAsStringSync();
+    expect(image, contains('decryptForDisplay('));
+    expect(image, isNot(contains('_looksLikeImageBytes')));
+    final crypto = File(
+      'lib/core/security/photo_encryption_service.dart',
+    ).readAsStringSync();
+    expect(crypto, isNot(contains('tryDecryptBytes')));
   });
 }

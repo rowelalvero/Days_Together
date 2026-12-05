@@ -33,9 +33,9 @@ class PhotoEncryptionService {
   }
 
   /// Decrypts [ciphertext] with [coupleKeyBytes]. Throws if [ciphertext]
-  /// isn't a valid AES-GCM box for this key (wrong key, corrupted data, or --
-  /// notably -- a legacy pre-encryption plaintext photo). Callers that need
-  /// to render legacy plaintext photos should use [tryDecryptBytes] instead.
+  /// isn't a valid AES-GCM box for this key: a wrong key, or data that was
+  /// altered or never encrypted. Callers that display photos use
+  /// [decryptForDisplay].
   Future<Uint8List> decryptBytes(
     Uint8List ciphertext,
     Uint8List coupleKeyBytes,
@@ -47,17 +47,25 @@ class PhotoEncryptionService {
     return _decryptPayload(args);
   }
 
-  /// Like [decryptBytes], but falls back to returning [ciphertext] unchanged
-  /// if decryption fails -- the display path's way of supporting photos that
-  /// were uploaded before this feature existed and were never encrypted.
-  Future<Uint8List> tryDecryptBytes(
-    Uint8List ciphertext,
-    Uint8List coupleKeyBytes,
+  /// The bytes to display for a stored photo, or null when there are none
+  /// to show: no couple key on this device yet, or bytes that do not
+  /// authenticate under it.
+  ///
+  /// Only a valid AES-GCM box counts (audit F-14). There used to be a
+  /// fallback for photos uploaded before encryption shipped (2026-08-23):
+  /// anything that decoded as an image was shown as-is. That let anyone who
+  /// can write to the couple's storage folder (the partner, or the service
+  /// role) put an unauthenticated image on screen as if it were genuine.
+  /// Production holds no such photos, so nothing needs the fallback.
+  Future<Uint8List?> decryptForDisplay(
+    Uint8List stored,
+    Uint8List? coupleKeyBytes,
   ) async {
+    if (coupleKeyBytes == null) return null;
     try {
-      return await decryptBytes(ciphertext, coupleKeyBytes);
+      return await decryptBytes(stored, coupleKeyBytes);
     } catch (_) {
-      return ciphertext;
+      return null;
     }
   }
 }

@@ -156,10 +156,11 @@ typedef StorageImageWidgetBuilder =
 ///  5. null with [StorageImageStatus.failed], so the caller renders an error
 ///     affordance rather than a placeholder that never resolves
 ///
-/// A legacy object uploaded before this feature existed is genuinely
-/// plaintext, not ciphertext; decryption failing on one is expected and it
-/// still renders. Ciphertext this device holds no key for is *not* treated
-/// that way — it fails, and neither poisons the in-memory plaintext cache.
+/// Only bytes that authenticate under the couple key are shown (audit F-14).
+/// Anything else -- an unencrypted image written to the folder, altered
+/// bytes, or ciphertext this device holds no key for yet -- fails, and none
+/// of it reaches the in-memory plaintext cache. That decision is
+/// `PhotoEncryptionService.decryptForDisplay`, tested on its own.
 class StorageImageBuilder extends StatefulWidget {
   const StorageImageBuilder({
     super.key,
@@ -335,17 +336,14 @@ class _StorageImageBuilderState extends State<StorageImageBuilder> {
     return null;
   }
 
-  /// Returns a provider for [file]'s decrypted contents, or null when the
-  /// bytes cannot be rendered at all -- which the caller reports as
+  /// Returns a provider for [file]'s decrypted contents, or null when there
+  /// is nothing that may be shown -- which the caller reports as
   /// [StorageImageStatus.failed] rather than an endless placeholder.
   ///
-  /// Only genuinely displayable bytes reach [_DecryptedBytesCache]. Two paths
-  /// used to poison it with ciphertext for the rest of the session, leaving an
-  /// image broken even after the couple key arrived: no key being available at
-  /// all, and [PhotoEncryptionService.tryDecryptBytes]'s legacy-plaintext
-  /// fallback silently returning the still-encrypted input. Decryption is
-  /// therefore attempted via `decryptBytes`, whose thrown failure is
-  /// distinguishable, rather than via the swallowing `tryDecryptBytes`.
+  /// Only bytes that authenticate under the couple key are shown or cached
+  /// (audit F-14): an image someone wrote to the folder unencrypted is
+  /// refused, not displayed as genuine. Without a key yet (exchange still in
+  /// flight) nothing is cached, so the photo appears once the key arrives.
   Future<ImageProvider?> _decryptFile(dynamic file) async {
     final rawBytes = await file.readAsBytes() as Uint8List;
     final userId = AuthService.instance.currentUserId;
@@ -353,29 +351,13 @@ class _StorageImageBuilderState extends State<StorageImageBuilder> {
         ? null
         : await KeyManagementService.instance.loadCoupleKey(userId);
 
-    if (coupleKey != null) {
-      try {
-        final plaintext = await PhotoEncryptionService.instance.decryptBytes(
-          rawBytes,
-          coupleKey,
-        );
-        _DecryptedBytesCache.instance.put(_cacheKey, plaintext);
-        return _imageFromBytes(plaintext);
-      } catch (_) {
-        // Not decryptable under this key. Falls through to the legacy check
-        // below -- an object uploaded before E2EE shipped is genuinely
-        // plaintext and must still render.
-      }
-    }
-
-    // No couple key (exchange still in flight, or nobody signed in), or
-    // decryption failed. Accept the bytes only if they actually are an image;
-    // otherwise this is ciphertext this device cannot read *yet*, and treating
-    // it as plaintext is exactly what used to cache ciphertext under the
-    // plaintext cache key.
-    if (!_looksLikeImageBytes(rawBytes)) return null;
-    _DecryptedBytesCache.instance.put(_cacheKey, rawBytes);
-    return _imageFromBytes(rawBytes);
+    final plaintext = await PhotoEncryptionService.instance.decryptForDisplay(
+      rawBytes,
+      coupleKey,
+    );
+    if (plaintext == null) return null;
+    _DecryptedBytesCache.instance.put(_cacheKey, plaintext);
+    return _imageFromBytes(plaintext);
   }
 
   ImageProvider _imageFromBytes(Uint8List bytes) {
@@ -391,51 +373,6 @@ class _StorageImageBuilderState extends State<StorageImageBuilder> {
   @override
   Widget build(BuildContext context) =>
       widget.builder(context, _image, _status, _retry);
-}
-
-/// Whether [bytes] begin with the magic number of an image format Flutter can
-/// decode. Used to tell a legacy (never-encrypted) object apart from
-/// ciphertext this device holds no key for -- AES-GCM output is
-/// indistinguishable from random, so it effectively never matches.
-bool _looksLikeImageBytes(Uint8List bytes) {
-  if (bytes.length < 12) return false;
-  // JPEG
-  if (bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) return true;
-  // PNG
-  if (bytes[0] == 0x89 &&
-      bytes[1] == 0x50 &&
-      bytes[2] == 0x4E &&
-      bytes[3] == 0x47) {
-    return true;
-  }
-  // GIF87a / GIF89a
-  if (bytes[0] == 0x47 &&
-      bytes[1] == 0x49 &&
-      bytes[2] == 0x46 &&
-      bytes[3] == 0x38) {
-    return true;
-  }
-  // BMP
-  if (bytes[0] == 0x42 && bytes[1] == 0x4D) return true;
-  // RIFF....WEBP
-  if (bytes[0] == 0x52 &&
-      bytes[1] == 0x49 &&
-      bytes[2] == 0x46 &&
-      bytes[3] == 0x46 &&
-      bytes[8] == 0x57 &&
-      bytes[9] == 0x45 &&
-      bytes[10] == 0x42 &&
-      bytes[11] == 0x50) {
-    return true;
-  }
-  // ISO base media (HEIC/AVIF): "ftyp" at offset 4.
-  if (bytes[4] == 0x66 &&
-      bytes[5] == 0x74 &&
-      bytes[6] == 0x79 &&
-      bytes[7] == 0x70) {
-    return true;
-  }
-  return false;
 }
 
 /// Displays an image stored in Supabase Storage.
