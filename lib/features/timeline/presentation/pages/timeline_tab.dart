@@ -407,7 +407,7 @@ class TimelineTabState extends ConsumerState<TimelineTab> {
                             timelineController.toggleSortOrder();
                           },
                           backgroundColor: theme.accentColor,
-                          foregroundColor: Colors.white,
+                          foregroundColor: theme.onAccentColor,
                           tooltip: timelineState.isAscending
                               ? 'Sort: Oldest to Newest'
                               : 'Sort: Newest to Oldest',
@@ -449,7 +449,7 @@ class TimelineTabState extends ConsumerState<TimelineTab> {
                             }
                           },
                           backgroundColor: theme.accentColor,
-                          foregroundColor: Colors.white,
+                          foregroundColor: theme.onAccentColor,
                           child: Icon(
                             _isStorybookMode
                                 ? Icons.photo_library_outlined

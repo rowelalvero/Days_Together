@@ -542,8 +542,8 @@ class NoteitController extends Notifier<NoteitState>
     RecentActivityService.instance.logActivity(
       activityType: 'deleted',
       title: note.type == NoteitType.drawing
-          ? "Partner's doodle deleted 🗑️"
-          : "Partner's love note deleted 🗑️",
+          ? "Partner's doodle deleted"
+          : "Partner's love note deleted",
       description: note.type == NoteitType.drawing
           ? 'Partner deleted a doodle'
           : 'Partner deleted a love note',
@@ -598,7 +598,7 @@ class NoteitController extends Notifier<NoteitState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'created',
-      title: 'Created doodle 🎨',
+      title: 'Created doodle',
       description: 'Drew and shared a new doodle',
       icon: '🎨',
       referenceId: newItem.id,
@@ -635,7 +635,7 @@ class NoteitController extends Notifier<NoteitState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'created',
-      title: 'Sent love note 💌',
+      title: 'Sent love note',
       description: 'Shared a new text love note',
       icon: '✍️',
       referenceId: newItem.id,
@@ -679,7 +679,7 @@ class NoteitController extends Notifier<NoteitState>
       if (!ref.mounted) return;
       await RecentActivityService.instance.logActivity(
         activityType: 'created',
-        title: 'Sent photo note 📸',
+        title: 'Sent photo note',
         description: 'Shared a new photo note',
         icon: '📷',
         referenceId: newItem.id,
@@ -739,7 +739,7 @@ class NoteitController extends Notifier<NoteitState>
     if (ref.mounted) {
       await RecentActivityService.instance.logActivity(
         activityType: 'created',
-        title: 'Created scrapbook canvas note 🎨',
+        title: 'Created scrapbook canvas note',
         description: 'Shared an interactive scrapbook canvas note',
         icon: '🎨',
         referenceId: noteId,
@@ -797,8 +797,8 @@ class NoteitController extends Notifier<NoteitState>
     await RecentActivityService.instance.logActivity(
       activityType: 'deleted',
       title: noteToDelete.type == NoteitType.drawing
-          ? 'Doodle deleted 🗑️'
-          : 'Love note deleted 🗑️',
+          ? 'Doodle deleted'
+          : 'Love note deleted',
       description: noteToDelete.type == NoteitType.drawing
           ? 'Deleted a doodle'
           : 'Deleted a love note',

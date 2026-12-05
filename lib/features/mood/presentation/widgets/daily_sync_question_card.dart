@@ -105,7 +105,7 @@ class DailySyncQuestionCard extends StatelessWidget {
                 onPressed: onSubmitAnswer,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.accentColor,
-                  foregroundColor: Colors.white,
+                  foregroundColor: theme.onAccentColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -114,7 +114,7 @@ class DailySyncQuestionCard extends StatelessWidget {
                   'Share Response',
                   style: AppTypography.button(
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: theme.onAccentColor,
                   ),
                 ),
               ),

@@ -286,7 +286,7 @@ class _TopicCardsScreenState extends ConsumerState<TopicCardsScreen>
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                     color: isSelected
-                                        ? Colors.white
+                                        ? theme.onAccentColor
                                         : theme.textColor.withValues(
                                             alpha: 0.8,
                                           ),
@@ -380,7 +380,7 @@ class _TopicCardsScreenState extends ConsumerState<TopicCardsScreen>
                         label: 'Next topic',
                         icon: Icons.skip_next_rounded,
                         color: theme.accentColor,
-                        iconColor: Colors.white,
+                        iconColor: theme.onAccentColor,
                         theme: theme,
                         onPressed: () {
                           cardsNotifier.nextCard();

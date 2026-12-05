@@ -67,7 +67,7 @@ class TimelineEmptyState extends StatelessWidget {
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: theme.accentColor,
-              foregroundColor: Colors.white,
+              foregroundColor: theme.onAccentColor,
               padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),

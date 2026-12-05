@@ -63,7 +63,7 @@ class TimeCapsuleScreen extends ConsumerWidget {
           builder: (ctx) => CreateTimeCapsuleSheet(theme: theme),
         ),
         backgroundColor: theme.accentColor,
-        child: const Icon(Icons.send_rounded, color: Colors.white),
+        child: Icon(Icons.send_rounded, color: theme.onAccentColor),
       ),
     );
   }

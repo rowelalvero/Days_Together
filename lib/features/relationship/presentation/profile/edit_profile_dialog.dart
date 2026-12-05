@@ -135,7 +135,7 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: theme.accentColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: theme.onAccentColor,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -181,10 +181,10 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
                 color: theme.accentColor,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.camera_alt_rounded,
                 size: 14,
-                color: Colors.white,
+                color: theme.onAccentColor,
               ),
             ),
           ),

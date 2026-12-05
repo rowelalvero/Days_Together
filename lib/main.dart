@@ -19,6 +19,7 @@ import 'package:days_together/features/currently/currently_controller.dart';
 import 'package:days_together/features/settings/notification_preferences_controller.dart';
 import 'package:days_together/app/router/app_router.dart';
 import 'package:days_together/core/ui/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show
         ConsumerStatefulWidget,
@@ -282,6 +283,9 @@ class MyApp extends ConsumerWidget {
     final themeState = ref.watch(themeControllerProvider);
     final theme = themeState.currentLoveTheme;
     final brightness = theme.isDark ? Brightness.dark : Brightness.light;
+    final overlayStyle = theme.isDark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
 
     // Read (not watch) deliberately: this is the app's single,
     // process-lifetime session instance -- ensureAppRouter only needs it
@@ -325,6 +329,15 @@ class MyApp extends ConsumerWidget {
         // composing with Material's own ColorScheme/TextTheme above rather
         // than replacing them -- see docs/architecture/design-system.md.
         extensions: <ThemeExtension<dynamic>>[theme],
+        // App bars set the status bar themselves; match them to the theme.
+        appBarTheme: AppBarTheme(systemOverlayStyle: overlayStyle),
+      ),
+      // Screens without an app bar (Home, the tabs) otherwise keep whatever
+      // status bar style the last app bar set: white icons stayed on Keepsake
+      // Paper's cream after switching from a dark theme (E2E 2026-12-05).
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: overlayStyle,
+        child: child ?? const SizedBox.shrink(),
       ),
     );
   }

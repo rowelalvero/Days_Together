@@ -39,10 +39,20 @@ class _AvatarCreationScreenState extends ConsumerState<AvatarCreationScreen> {
     super.initState();
     // Not the sign-up trigger's placeholder: pre-filling 'New User' let a
     // user tap through without ever choosing a name.
-    final name = ref.read(profileControllerProvider).yourName;
-    _yourNameController.text = name == null || name == placeholderDisplayName
-        ? ''
-        : name;
+    _prefillName(ref.read(profileControllerProvider).yourName);
+    // Right after signing in the user's row may still be loading, so the
+    // name arrives after this screen is built (E2E 2026-12-05: an existing
+    // "Alex" met an empty field). Fill it then, unless they've typed.
+    ref.listenManual(
+      profileControllerProvider.select((p) => p.yourName),
+      (_, name) => _prefillName(name),
+    );
+  }
+
+  void _prefillName(String? name) {
+    if (_yourNameController.text.isNotEmpty) return;
+    if (name == null || name == placeholderDisplayName) return;
+    _yourNameController.text = name;
   }
 
   @override

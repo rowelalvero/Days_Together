@@ -290,14 +290,16 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                   onPressed: () => Navigator.pop(context, _selectedColor),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: widget.theme.accentColor,
-                    foregroundColor: Colors.white,
+                    foregroundColor: widget.theme.onAccentColor,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                   child: Text(
                     'Select',
-                    style: AppTypography.button(color: Colors.white),
+                    style: AppTypography.button(
+                      color: widget.theme.onAccentColor,
+                    ),
                   ),
                 ),
               ],

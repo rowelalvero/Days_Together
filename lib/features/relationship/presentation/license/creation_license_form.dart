@@ -354,7 +354,7 @@ class CreationLicenseForm extends StatelessWidget {
                 style: AppTypography.body(
                   fontWeight: FontWeight.w600,
                   color: isSelected
-                      ? Colors.white
+                      ? theme.onAccentColor
                       : theme.textColor.withValues(alpha: 0.8),
                 ),
               ),

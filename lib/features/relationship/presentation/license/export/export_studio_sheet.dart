@@ -346,11 +346,11 @@ class _ExportStudioBottomSheetState
                   child: ElevatedButton.icon(
                     onPressed: (_isSaving || _isSharing) ? null : _shareImage,
                     icon: _isSharing
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: widget.theme.onAccentColor,
                               strokeWidth: 2.5,
                             ),
                           )
@@ -364,7 +364,7 @@ class _ExportStudioBottomSheetState
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: widget.theme.accentColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: widget.theme.onAccentColor,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
@@ -412,7 +412,7 @@ class _ExportStudioBottomSheetState
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: isActive
-                    ? Colors.white
+                    ? widget.theme.onAccentColor
                     : widget.theme.textColor.withValues(alpha: 0.7),
               ),
             ),

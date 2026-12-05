@@ -182,7 +182,7 @@ class _CreateTimeCapsuleSheetState
                 onPressed: _seal,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.accentColor,
-                  foregroundColor: Colors.white,
+                  foregroundColor: theme.onAccentColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
@@ -190,7 +190,7 @@ class _CreateTimeCapsuleSheetState
                 child: Text(
                   'Seal Time Capsule',
                   style: AppTypography.button(
-                    color: Colors.white,
+                    color: theme.onAccentColor,
                     fontSize: 14,
                   ),
                 ),

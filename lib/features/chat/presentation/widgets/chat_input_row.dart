@@ -57,9 +57,9 @@ class ChatInputRow extends StatelessWidget {
             child: CircleAvatar(
               radius: 22,
               backgroundColor: theme.accentColor,
-              child: const Icon(
+              child: Icon(
                 Icons.send_rounded,
-                color: Colors.white,
+                color: theme.onAccentColor,
                 size: 18,
               ),
             ),

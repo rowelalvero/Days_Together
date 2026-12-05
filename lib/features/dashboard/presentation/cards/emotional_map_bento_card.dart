@@ -72,17 +72,16 @@ class EmotionalMapBentoCard extends StatelessWidget {
     final partnerRecent = dailyMood.partnerRecentMoods;
 
     if (recent.length < 2) {
-      return Container(
-        height: 150,
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Text(
-          'Log your mood for a few days to see your emotional map',
-          textAlign: TextAlign.center,
-          style: AppTypography.caption(
-            fontSize: 12,
-            color: theme.secondaryTextColor,
-          ),
+      // One line, not a 150-high blank chart: the card stays the size of
+      // what it has to say until there are two days to draw.
+      return Text(
+        recent.isEmpty
+            ? 'Log your mood on two days to start the chart'
+            : 'One more day of moods starts the chart',
+        style: AppTypography.body(
+          fontSize: 13,
+          color: theme.secondaryTextColor,
+          height: 1.4,
         ),
       );
     }

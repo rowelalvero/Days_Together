@@ -130,6 +130,41 @@ String _callArgs(String source, int open) {
 }
 
 void main() {
+  test('A6 -- buttons on a solid accent use onAccentColor, not white', () {
+    // White is unreadable on the light accents (Violet Dusk's lavender,
+    // E2E 2026-12-05); LoveStoryTheme.onAccentColor picks the readable ink
+    // for every preset and custom accent.
+    final solidAccent = RegExp(
+      r'backgroundColor:\s*[\w.!?]*\.accentColor\b(?!\s*\.withValues)',
+    );
+    final whiteInk = RegExp(r'foregroundColor:\s*Colors\.white\b(?!\d)');
+    var buttons = 0;
+    final violations = <String>[];
+    for (final file in _dartFilesUnder('lib')) {
+      final path = file.path.replaceAll('\\', '/');
+      final source = file.readAsStringSync();
+      for (final m in RegExp(r'\bstyleFrom\(').allMatches(source)) {
+        final args = _callArgs(source, m.end - 1);
+        if (!solidAccent.hasMatch(args)) continue;
+        buttons++;
+        if (whiteInk.hasMatch(args)) {
+          final line = '\n'.allMatches(source.substring(0, m.start)).length + 1;
+          violations.add('$path:$line');
+        }
+      }
+    }
+
+    // A floor so the scan can't pass on nothing.
+    expect(buttons, greaterThan(15));
+    expect(
+      violations,
+      isEmpty,
+      reason:
+          'foregroundColor: Colors.white on an accentColor background -- '
+          'use theme.onAccentColor: $violations',
+    );
+  });
+
   test('A5 -- accent text stays off accent tints stronger than it is '
       'tuned for', () {
     // Every numeric alpha in the call, so `alpha: on ? 0.2 : 0.1` counts

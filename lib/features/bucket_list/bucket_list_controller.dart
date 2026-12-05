@@ -153,7 +153,7 @@ class BucketListController extends Notifier<BucketListState>
           RecentActivityService.instance.logActivity(
             activityType: 'completed',
             title: "Partner's bucket list item completed",
-            description: 'We did: "${item.title}" 🎉',
+            description: 'We did: "${item.title}"',
             icon: '🎉',
             referenceId: item.id,
             route: 'bucket_list',
@@ -230,7 +230,7 @@ class BucketListController extends Notifier<BucketListState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'created',
-      title: 'Bucket List item created',
+      title: 'Bucket list item created',
       description: 'Added: "$title"',
       icon: '🪣',
       referenceId: item.id,
@@ -288,7 +288,7 @@ class BucketListController extends Notifier<BucketListState>
     );
     await RecentActivityService.instance.logActivity(
       activityType: 'updated',
-      title: 'Bucket List item updated',
+      title: 'Bucket list item updated',
       description: 'Updated: "${title ?? updatedItem.title}"',
       icon: '✏️',
       referenceId: id,
@@ -363,10 +363,10 @@ class BucketListController extends Notifier<BucketListState>
     await RecentActivityService.instance.logActivity(
       activityType: updatedItem.isCompleted ? 'completed' : 'updated',
       title: updatedItem.isCompleted
-          ? 'Bucket List item completed'
-          : 'Bucket List item updated',
+          ? 'Bucket list item completed'
+          : 'Bucket list item updated',
       description: updatedItem.isCompleted
-          ? 'We did: "${updatedItem.title}" 🎉'
+          ? 'We did: "${updatedItem.title}"'
           : 'Marked active: "${updatedItem.title}"',
       icon: updatedItem.isCompleted ? '🎉' : '🪣',
       referenceId: id,
@@ -449,7 +449,7 @@ class BucketListController extends Notifier<BucketListState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'deleted',
-      title: 'Bucket List item deleted',
+      title: 'Bucket list item deleted',
       description: 'Deleted: "${itemToDelete.title}"',
       icon: '🗑️',
       referenceId: id,

@@ -116,7 +116,7 @@ class _BucketListScreenState extends ConsumerState<BucketListScreen> {
         tooltip: 'Add adventure',
         onPressed: () => _showAddItemSheet(context),
         backgroundColor: theme.accentColor,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: Icon(Icons.add, color: theme.onAccentColor),
       ),
     );
   }

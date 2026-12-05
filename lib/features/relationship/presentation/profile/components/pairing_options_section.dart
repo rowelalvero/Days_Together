@@ -282,7 +282,7 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
                       onPressed: _isLinking ? null : _linkCode,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: theme.accentColor,
-                        foregroundColor: Colors.white,
+                        foregroundColor: theme.onAccentColor,
                         disabledBackgroundColor: theme.accentColor.withValues(
                           alpha: 0.3,
                         ),
@@ -293,11 +293,11 @@ class _PairingOptionsSectionState extends ConsumerState<PairingOptionsSection> {
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                       ),
                       child: _isLinking
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
-                                color: Colors.white,
+                                color: theme.onAccentColor,
                                 strokeWidth: 2,
                               ),
                             )

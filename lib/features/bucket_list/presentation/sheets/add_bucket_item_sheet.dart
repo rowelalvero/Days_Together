@@ -344,7 +344,7 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
                 onPressed: _save,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.accentColor,
-                  foregroundColor: Colors.white,
+                  foregroundColor: theme.onAccentColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
@@ -353,7 +353,7 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
                   existingItem == null ? 'Add to List' : 'Update Adventure',
                   style: AppTypography.button(
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: theme.onAccentColor,
                     fontSize: 14,
                   ),
                 ),

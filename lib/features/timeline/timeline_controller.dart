@@ -658,7 +658,7 @@ class TimelineController extends Notifier<TimelineState>
       if (_localMutations.remove(id) || !logActivity) return;
       RecentActivityService.instance.logActivity(
         activityType: 'deleted',
-        title: 'Partner deleted a memory 🗑️',
+        title: 'Partner deleted a memory',
         description: 'Deleted: "${known.title}"',
         icon: '🗑️',
         referenceId: id,
@@ -691,7 +691,7 @@ class TimelineController extends Notifier<TimelineState>
       if (_localMutations.remove(id) || !logActivity) return;
       RecentActivityService.instance.logActivity(
         activityType: 'created',
-        title: 'Partner added a memory 📸',
+        title: 'Partner added a memory',
         description: 'Added: "${incoming.title}"',
         icon: '📸',
         referenceId: id,
@@ -717,7 +717,7 @@ class TimelineController extends Notifier<TimelineState>
     if (_localMutations.remove(id) || !logActivity) return;
     RecentActivityService.instance.logActivity(
       activityType: 'updated',
-      title: 'Partner updated a memory ✏️',
+      title: 'Partner updated a memory',
       description: 'Updated: "${incoming.title}"',
       icon: '✏️',
       referenceId: id,
@@ -859,7 +859,7 @@ class TimelineController extends Notifier<TimelineState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'created',
-      title: 'Memory added 📸',
+      title: 'Memory added',
       description: 'Added: "${item.title}"',
       icon: '📸',
       referenceId: item.id,
@@ -962,7 +962,7 @@ class TimelineController extends Notifier<TimelineState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'updated',
-      title: 'Memory updated ✏️',
+      title: 'Memory updated',
       description: 'Updated: "${updatedItem.title}"',
       icon: '✏️',
       referenceId: id,
@@ -1060,7 +1060,7 @@ class TimelineController extends Notifier<TimelineState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'deleted',
-      title: 'Memory deleted 🗑️',
+      title: 'Memory deleted',
       description: 'Deleted: "${item.title}"',
       icon: '🗑️',
       referenceId: id,

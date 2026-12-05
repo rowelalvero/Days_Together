@@ -98,7 +98,7 @@ class LicenseActionButtons extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               backgroundColor: theme.accentColor,
-              foregroundColor: Colors.white,
+              foregroundColor: theme.onAccentColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
               ),

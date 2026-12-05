@@ -99,10 +99,10 @@ class MilestonesAchievedTimeline extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Icon(
                             Icons.check,
-                            color: Colors.white,
+                            color: theme.onAccentColor,
                             size: 8,
                           ),
                         ),

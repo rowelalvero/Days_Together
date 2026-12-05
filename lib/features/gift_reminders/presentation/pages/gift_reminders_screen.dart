@@ -75,7 +75,7 @@ class GiftRemindersScreen extends ConsumerWidget {
         tooltip: 'Add reminder',
         onPressed: () => _showReminderSheet(context),
         backgroundColor: theme.accentColor,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: Icon(Icons.add, color: theme.onAccentColor),
       ),
     );
   }

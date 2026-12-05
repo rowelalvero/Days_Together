@@ -149,7 +149,7 @@ class FirstTimeLicenseWelcomeScreen extends ConsumerWidget {
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: theme.accentColor,
-                        foregroundColor: Colors.white,
+                        foregroundColor: theme.onAccentColor,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),

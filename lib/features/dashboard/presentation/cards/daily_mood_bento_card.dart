@@ -178,7 +178,10 @@ class DailyMoodBentoCard extends StatelessWidget {
         Expanded(child: mine),
         const SizedBox(width: 16),
         Expanded(
-          child: readout('Partner', dailyMood.partnerTodayMood?.moodScore),
+          child: readout(
+            _partnerLabel(partnerName),
+            dailyMood.partnerTodayMood?.moodScore,
+          ),
         ),
       ],
     );

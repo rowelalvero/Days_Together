@@ -125,7 +125,7 @@ class _RelationshipInsightsScreenState
         tooltip: 'Refresh insights',
         onPressed: _refreshInsights,
         backgroundColor: theme.accentColor,
-        child: const Icon(Icons.refresh_rounded, color: Colors.white),
+        child: Icon(Icons.refresh_rounded, color: theme.onAccentColor),
       ),
     );
   }

@@ -287,7 +287,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                     backgroundColor: theme.textColor.withValues(alpha: 0.05),
                     labelStyle: AppTypography.button(
                       color: isSelected
-                          ? Colors.white
+                          ? theme.onAccentColor
                           : theme.textColor.withValues(alpha: 0.7),
                       fontWeight: isSelected
                           ? FontWeight.w600
@@ -370,7 +370,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                     onPressed: _save,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: theme.accentColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: theme.onAccentColor,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15),
                       ),
@@ -380,7 +380,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                       existingEvent == null ? 'Add Event' : 'Save Changes',
                       style: AppTypography.button(
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: theme.onAccentColor,
                         fontSize: 14,
                       ),
                     ),

@@ -270,7 +270,7 @@ class DailyMoodController extends Notifier<DailyMoodState>
                       state.todayQuestion!.partnerAnswer == null)) {
                 RecentActivityService.instance.logActivity(
                   activityType: 'completed',
-                  title: "Partner answered today's question ❓",
+                  title: "Partner answered today's question",
                   description: 'Answered: "$questionText"',
                   icon: '❓',
                   referenceId: DailyMoodState.todayString,

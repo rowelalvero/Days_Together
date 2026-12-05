@@ -179,7 +179,7 @@ class _NewRecoveryCodeDialogState extends ConsumerState<NewRecoveryCodeDialog> {
                     : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.accentColor,
-                  foregroundColor: Colors.white,
+                  foregroundColor: theme.onAccentColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),

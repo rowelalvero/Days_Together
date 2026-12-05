@@ -69,7 +69,7 @@ class ControlBar extends StatelessWidget {
         child: Icon(
           icon,
           color: isActive
-              ? Colors.white
+              ? theme.onAccentColor
               : theme.textColor.withValues(alpha: 0.6),
           size: 20,
         ),

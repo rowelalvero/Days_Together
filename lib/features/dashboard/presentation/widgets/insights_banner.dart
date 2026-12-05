@@ -73,10 +73,20 @@ class _InsightsBannerState extends State<InsightsBanner> {
     final partnerName = widget.profile.partnerName ?? 'Partner';
     final isOnline = widget.presence.isPartnerOnline;
 
+    final bucketTotal = widget.bucketProvider.totalItems;
+
+    // Each line states something true about this couple: no "0% of your
+    // bucket list" for an empty list, no "0 years" in the first year.
     _insights = [
-      '$memCount memories saved together',
-      '$years ${years == 1 ? 'year' : 'years'} on your timeline',
-      '${bucketPercent.toStringAsFixed(0)}% of your bucket list done',
+      if (memCount == 0)
+        'Your first memory starts the timeline'
+      else
+        '$memCount ${memCount == 1 ? 'memory' : 'memories'} saved together',
+      if (years > 0) '$years ${years == 1 ? 'year' : 'years'} on your timeline',
+      if (bucketTotal == 0)
+        'Add the first thing you want to do together'
+      else
+        '${bucketPercent.toStringAsFixed(0)}% of your bucket list done',
       if (isOnline)
         '$partnerName is in the app now'
       else

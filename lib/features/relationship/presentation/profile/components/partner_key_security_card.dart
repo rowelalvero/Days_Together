@@ -147,7 +147,7 @@ class _PartnerKeySecurityCardState
                 onPressed: _accepting ? null : _accept,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.accentColor,
-                  foregroundColor: Colors.white,
+                  foregroundColor: theme.onAccentColor,
                 ),
                 child: Text(
                   'Numbers match -- trust the new key',

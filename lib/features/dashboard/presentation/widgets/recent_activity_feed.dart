@@ -72,6 +72,15 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
     }
   }
 
+  /// Activity text without emoji. New entries are written without them;
+  /// rows already stored on the device still carry them ("Memory added").
+  static final _emoji = RegExp(
+    r'\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{23F3}]\u{FE0F}?',
+    unicode: true,
+  );
+
+  String _plain(String text) => text.replaceAll(_emoji, '').trim();
+
   /// One line icon per feature. Activity rows carry a stored emoji
   /// (`LocalActivity.icon`), which stays in the data; the feed renders the
   /// feature's line icon instead so the list reads as one set.
@@ -95,6 +104,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
       case 'gifts':
         return Icons.card_giftcard_outlined;
       case 'love_meter':
+      case 'mood':
         return Icons.monitor_heart_outlined;
       case 'relationship_profile':
         return Icons.favorite_outline_rounded;
@@ -425,7 +435,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      activity.title,
+                                      _plain(activity.title),
                                       style: AppTypography.body(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w500,
@@ -449,7 +459,7 @@ class _RecentActivityFeedState extends ConsumerState<RecentActivityFeed> {
                               if (activity.description.isNotEmpty) ...[
                                 const SizedBox(height: 2),
                                 Text(
-                                  activity.description,
+                                  _plain(activity.description),
                                   style: AppTypography.bodyMedium(
                                     fontSize: 11,
                                     color: theme.secondaryTextColor,

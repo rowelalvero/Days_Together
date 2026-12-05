@@ -115,13 +115,11 @@ void main() {
 
       expect(find.text('"I got passed on interview!"'), findsOneWidget);
       expect(find.text('"Mine, which I already know"'), findsNothing);
-      expect(
-        find.text('Ashley'),
-        findsOneWidget,
-        reason:
-            'the quote must be attributed -- a YOU box and a PARTNER box '
-            'sit directly above it, so an unlabelled note is ambiguous',
-      );
+      // Their name labels both their score and their note: the quote must
+      // be attributed -- two scores sit directly above it, so an unlabelled
+      // note is ambiguous.
+      expect(find.text('Ashley'), findsNWidgets(2));
+      expect(find.text('Partner'), findsNothing);
     });
 
     testWidgets('falls back to your own note when the partner wrote none', (

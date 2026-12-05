@@ -174,7 +174,7 @@ class _SignatureDrawingDialogState extends State<SignatureDrawingDialog> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: widget.theme.accentColor,
 
-                    foregroundColor: Colors.white,
+                    foregroundColor: widget.theme.onAccentColor,
 
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),

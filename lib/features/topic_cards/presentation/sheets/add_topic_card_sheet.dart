@@ -197,7 +197,7 @@ class _AddTopicCardSheetState extends State<AddTopicCardSheet> {
                   onPressed: _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: theme.accentColor,
-                    foregroundColor: Colors.white,
+                    foregroundColor: theme.onAccentColor,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),

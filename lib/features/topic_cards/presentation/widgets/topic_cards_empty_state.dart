@@ -80,7 +80,7 @@ class TopicCardsEmptyState extends StatelessWidget {
               label: const Text('Create Custom Card'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.accentColor,
-                foregroundColor: Colors.white,
+                foregroundColor: theme.onAccentColor,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),

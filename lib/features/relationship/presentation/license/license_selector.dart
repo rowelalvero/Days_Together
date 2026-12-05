@@ -105,7 +105,9 @@ class LicenseSelector extends ConsumerWidget {
                 style: AppTypography.body(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: isActive ? Colors.white : theme.secondaryTextColor,
+                  color: isActive
+                      ? theme.onAccentColor
+                      : theme.secondaryTextColor,
                 ),
               ),
             ),

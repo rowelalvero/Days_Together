@@ -488,9 +488,9 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
                       color: theme.accentColor,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.send_rounded,
-                      color: Colors.white,
+                      color: theme.onAccentColor,
                       size: 16,
                     ),
                   ),

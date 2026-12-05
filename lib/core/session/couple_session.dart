@@ -1334,7 +1334,7 @@ class CoupleSession extends ChangeNotifier {
 
     await RecentActivityService.instance.logActivity(
       activityType: 'updated',
-      title: 'Anniversary changed 💕',
+      title: 'Anniversary changed',
       description: 'Anniversary changed to ${date.toString().substring(0, 10)}',
       icon: '💕',
       referenceId: 'anniversary_date',
@@ -1520,7 +1520,7 @@ class CoupleSession extends ChangeNotifier {
 
     await RecentActivityService.instance.logActivity(
       activityType: 'updated',
-      title: 'Profile photo updated 💕',
+      title: 'Profile photo updated',
       description: 'Updated profile avatar photo',
       icon: '📸',
       referenceId: 'relationship_profile_avatar',

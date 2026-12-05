@@ -160,7 +160,7 @@ class CalendarMonthGrid extends ConsumerWidget {
                             '$dayNum',
                             style: AppTypography.body(
                               color: isSelected
-                                  ? Colors.white
+                                  ? theme.onAccentColor
                                   : (isToday
                                         ? theme.accentColor
                                         : theme.textColor.withValues(

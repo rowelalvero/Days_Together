@@ -151,7 +151,7 @@ class GiftReminderController extends Notifier<GiftReminderState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'created',
-      title: 'Gift Reminder added 🎁',
+      title: 'Gift reminder added',
       description: 'Added reminder: "$title"',
       icon: '🎁',
       referenceId: reminder.id,
@@ -228,7 +228,7 @@ class GiftReminderController extends Notifier<GiftReminderState>
     if (!nextEnabled) {
       await RecentActivityService.instance.logActivity(
         activityType: 'completed',
-        title: 'Gift Reminder completed 🎁',
+        title: 'Gift reminder completed',
         description: 'Completed: "${reminder.title}"',
         icon: '🎁',
         referenceId: id,
