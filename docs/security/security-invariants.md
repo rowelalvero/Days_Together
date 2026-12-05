@@ -34,6 +34,7 @@ moment the fix lands.
 | S14 | Storage objects require authenticated couple membership. | Enforced in migrations. The **remote** project must still be verified (see `manual-actions.md`). | `20261003000000_enforce_private_storage_buckets.sql` + couple-path storage policies | `009_storage.sql` |
 | S16 | Deleting a couple queues all of its stored photos for removal; deleting a user queues that user's avatars. The queue is service-role only. | Enforced in migrations. The objects are only actually removed once the `storage-cleanup` edge function is deployed and scheduled on the hosted project (see `manual-actions.md`). Verified end to end locally: real Storage API uploads, account deletion, function run, objects gone, unrelated object kept. | `20261003060000_storage_cleanup_queue.sql`, `supabase/functions/storage-cleanup` | `007_account_deletion.sql` |
 | S17 | A gift reminder is visible to, and changeable by, only the partner who created it -- not the other partner. | Enforced. Residual: as for every Realtime table, a delete event (primary key only, no title) can reach a subscriber RLS would otherwise exclude. The client also sends no partner push or activity entry for gifts. | `20261130000000_private_gift_reminders.sql` (`created_by` + creator-only policies) | `014_private_gift_reminders.sql`, `test/e2e/realtime_e2e_test.dart` |
+| S18 | A time capsule's message is unreadable through the API until it is opened, and it cannot be opened or re-dated before its open date. Chat, note-it and memory-note writes are rate limited per user (RL429). | Enforced. Lived only in production until 2026-12-05; now in migrations. Residual: the unlock allows 14 hours of timezone slack. | `20261205120000_capture_production_only_schema.sql` (`time_capsule_messages`, `seal_`/`guard_time_capsule_*`, `consume_write_quota`) | `015_production_parity.sql` |
 
 Not numbered above but also pinned:
 
@@ -143,3 +144,8 @@ Also pinned in Phase 7 (cleanup):
 - When `CREATE OR REPLACE` rewrites a function, diff the result against the
   previous *live* definition (the latest migration that defined it). Three
   past regressions came from copying an older body.
+- Never change production's schema from the dashboard or the SQL editor: every
+  change is a migration. `.github/workflows/schema-drift.yml` fingerprints
+  production against the migrations daily (`supabase/scripts/schema_fingerprint.sql`)
+  and fails on any difference. Production once ran rate limits and capsule
+  sealing that no migration created, and lacked a trigger one did.

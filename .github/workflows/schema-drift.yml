@@ -1,0 +1,79 @@
+# Fails when production's schema differs from the one supabase/migrations
+# builds -- the gap the 2026-12-05 audit found (docs/audits/, F-02), where
+# rate limits and time-capsule sealing lived only in production.
+#
+# Builds a database from every migration, fingerprints it and production with
+# supabase/scripts/schema_fingerprint.sql (read-only), and diffs the two.
+# Runs daily, on demand, and whenever a migration or the script changes.
+#
+# Needs the repository secret PROD_DB_URL: a Postgres connection string for
+# production, ideally a role that can only read the catalogs. Without it the
+# job reports that it was skipped instead of failing.
+#
+# A failure after a merge usually means the migration hasn't been pushed
+# (`supabase db push`) yet; at any other time it means someone changed
+# production by hand. Either way the fix is a migration, never the dashboard.
+
+name: Schema drift
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/scripts/schema_fingerprint.sql"
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_CLI_VERSION: "2.107.0"
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
+    steps:
+      - name: Skip without production credentials
+        if: env.PROD_DB_URL == ''
+        run: echo "::warning::PROD_DB_URL is not set; schema drift was not checked."
+
+      - uses: actions/checkout@v4
+        if: env.PROD_DB_URL != ''
+
+      - uses: supabase/setup-cli@v1
+        if: env.PROD_DB_URL != ''
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - name: Build a database from the migrations
+        if: env.PROD_DB_URL != ''
+        run: |
+          supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector,supavisor
+          supabase db reset
+
+      - name: Fingerprint both
+        if: env.PROD_DB_URL != ''
+        run: |
+          LOCAL_DB_URL="$(supabase status -o env | sed -n 's/^DB_URL="\(.*\)"$/\1/p')"
+          psql "$LOCAL_DB_URL" -At -f supabase/scripts/schema_fingerprint.sql | LC_ALL=C sort > repo.txt
+          psql "$PROD_DB_URL" -At -f supabase/scripts/schema_fingerprint.sql | LC_ALL=C sort > production.txt
+          echo "repo: $(wc -l < repo.txt) objects, production: $(wc -l < production.txt) objects"
+          test -s repo.txt && test -s production.txt
+
+      - name: Compare
+        if: env.PROD_DB_URL != ''
+        run: |
+          if diff -u repo.txt production.txt > drift.diff; then
+            echo "No drift."
+          else
+            echo "::error::Production's schema differs from supabase/migrations."
+            echo "Lines with - exist only in the repo's schema, + only in production:"
+            grep '^[-+][a-z]' drift.diff
+            exit 1
+          fi
