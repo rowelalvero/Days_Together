@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -16,19 +16,18 @@ class OrDivider extends StatelessWidget {
       children: [
         Expanded(
           child: Divider(
-            color: theme.textColor.withValues(alpha: 0.1),
+            color: theme.textColor.withValues(alpha: 0.08),
             thickness: 1,
           ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            'OR',
+            'or',
             style: AppTypography.caption(
-              color: theme.textColor.withValues(alpha: 0.3),
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-            ).copyWith(letterSpacing: 1.1),
+              color: theme.secondaryTextColor,
+              fontSize: 13,
+            ),
           ),
         ),
         Expanded(

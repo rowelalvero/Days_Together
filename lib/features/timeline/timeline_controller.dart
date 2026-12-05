@@ -658,7 +658,7 @@ class TimelineController extends Notifier<TimelineState>
       if (_localMutations.remove(id) || !logActivity) return;
       RecentActivityService.instance.logActivity(
         activityType: 'deleted',
-        title: 'Partner deleted a memory 🗑️',
+        title: 'Partner deleted a memory',
         description: 'Deleted: "${known.title}"',
         icon: '🗑️',
         referenceId: id,
@@ -691,7 +691,7 @@ class TimelineController extends Notifier<TimelineState>
       if (_localMutations.remove(id) || !logActivity) return;
       RecentActivityService.instance.logActivity(
         activityType: 'created',
-        title: 'Partner added a memory 📸',
+        title: 'Partner added a memory',
         description: 'Added: "${incoming.title}"',
         icon: '📸',
         referenceId: id,
@@ -717,7 +717,7 @@ class TimelineController extends Notifier<TimelineState>
     if (_localMutations.remove(id) || !logActivity) return;
     RecentActivityService.instance.logActivity(
       activityType: 'updated',
-      title: 'Partner updated a memory ✏️',
+      title: 'Partner updated a memory',
       description: 'Updated: "${incoming.title}"',
       icon: '✏️',
       referenceId: id,
@@ -770,19 +770,11 @@ class TimelineController extends Notifier<TimelineState>
       try {
         // Stores the storage PATH, not a URL: the bucket is private, so images
         // are rendered through StorageImage, which signs the path on demand.
-        String? imageRef;
-        if (item.imagePath != null) {
-          final file = File(item.imagePath!);
-          if (await file.exists()) {
-            final storagePath = 'couples/$coupleId/timeline/${item.id}.jpg';
-            await EncryptedStorageService.instance.encryptAndUpload(
-              bucket: StorageBuckets.timeline,
-              storagePath: storagePath,
-              plaintext: await file.readAsBytes(),
-            );
-            imageRef = storagePath;
-          }
-        }
+        // Encrypts and uploads each picked photo (cover first) and stores
+        // their Storage PATHS, not URLs: the bucket is private, so images are
+        // rendered through StorageImage, which signs a path on demand.
+        final photos = await _uploadPhotos(item.id, item.photoRefs);
+        final imageRef = photos.isEmpty ? null : photos.first;
 
         final sortedList = List<TimelineItemData>.from(state.items)..add(item);
         sortedList.sort(
@@ -804,7 +796,7 @@ class TimelineController extends Notifier<TimelineState>
           'is_image_card': item.isImageCard,
           'position': calculatedPosition,
           'mood': item.mood,
-          'photo_urls': item.photoUrls,
+          'photo_urls': photos,
           'is_pinned': item.isPinned,
           'comments': item.comments.map((c) => c.toJson()).toList(),
         };
@@ -867,7 +859,7 @@ class TimelineController extends Notifier<TimelineState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'created',
-      title: 'Memory added 📸',
+      title: 'Memory added',
       description: 'Added: "${item.title}"',
       icon: '📸',
       referenceId: item.id,
@@ -899,31 +891,15 @@ class TimelineController extends Notifier<TimelineState>
 
     if (coupleId != null) {
       try {
-        String? imageRef = updatedItem.networkImageUrl;
-        if (updatedItem.imagePath != null &&
-            updatedItem.imagePath != existing.imagePath) {
-          final file = File(updatedItem.imagePath!);
-          if (await file.exists()) {
-            final storagePath =
-                'couples/$coupleId/timeline/${updatedItem.id}.jpg';
-            await EncryptedStorageService.instance.encryptAndUpload(
-              bucket: StorageBuckets.timeline,
-              storagePath: storagePath,
-              plaintext: await file.readAsBytes(),
-            );
-            imageRef = storagePath;
-            // The object is overwritten in place (same path, upsert), so any
-            // signed URL and cached bytes for it are now stale.
-            await StorageUrlService.instance.evict(
-              bucket: StorageBuckets.timeline,
-              ref: storagePath,
-            );
-            await evictStorageImageCache(
-              bucket: StorageBuckets.timeline,
-              ref: storagePath,
-            );
-          }
-        }
+        final photos = await _uploadPhotos(
+          updatedItem.id,
+          updatedItem.photoRefs,
+        );
+        final imageRef = photos.isEmpty ? null : photos.first;
+        // Photos dropped in this edit leave Storage too.
+        await _removeStoredPhotos(
+          existing.photoRefs.where((ref) => !photos.contains(ref)),
+        );
 
         final sortedList = List<TimelineItemData>.from(state.items);
         final idx = sortedList.indexWhere((item) => item.id == updatedItem.id);
@@ -951,7 +927,7 @@ class TimelineController extends Notifier<TimelineState>
           'is_image_card': updatedItem.isImageCard,
           'position': calculatedPosition,
           'mood': updatedItem.mood,
-          'photo_urls': updatedItem.photoUrls,
+          'photo_urls': photos,
           'is_pinned': updatedItem.isPinned,
           'comments': updatedItem.comments.map((c) => c.toJson()).toList(),
         };
@@ -986,7 +962,7 @@ class TimelineController extends Notifier<TimelineState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'updated',
-      title: 'Memory updated ✏️',
+      title: 'Memory updated',
       description: 'Updated: "${updatedItem.title}"',
       icon: '✏️',
       referenceId: id,
@@ -1023,11 +999,15 @@ class TimelineController extends Notifier<TimelineState>
     // Add to locally deleted set to prevent stream updates from bringing it back.
     _locallyDeletedIds.add(id);
 
-    if (item.imagePath != null) {
+    // Local copies: the legacy imagePath and any not-yet-uploaded photos.
+    for (final local in {
+      ?item.imagePath,
+      ...item.photoUrls.where(TimelineItemData.isLocalRef),
+    }) {
       try {
-        await _repository.deleteImage(item.imagePath!);
+        await _repository.deleteImage(local);
       } catch (e, st) {
-        debugPrint('Failed to delete image ${item.imagePath}: $e\n$st');
+        debugPrint('Failed to delete image $local: $e\n$st');
       }
     }
 
@@ -1058,16 +1038,11 @@ class TimelineController extends Notifier<TimelineState>
             .delete()
             .eq('id', id);
 
-        try {
-          final storagePath = 'couples/$coupleId/timeline/$id.jpg';
-          await Supabase.instance.client.storage
-              .from(StorageBuckets.timeline)
-              .remove([storagePath]);
-        } catch (e) {
-          debugPrint(
-            'TimelineController.deleteTimelineItem storage remove error: $e',
-          );
-        }
+        // Every photo, plus the pre-multi-photo fixed path ({id}.jpg).
+        await _removeStoredPhotos([
+          ...item.photoRefs,
+          'couples/$coupleId/timeline/$id.jpg',
+        ]);
 
         final currentRemaining = List<TimelineItemData>.from(state.items);
         for (var i = 0; i < currentRemaining.length; i++) {
@@ -1085,7 +1060,7 @@ class TimelineController extends Notifier<TimelineState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'deleted',
-      title: 'Memory deleted 🗑️',
+      title: 'Memory deleted',
       description: 'Deleted: "${item.title}"',
       icon: '🗑️',
       referenceId: id,
@@ -1185,6 +1160,95 @@ class TimelineController extends Notifier<TimelineState>
     } catch (e, st) {
       debugPrint('TimelineController.pickImage failed: $e\n$st');
       return null;
+    }
+  }
+
+  /// Picks up to [max] photos (at most [TimelineItemData.maxPhotos]) and
+  /// returns their app-local copies, in picking order.
+  Future<List<String>> pickImages(BuildContext context, {int? max}) async {
+    final limit = (max ?? TimelineItemData.maxPhotos).clamp(
+      0,
+      TimelineItemData.maxPhotos,
+    );
+    if (limit == 0) return const [];
+    if (limit == 1) {
+      final one = await pickImage(context);
+      return one == null ? const [] : [one];
+    }
+    final hasPermission = await PermissionService().requestPhotosPermission(
+      context,
+    );
+    if (!hasPermission) return const [];
+    try {
+      final picked = await _picker.pickMultiImage(
+        limit: limit,
+        maxWidth: 2048,
+        maxHeight: 2048,
+        imageQuality: 85,
+      );
+      final saved = <String>[];
+      for (final file in picked.take(limit)) {
+        final source = File(file.path);
+        if (!await source.exists()) continue;
+        saved.add(await _repository.saveImageToStorage(source));
+      }
+      return saved;
+    } catch (e, st) {
+      debugPrint('TimelineController.pickImages failed: $e\n$st');
+      return const [];
+    }
+  }
+
+  /// Uploads the local entries of [refs] (encrypted) and returns the
+  /// memory's photo list as Storage paths, in order. Already-stored paths
+  /// pass through; a local file that has gone missing is dropped. Each new
+  /// upload gets a fresh path, so no cached copy of an older photo can be
+  /// served under it.
+  Future<List<String>> _uploadPhotos(String itemId, List<String> refs) async {
+    final photos = <String>[];
+    for (final ref in refs.take(TimelineItemData.maxPhotos)) {
+      if (!TimelineItemData.isLocalRef(ref)) {
+        photos.add(ref);
+        continue;
+      }
+      final file = File(ref);
+      if (!await file.exists()) continue;
+      final storagePath =
+          'couples/$coupleId/timeline/'
+          '${itemId}_${DateTime.now().microsecondsSinceEpoch}_${photos.length}.jpg';
+      await EncryptedStorageService.instance.encryptAndUpload(
+        bucket: StorageBuckets.timeline,
+        storagePath: storagePath,
+        plaintext: await file.readAsBytes(),
+      );
+      photos.add(storagePath);
+    }
+    return photos;
+  }
+
+  /// Removes this couple's stored photos among [refs] from Storage and from
+  /// the signed-URL / image caches. Best effort: a failure is logged, and the
+  /// couple-wide cleanup queue still catches leftovers when a couple goes.
+  Future<void> _removeStoredPhotos(Iterable<String> refs) async {
+    final prefix = 'couples/$coupleId/timeline/';
+    final paths = refs.where((r) => r.startsWith(prefix)).toSet().toList();
+    if (paths.isEmpty) return;
+    try {
+      await Supabase.instance.client.storage
+          .from(StorageBuckets.timeline)
+          .remove(paths);
+      for (final path in paths) {
+        await StorageUrlService.instance.evict(
+          bucket: StorageBuckets.timeline,
+          ref: path,
+        );
+        await evictStorageImageCache(
+          bucket: StorageBuckets.timeline,
+          ref: path,
+        );
+      }
+    } catch (e) {
+      debugPrint('TimelineController._removeStoredPhotos error: $e');
     }
   }
 

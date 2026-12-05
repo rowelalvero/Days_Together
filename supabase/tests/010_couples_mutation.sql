@@ -65,7 +65,7 @@ select results_eq(
   format($$ values (%L::uuid, %L::uuid, 'active'::text, 'Ours'::text) $$, :'a', :'b'),
   'ground truth: slots/status intact, legitimate edit landed'
 );
-select is((select is_premium from public.couples where id = :'ab'), false, 'is_premium stays server-controlled');
+select hasnt_column('public', 'couples', 'is_premium', 'premium is gone: couples has no is_premium column');
 
 select * from finish();
 rollback;

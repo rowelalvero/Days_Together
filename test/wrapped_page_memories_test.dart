@@ -7,7 +7,7 @@
 // StorageImage's network path is never exercised -- only the no-image and
 // asset-image (imagePath) branches are covered.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 
@@ -98,10 +98,7 @@ void main() {
         find.text(DateFormat('MMM d, y').format(DateTime(2024, 6, 15))),
         findsOneWidget,
       );
-      expect(
-        find.text('12 memories in your timeline total 📸'),
-        findsOneWidget,
-      );
+      expect(find.text('12 memories in your timeline'), findsOneWidget);
     });
 
     testWidgets('uses singular copy for exactly one new memory', (

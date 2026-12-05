@@ -1,5 +1,5 @@
 import 'package:days_together/app/theme/theme_manager.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
@@ -9,6 +9,7 @@ import 'package:days_together/app/router/route_names.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/shared/widgets/pressable_opacity.dart';
+import 'package:days_together/shared/widgets/scroll_reveal.dart';
 
 class TogetherTab extends ConsumerWidget {
   const TogetherTab({super.key});
@@ -20,113 +21,109 @@ class TogetherTab extends ConsumerWidget {
     final bucketList = ref.watch(bucketListControllerProvider);
     final dailyMood = ref.watch(dailyMoodControllerProvider);
 
+    Widget card({
+      required IconData icon,
+      required String title,
+      required String subtitle,
+      required VoidCallback onTap,
+    }) => _buildFeatureCard(
+      context: context,
+      theme: theme,
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      onTap: onTap,
+    );
+
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Together',
               style: AppTypography.display(
-                fontSize: 36,
-                fontWeight: FontWeight.bold,
+                fontSize: 32,
                 color: theme.textColor,
               ),
             ),
+            const SizedBox(height: 4),
             Text(
-              'Every moment shared is a memory.',
+              'Plans, dates and keepsakes for the two of you',
               style: AppTypography.body(
                 fontSize: 14,
                 color: theme.secondaryTextColor,
-                fontWeight: FontWeight.w500,
               ),
             ),
-            const SizedBox(height: 35),
+            const SizedBox(height: 24),
             Expanded(
               child: GridView.count(
                 padding: const EdgeInsets.only(bottom: 120),
                 crossAxisCount: 2,
-                crossAxisSpacing: 18,
-                mainAxisSpacing: 18,
-                childAspectRatio: 0.85,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 1.05,
                 children: [
-                  _buildFeatureCard(
-                    context: context,
-                    theme: theme,
-                    emoji: '✅',
-                    title: 'Bucket List',
-                    subtitle:
-                        '${bucketList.completedItems}/${bucketList.totalItems} done',
-                    color: Colors.lightBlue,
-                    onTap: () => context.push(Routes.bucketList),
-                  ),
-                  _buildFeatureCard(
-                    context: context,
-                    theme: theme,
-                    emoji: '📈',
-                    title: 'Love Meter',
-                    subtitle: dailyMood.hasLoggedToday
-                        ? 'Today: ${dailyMood.todayMood?.moodScore}/10'
-                        : 'How are we today?',
-                    color: Colors.pink,
-                    onTap: () => context.push(Routes.loveMeter),
-                  ),
-                  _buildFeatureCard(
-                    context: context,
-                    theme: theme,
-                    emoji: '🎁',
-                    title: 'Gift Ideas',
-                    subtitle: 'Never forget a date.',
-                    color: Colors.orange,
-                    onTap: () => context.push(Routes.gifts),
-                  ),
-                  _buildFeatureCard(
-                    context: context,
-                    theme: theme,
-                    emoji: '📅',
-                    title: 'Calendar',
-                    subtitle: 'Our important dates.',
-                    color: Colors.teal,
-                    onTap: () => context.push(Routes.calendar),
-                  ),
-                  _buildFeatureCard(
-                    context: context,
-                    theme: theme,
-                    emoji: '💌',
-                    title: 'Love License',
-                    subtitle: 'Our official bond.',
-                    color: const Color(0xFFD4AF37),
-                    onTap: () => context.push(Routes.license),
-                  ),
-                  _buildFeatureCard(
-                    context: context,
-                    theme: theme,
-                    emoji: '🃏',
-                    title: 'Topic Cards',
-                    subtitle: 'Deep questions for couples.',
-                    color: Colors.purple,
-                    onTap: () => context.push(Routes.topicCards),
-                  ),
-                  _buildFeatureCard(
-                    context: context,
-                    theme: theme,
-                    emoji: '📱',
-                    title: 'Scrapbook',
-                    subtitle: 'Doodle, write notes & pin photos.',
-                    color: Colors.pink,
-                    onTap: () => context.push(Routes.notes),
-                  ),
-                  _buildFeatureCard(
-                    context: context,
-                    theme: theme,
-                    emoji: '💬',
-                    title: 'Love Chat',
-                    subtitle: 'Connected messaging.',
-                    color: theme.accentColor,
-                    onTap: () => context.push(Routes.chat),
-                  ),
+                  // Tiles rise in, a beat apart (instant under reduced motion).
+                  for (final (i, tile) in <Widget>[
+                    card(
+                      icon: Icons.checklist_rounded,
+                      title: 'Bucket List',
+                      subtitle:
+                          '${bucketList.completedItems} of ${bucketList.totalItems} done',
+                      onTap: () => context.push(Routes.bucketList),
+                    ),
+                    card(
+                      icon: Icons.monitor_heart_outlined,
+                      title: 'Love Meter',
+                      subtitle: dailyMood.hasLoggedToday
+                          ? 'Today ${dailyMood.todayMood?.moodScore}/10'
+                          : 'Log how today feels',
+                      onTap: () => context.push(Routes.loveMeter),
+                    ),
+                    card(
+                      icon: Icons.card_giftcard_outlined,
+                      title: 'Gift Ideas',
+                      subtitle: 'Reminders before the day',
+                      onTap: () => context.push(Routes.gifts),
+                    ),
+                    card(
+                      icon: Icons.calendar_today_outlined,
+                      title: 'Calendar',
+                      subtitle: 'Anniversaries and plans',
+                      onTap: () => context.push(Routes.calendar),
+                    ),
+                    card(
+                      icon: Icons.badge_outlined,
+                      title: 'Love License',
+                      subtitle: 'Your relationship license',
+                      onTap: () => context.push(Routes.license),
+                    ),
+                    card(
+                      icon: Icons.style_outlined,
+                      title: 'Topic Cards',
+                      subtitle: 'Questions to talk through',
+                      onTap: () => context.push(Routes.topicCards),
+                    ),
+                    card(
+                      icon: Icons.sticky_note_2_outlined,
+                      title: 'Scrapbook',
+                      subtitle: 'Notes, doodles and photos',
+                      onTap: () => context.push(Routes.notes),
+                    ),
+                    card(
+                      icon: Icons.chat_bubble_outline_rounded,
+                      title: 'Love Chat',
+                      subtitle: 'Messages between you two',
+                      onTap: () => context.push(Routes.chat),
+                    ),
+                  ].indexed)
+                    ScrollReveal(
+                      delay: Duration(milliseconds: 45 * i),
+                      child: tile,
+                    ),
                 ],
               ),
             ),
@@ -139,10 +136,9 @@ class TogetherTab extends ConsumerWidget {
   Widget _buildFeatureCard({
     required BuildContext context,
     required LoveStoryTheme theme,
-    required String emoji,
+    required IconData icon,
     required String title,
     required String subtitle,
-    required Color color,
     required VoidCallback onTap,
   }) {
     return MergeSemantics(
@@ -151,20 +147,13 @@ class TogetherTab extends ConsumerWidget {
         child: PressableOpacity(
           onTap: onTap,
           child: GlassContainer(
-            padding: const EdgeInsets.all(20),
-            borderRadius: 28,
+            padding: const EdgeInsets.all(16),
+            borderRadius: 16,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Text(emoji, style: AppTypography.body(fontSize: 24)),
-                ),
+                Icon(icon, size: 20, color: theme.secondaryTextColor),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -172,8 +161,7 @@ class TogetherTab extends ConsumerWidget {
                       title,
                       style: AppTypography.title(
                         color: theme.textColor,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontSize: 15,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -181,8 +169,7 @@ class TogetherTab extends ConsumerWidget {
                       subtitle,
                       style: AppTypography.caption(
                         color: theme.secondaryTextColor,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 12,
                       ),
                       maxLines: 2,
                     ),

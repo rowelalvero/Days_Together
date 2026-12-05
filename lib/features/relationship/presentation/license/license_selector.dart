@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerWidget, WidgetRef;
 
@@ -41,7 +41,7 @@ class LicenseSelector extends ConsumerWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
       ),
       child: Row(
@@ -104,8 +104,10 @@ class LicenseSelector extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.body(
                   fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: isActive ? Colors.white : theme.secondaryTextColor,
+                  fontWeight: FontWeight.w600,
+                  color: isActive
+                      ? theme.onAccentColor
+                      : theme.secondaryTextColor,
                 ),
               ),
             ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/core/models/paging_status.dart';
@@ -9,6 +9,7 @@ import 'package:days_together/features/chat/presentation/widgets/chat_bubble.dar
 import 'package:days_together/features/chat/presentation/widgets/chat_empty_state.dart';
 import 'package:days_together/shared/models/noteit_model.dart';
 import 'package:days_together/shared/widgets/paged_list_footer.dart';
+import 'package:days_together/shared/widgets/app_bottom_sheet.dart';
 
 /// The scrollable message feed on [LoveChatScreen] -- consecutive-message
 /// grouping (so only the first bubble of a burst shows the sender/time
@@ -41,9 +42,8 @@ class ChatMessageList extends StatelessWidget {
   final LoveChatController notifier;
 
   void _showActions(BuildContext context, LoveChatMessage message) {
-    showModalBottomSheet(
+    showAppBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => ChatMessageActionsSheet(
         onDelete: () => notifier.deleteMessage(message.id),
       ),
@@ -92,7 +92,7 @@ class ChatMessageList extends StatelessWidget {
             onRetry: notifier.retryLoad,
             color: theme.textColor,
             endLabel: messages.length > LoveChatController.maxLocalMessages
-                ? 'This is where your story began 💕'
+                ? 'This is where your story began'
                 : null,
           );
         }

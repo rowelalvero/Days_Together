@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 import 'package:days_together/features/timeline/timeline_state.dart';
 import 'package:days_together/shared/models/timeline_model.dart';
@@ -35,7 +35,7 @@ class FirstMemoryHighlightCard extends StatelessWidget {
               'How It All Started',
               style: AppTypography.title(
                 fontSize: 16,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor,
               ),
             ),
@@ -47,7 +47,7 @@ class FirstMemoryHighlightCard extends StatelessWidget {
         else
           GlassContainer(
             padding: const EdgeInsets.all(24),
-            borderRadius: 24,
+            borderRadius: 16,
             width: double.infinity,
             child: Column(
               children: [
@@ -65,10 +65,10 @@ class FirstMemoryHighlightCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Your story begins here... ❤️',
+                  'Your story begins here',
                   style: AppTypography.bodyLarge(
                     fontSize: 15,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                 ),
@@ -99,7 +99,7 @@ class FirstMemoryHighlightCard extends StatelessWidget {
     Widget? imageWidget;
     if (photoUrl != null && photoUrl.isNotEmpty) {
       imageWidget = ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         child: StorageImage(
           bucket: StorageBuckets.timeline,
           storageRef: photoUrl,
@@ -122,7 +122,7 @@ class FirstMemoryHighlightCard extends StatelessWidget {
       final file = File(localPath);
       if (file.existsSync()) {
         imageWidget = ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           child: Image.file(
             file,
             fit: BoxFit.cover,
@@ -135,7 +135,7 @@ class FirstMemoryHighlightCard extends StatelessWidget {
 
     return GlassContainer(
       padding: EdgeInsets.zero,
-      borderRadius: 24,
+      borderRadius: 16,
       width: double.infinity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,10 +159,10 @@ class FirstMemoryHighlightCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        'FIRST CAPTURED MEMORY',
+                        'First captured memory',
                         style: AppTypography.cardCategory(
                           fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                           color: theme.accentTextColor,
                         ),
                       ),

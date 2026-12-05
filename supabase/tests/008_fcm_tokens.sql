@@ -52,7 +52,11 @@ select is((select count(*)::int from public.user_fcm_tokens), 0, 'anon sees no t
 update public.user_fcm_tokens set user_id = null;
 select throws_ok($$ insert into public.user_fcm_tokens (user_id, token) values (gen_random_uuid(), 'anon') $$, '42501', null, 'anon cannot insert tokens');
 select tests.as_postgres();
-select is((select count(*)::int from public.user_fcm_tokens where user_id is not null), 2, 'anon''s UPDATE changed nothing');
+-- Scoped to this test's tokens: the local database may also hold real
+-- device tokens (e.g. after a device E2E run), which aren't ours to count.
+select is((select count(*)::int from public.user_fcm_tokens
+           where token in ('token-a', 'token-b') and user_id is not null), 2,
+  'anon''s UPDATE changed nothing');
 
 -- ---------------------------------------------------------------------------
 -- S12, server side: one device handed from A to B.

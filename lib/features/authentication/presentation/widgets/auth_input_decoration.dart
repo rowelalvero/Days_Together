@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -15,7 +15,7 @@ InputDecoration authInputDecoration({
   return InputDecoration(
     labelText: label,
     labelStyle: AppTypography.body(color: theme.secondaryTextColor),
-    prefixIcon: Icon(icon, color: theme.textColor.withValues(alpha: 0.4)),
+    prefixIcon: Icon(icon, color: theme.secondaryTextColor),
     suffixIcon: suffixIcon,
     filled: true,
     fillColor: theme.textColor.withValues(alpha: 0.05),
@@ -31,6 +31,6 @@ InputDecoration authInputDecoration({
       borderRadius: BorderRadius.circular(16),
       borderSide: BorderSide(color: theme.accentColor, width: 1.5),
     ),
-    errorStyle: AppTypography.caption(color: Colors.redAccent),
+    errorStyle: AppTypography.caption(color: theme.errorTextColor),
   );
 }

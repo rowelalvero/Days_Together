@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -37,12 +37,12 @@ class EditItemTextField extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            label.toUpperCase(),
+            label,
             style: AppTypography.bodyLarge(
               color: theme.textColor.withValues(alpha: 0.7),
               fontSize: 12,
-              fontWeight: FontWeight.bold,
-            ).copyWith(letterSpacing: 1.2),
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 12),
           GlassContainer(
@@ -60,9 +60,7 @@ class EditItemTextField extends StatelessWidget {
               decoration: InputDecoration(
                 errorText: errorText,
                 border: InputBorder.none,
-                hintStyle: AppTypography.body(
-                  color: theme.textColor.withValues(alpha: 0.24),
-                ),
+                hintStyle: AppTypography.body(color: theme.secondaryTextColor),
               ),
             ),
           ),

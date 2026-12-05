@@ -2,7 +2,7 @@
 // custom controls visible press feedback (ui-ux-pro-max "tap feedback")
 // without moving anything.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:days_together/shared/widgets/pressable_opacity.dart';

@@ -216,7 +216,7 @@ class TopicCardsController extends Notifier<TopicCardsState>
                 }
                 RecentActivityService.instance.logActivity(
                   activityType: 'created',
-                  title: 'Partner added custom card 🎴',
+                  title: 'Partner added custom card',
                   description: 'Added: "${card.question}"',
                   icon: '🎴',
                   referenceId: card.id,
@@ -276,7 +276,7 @@ class TopicCardsController extends Notifier<TopicCardsState>
                 if (card.question.isNotEmpty) {
                   RecentActivityService.instance.logActivity(
                     activityType: 'updated',
-                    title: 'Partner liked card 💖',
+                    title: 'Partner liked card',
                     description: 'Liked: "${card.question}"',
                     icon: '💖',
                     referenceId: cardId,
@@ -422,7 +422,7 @@ class TopicCardsController extends Notifier<TopicCardsState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'created',
-      title: 'Created custom card 🎴',
+      title: 'Created custom card',
       description: 'Added: "$question"',
       icon: '🎴',
       referenceId: newCard.id,
@@ -503,7 +503,7 @@ class TopicCardsController extends Notifier<TopicCardsState>
       );
       await RecentActivityService.instance.logActivity(
         activityType: 'updated',
-        title: 'Liked custom card 💖',
+        title: 'Liked custom card',
         description: 'Liked: "${card.question}"',
         icon: '💖',
         referenceId: id,

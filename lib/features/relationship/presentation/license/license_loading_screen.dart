@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:days_together/features/theme/theme_controller.dart';
@@ -67,7 +67,7 @@ class LicenseLoadingScreen extends ConsumerWidget {
                   textAlign: TextAlign.center,
                   style: AppTypography.body(
                     fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                 ),

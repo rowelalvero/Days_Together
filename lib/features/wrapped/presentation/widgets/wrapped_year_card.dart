@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -88,12 +89,7 @@ class WrappedYearCard extends StatelessWidget {
                             width: 1,
                           ),
                         ),
-                        child: Center(
-                          child: Text(
-                            _emoji,
-                            style: const TextStyle(fontSize: 24),
-                          ),
-                        ),
+                        child: Center(child: WrappedGlyph(_emoji, size: 19)),
                       ),
                       const SizedBox(width: 18),
                       Expanded(

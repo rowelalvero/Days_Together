@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:days_together/features/gift_reminders/domain/entities/gift_reminder_model.dart';
@@ -75,7 +75,7 @@ class GiftRemindersScreen extends ConsumerWidget {
         tooltip: 'Add reminder',
         onPressed: () => _showReminderSheet(context),
         backgroundColor: theme.accentColor,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: Icon(Icons.add, color: theme.onAccentColor),
       ),
     );
   }

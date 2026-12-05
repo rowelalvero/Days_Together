@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/features/relationship/workspace_state.dart';
 import 'package:days_together/core/utils/date_helper.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
@@ -26,15 +26,13 @@ class DurationBreakdownSection extends StatelessWidget {
     final months = age['months'] ?? 0;
     final days = age['days'] ?? 0;
 
-    Widget buildTile(int targetValue, String label, String icon) {
+    Widget buildTile(int targetValue, String label) {
       return Expanded(
         child: GlassContainer(
           padding: const EdgeInsets.all(16),
-          borderRadius: 20,
+          borderRadius: 16,
           child: Column(
             children: [
-              Text(icon, style: const TextStyle(fontSize: 22)),
-              const SizedBox(height: 8),
               TweenAnimationBuilder<double>(
                 tween: Tween<double>(begin: 0, end: targetValue.toDouble()),
                 duration: const Duration(milliseconds: 1400),
@@ -42,9 +40,9 @@ class DurationBreakdownSection extends StatelessWidget {
                 builder: (context, value, _) {
                   return Text(
                     '${value.toInt()}',
-                    style: AppTypography.heading(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
+                    style: AppTypography.captionMono(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w500,
                       color: theme.textColor,
                     ),
                   );
@@ -54,8 +52,7 @@ class DurationBreakdownSection extends StatelessWidget {
               Text(
                 label,
                 style: AppTypography.caption(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
                   color: theme.secondaryTextColor,
                 ),
               ),
@@ -67,11 +64,11 @@ class DurationBreakdownSection extends StatelessWidget {
 
     return Row(
       children: [
-        buildTile(years, years == 1 ? 'Year' : 'Years', '🎉'),
+        buildTile(years, years == 1 ? 'Year' : 'Years'),
         const SizedBox(width: 12),
-        buildTile(months, months == 1 ? 'Month' : 'Months', '🗓'),
+        buildTile(months, months == 1 ? 'Month' : 'Months'),
         const SizedBox(width: 12),
-        buildTile(days, days == 1 ? 'Day' : 'Days', '💖'),
+        buildTile(days, days == 1 ? 'Day' : 'Days'),
       ],
     );
   }

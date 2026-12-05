@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -44,7 +44,7 @@ class TimeCapsuleLists extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 96),
       children: [
         if (openable.isNotEmpty) ...[
-          _SectionHeader(title: '🔓 Ready to Open', theme: theme),
+          _SectionHeader(title: 'Ready to open', theme: theme),
           const SizedBox(height: 8),
           ...openable.map(
             (c) => TimeCapsuleCard(
@@ -58,7 +58,7 @@ class TimeCapsuleLists extends StatelessWidget {
           const SizedBox(height: 20),
         ],
         if (locked.isNotEmpty) ...[
-          _SectionHeader(title: '🔒 Sealed & Waiting', theme: theme),
+          _SectionHeader(title: 'Sealed', theme: theme),
           const SizedBox(height: 8),
           ...locked.map(
             (c) => TimeCapsuleCard(
@@ -72,7 +72,7 @@ class TimeCapsuleLists extends StatelessWidget {
           const SizedBox(height: 20),
         ],
         if (opened.isNotEmpty) ...[
-          _SectionHeader(title: '📖 Opened Memories', theme: theme),
+          _SectionHeader(title: 'Opened', theme: theme),
           const SizedBox(height: 8),
           ...opened.map(
             (c) => TimeCapsuleCard(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -102,7 +102,7 @@ class _PairingSelectionScreenState
                   'How would you like to\nbegin your story?',
                   style: AppTypography.cormorant(
                     fontSize: 32,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                     height: 1.2,
                   ),
@@ -207,24 +207,24 @@ class _PairingCard extends StatelessWidget {
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: textColor.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: textColor.withValues(alpha: 0.1)),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: textColor.withValues(alpha: 0.08)),
             ),
             child: Row(
               children: [
                 Container(
-                  width: 56,
-                  height: 56,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.2),
-                    shape: BoxShape.circle,
+                    color: textColor.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(icon, color: accentColor, size: 28),
+                  child: Icon(icon, color: subtitleColor, size: 20),
                 ),
-                const SizedBox(width: 20),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,8 +233,8 @@ class _PairingCard extends StatelessWidget {
                         title,
                         style: AppTypography.body(
                           color: textColor,
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -248,10 +248,7 @@ class _PairingCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right,
-                  color: textColor.withValues(alpha: 0.4),
-                ),
+                Icon(Icons.chevron_right, color: subtitleColor, size: 18),
               ],
             ),
           ),

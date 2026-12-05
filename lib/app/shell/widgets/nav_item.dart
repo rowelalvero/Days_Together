@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/shared/widgets/pressable_opacity.dart';
@@ -54,16 +54,19 @@ class NavItem extends StatelessWidget {
               widthFactor: 1,
               heightFactor: 1,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
+                duration: theme.motion.fast,
+                curve: LoveStoryMotion.easeOut,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 8,
                 ),
+                // Selection is a small surface step, not a colored pill:
+                // the accent lives on the icon only.
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? theme.accentColor.withValues(alpha: 0.15)
+                      ? theme.textColor.withValues(alpha: 0.08)
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   isSelected ? activeIcon : inactiveIcon,

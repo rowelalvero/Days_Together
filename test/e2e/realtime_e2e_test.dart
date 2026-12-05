@@ -218,6 +218,76 @@ void main() {
     );
   });
 
+  group('gift reminders are private to their creator', () {
+    test(
+      "the partner receives none of A's reminder changes; A receives them",
+      () async {
+        final table = 'gift_reminders';
+        final (ownChanges, closeOwn) = await _rowChanges(
+          a,
+          coupleId,
+          table: table,
+        );
+        final (partnerChanges, closePartner) = await _rowChanges(
+          b,
+          coupleId,
+          table: table,
+        );
+        await Future<void>.delayed(_settle);
+
+        Future<void> untilOwnHas(int n) async {
+          for (var i = 0; i < 50 && ownChanges.length < n; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 100));
+          }
+        }
+
+        final inserted = await a.client
+            .from(table)
+            .insert({
+              'couple_id': coupleId,
+              'title': 'Surprise watch',
+              'date': DateTime.now().toUtc().toIso8601String(),
+            })
+            .select('id')
+            .single();
+        final id = inserted['id'] as String;
+        await untilOwnHas(1);
+        await a.client
+            .from(table)
+            .update({'title': 'Surprise trip'})
+            .eq('id', id);
+        await untilOwnHas(2);
+        await a.client.from(table).delete().eq('id', id);
+        await untilOwnHas(3);
+        await Future<void>.delayed(_settle); // give the partner every chance
+
+        // Positive control: the creator's own subscription sees everything.
+        expect(ownChanges.map((c) => c.type).toList(), [
+          RowChangeType.insert,
+          RowChangeType.update,
+          RowChangeType.delete,
+        ]);
+        expect(ownChanges[1].newRecord['title'], 'Surprise trip');
+        // The partner is in the same couple but not the creator: RLS withholds
+        // the insert and update. As for love_notes, Realtime can't apply RLS
+        // to a delete, which carries the primary key only -- no title.
+        expect(
+          partnerChanges.where((c) => c.type != RowChangeType.delete),
+          isEmpty,
+        );
+        for (final leaked in partnerChanges) {
+          expect(leaked.newRecord, isEmpty);
+          expect(leaked.oldRecord.keys, ['id']);
+        }
+
+        await closeOwn();
+        await closePartner();
+      },
+      skip: _skip,
+      timeout: const Timeout(Duration(minutes: 1)),
+    );
+  });
+
   group('timeline paging', () {
     test(
       'the page and stats queries page every memory exactly once, in both '

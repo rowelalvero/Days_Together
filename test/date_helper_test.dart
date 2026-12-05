@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:days_together/core/ui/material.dart' show TimeOfDay;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:days_together/core/utils/date_helper.dart';
 
@@ -368,5 +368,22 @@ void main() {
         expect(anniversary.title, '1st Anniversary');
       },
     );
+
+    test('every milestone carries its day count as targetDays, anniversaries '
+        'included (the duration card showed "1385 / 4 Days")', () {
+      // ~3.8 years in: the 4th anniversary is the next milestone, and its
+      // title holds no day count to parse.
+      final startDate = DateTime.now().subtract(const Duration(days: 1385));
+      final days = DateHelper.relationshipTotalDays(startDate);
+      final milestones = DateHelper.nextRelationshipMilestones(startDate, null);
+      final anniversary = milestones.firstWhere(
+        (m) => m.title == '4th Anniversary',
+      );
+      expect(anniversary.targetDays, greaterThan(1400));
+      expect(milestones.map((m) => m.title), contains('1500 Days'));
+      for (final m in milestones) {
+        expect(m.targetDays, days + m.daysUntil, reason: m.title);
+      }
+    });
   });
 }

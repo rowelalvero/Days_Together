@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -46,7 +46,7 @@ class CalendarMonthHeader extends StatelessWidget {
             DateFormat('MMMM yyyy').format(focusedMonth),
             style: AppTypography.display(
               fontSize: 24,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               color: theme.textColor,
             ),
           ),

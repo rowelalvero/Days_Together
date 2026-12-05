@@ -9,7 +9,7 @@
 // fixed state, so no SharedPreferences read is involved -- the same
 // technique calendar_screen_test.dart uses.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -58,7 +58,7 @@ void main() {
 
       expect(find.text('Themes'), findsOneWidget);
       expect(find.text('Rose Quartz'), findsOneWidget);
-      expect(find.text('Midnight Glass'), findsOneWidget);
+      expect(find.text('Midnight Ink'), findsOneWidget);
       expect(find.text('Custom'), findsOneWidget);
       expect(find.byIcon(Icons.check), findsOneWidget);
     });
@@ -68,7 +68,7 @@ void main() {
       (tester) async {
         await _pump(tester, theme: ThemeState(currentTheme: ThemeType.pink));
 
-        expect(find.text('CUSTOM DESIGNER'), findsNothing);
+        expect(find.text('Custom designer'), findsNothing);
       },
     );
 
@@ -77,7 +77,7 @@ void main() {
     ) async {
       await _pump(tester, theme: ThemeState(currentTheme: ThemeType.custom));
 
-      expect(find.text('CUSTOM DESIGNER'), findsOneWidget);
+      expect(find.text('Custom designer'), findsOneWidget);
       expect(find.text('COLOR SLOTS'), findsOneWidget);
       expect(find.text('PICK A COLOR'), findsOneWidget);
       expect(find.text('MODE'), findsOneWidget);

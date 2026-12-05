@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:days_together/shared/widgets/glass_permission_dialog.dart';
 

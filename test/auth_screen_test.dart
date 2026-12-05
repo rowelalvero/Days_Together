@@ -12,7 +12,7 @@
 // are not gated behind a safe-when-unpaired branch), so this suite
 // deliberately never completes a valid submission.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -79,6 +79,26 @@ void main() {
 
       expect(find.text('Please enter your email'), findsOneWidget);
       expect(find.text('Please enter a password'), findsOneWidget);
+    });
+
+    testWidgets('switching modes clears errors but keeps what was typed', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email Address'),
+        'alex@example.com',
+      );
+      await tester.tap(find.text('Sign In'));
+      await tester.pumpAndSettle();
+      expect(find.text('Please enter a password'), findsOneWidget);
+
+      await tester.tap(find.text('Sign Up'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Please enter a password'), findsNothing);
+      expect(find.text('alex@example.com'), findsOneWidget);
+      expect(find.text('Create Account'), findsOneWidget);
     });
 
     testWidgets('an invalid email shows its validation error', (tester) async {

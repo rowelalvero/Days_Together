@@ -1,15 +1,19 @@
-import 'dart:io';
 import 'package:days_together/shared/models/timeline_model.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/features/timeline/timeline_controller.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/shared/widgets/semantic_tap.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:intl/intl.dart';
 import 'package:days_together/shared/widgets/pressable_opacity.dart';
+import 'package:days_together/shared/widgets/attachment_upload.dart';
+import 'package:days_together/shared/widgets/photo_folder.dart';
+import 'package:days_together/features/timeline/presentation/widgets/memory_photo.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
+import 'package:days_together/shared/widgets/stateful_button.dart';
 
 class AddItemDialog extends ConsumerStatefulWidget {
   const AddItemDialog({super.key});
@@ -26,7 +30,9 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
   String? _titleError;
   final _descriptionController = TextEditingController();
   final _locationController = TextEditingController();
-  String? _imagePath;
+
+  /// Picked photos (app-local copies), cover first.
+  final List<String> _photos = [];
   bool _isImageCard = true;
   bool _isSaving = false;
   String _selectedMood = '😍';
@@ -49,7 +55,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
       _titleController.text.trim().isNotEmpty ||
       _descriptionController.text.trim().isNotEmpty ||
       _locationController.text.trim().isNotEmpty ||
-      _imagePath != null;
+      _photos.isNotEmpty;
 
   /// Back / close with a draft asks first (ui-ux-pro-max "predictable
   /// back"): it used to discard a half-written memory without a word.
@@ -79,7 +85,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
             child: Text(
               'Discard',
               style: AppTypography.body(
-                color: Colors.redAccent,
+                color: theme.errorTextColor,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -152,6 +158,16 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
                           ),
                           const SizedBox(height: 32),
                           if (_isImageCard) _buildImageButton(theme),
+                          const SizedBox(height: 32),
+                          // Shows the upload's progress -- three encrypted
+                          // photos can take a moment.
+                          StatefulButton(
+                            label: 'Save memory',
+                            busyLabel: 'Saving memory…',
+                            icon: Icons.favorite_rounded,
+                            theme: theme,
+                            onPressed: _saveItem,
+                          ),
                           const SizedBox(height: 96),
                         ],
                       ),
@@ -182,12 +198,13 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
             style: AppTypography.display(
               color: theme.textColor,
               fontSize: 22,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
             ),
           ),
           IconButton(
             tooltip: 'Save memory',
-            onPressed: _isSaving ? null : _saveItem,
+            // Failures surface on the Save memory button below.
+            onPressed: _isSaving ? null : () => _saveItem().ignore(),
             icon: _isSaving
                 ? SizedBox(
                     width: 20,
@@ -208,7 +225,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
     return GlassContainer(
       height: 220,
       width: double.infinity,
-      borderRadius: 28,
+      borderRadius: 16,
       padding: EdgeInsets.zero,
       child: _isImageCard
           ? _buildImagePreview(theme)
@@ -224,23 +241,18 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
           child: // The photo area looked tappable (add-photo icon) but did nothing;
               // it now opens the picker like the Select Photo button below.
               SemanticTap(
-                label: _imagePath == null ? 'Select photo' : 'Change photo',
-                onTap: _isSaving ? null : _pickImage,
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(28),
-                  ),
-                  child: _imagePath != null && File(_imagePath!).existsSync()
-                      ? Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            image: DecorationImage(
-                              image: FileImage(File(_imagePath!)),
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        )
-                      : Container(
+                label: _photos.length < TimelineItemData.maxPhotos
+                    ? 'Add photos'
+                    : 'Photos (${_photos.length})',
+                onTap: _isSaving || _photos.length >= TimelineItemData.maxPhotos
+                    ? null
+                    : _addPhotos,
+                child: _photos.isEmpty
+                    ? ClipRRect(
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(20),
+                        ),
+                        child: Container(
                           width: double.infinity,
                           color: theme.textColor.withValues(alpha: 0.05),
                           child: Center(
@@ -256,9 +268,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
                                 Text(
                                   'No photo selected',
                                   style: AppTypography.bodyMedium(
-                                    color: theme.textColor.withValues(
-                                      alpha: 0.3,
-                                    ),
+                                    color: theme.secondaryTextColor,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -266,7 +276,17 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
                             ),
                           ),
                         ),
-                ),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                        child: PhotoFolder(
+                          count: _photos.length,
+                          height: double.infinity,
+                          borderRadius: 14,
+                          photoBuilder: (context, i) =>
+                              MemoryPhoto(photoRef: _photos[i], theme: theme),
+                        ),
+                      ),
               ),
         ),
         Expanded(
@@ -281,7 +301,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
                       : _titleController.text,
                   style: AppTypography.bodyLarge(
                     color: theme.textColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
                   maxLines: 1,
@@ -315,7 +335,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
             _titleController.text.isEmpty ? 'Title' : _titleController.text,
             style: AppTypography.bodyLarge(
               color: theme.textColor,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               fontSize: 16,
             ),
           ),
@@ -345,8 +365,8 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
           style: AppTypography.bodyLarge(
             color: theme.textColor.withValues(alpha: 0.7),
             fontSize: 11,
-            fontWeight: FontWeight.bold,
-          ).copyWith(letterSpacing: 1.5),
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(height: 12),
         Row(
@@ -357,24 +377,11 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
                   button: true,
                   child: PressableOpacity(
                     onTap: () async {
-                      final picked = await showDatePicker(
+                      final picked = await showWheelDatePicker(
                         context: context,
                         initialDate: _selectedDate,
                         firstDate: DateTime(2000),
                         lastDate: DateTime.now().add(const Duration(days: 365)),
-                        builder: (context, child) {
-                          return Theme(
-                            data: Theme.of(context).copyWith(
-                              colorScheme: ColorScheme.fromSeed(
-                                seedColor: theme.accentColor,
-                                brightness: theme.isDark
-                                    ? Brightness.dark
-                                    : Brightness.light,
-                              ),
-                            ),
-                            child: child!,
-                          );
-                        },
                       );
                       if (picked != null) {
                         setState(() => _selectedDate = picked);
@@ -415,22 +422,9 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
                   button: true,
                   child: PressableOpacity(
                     onTap: () async {
-                      final picked = await showTimePicker(
+                      final picked = await showWheelTimePicker(
                         context: context,
                         initialTime: _selectedTime,
-                        builder: (context, child) {
-                          return Theme(
-                            data: Theme.of(context).copyWith(
-                              colorScheme: ColorScheme.fromSeed(
-                                seedColor: theme.accentColor,
-                                brightness: theme.isDark
-                                    ? Brightness.dark
-                                    : Brightness.light,
-                              ),
-                            ),
-                            child: child!,
-                          );
-                        },
                       );
                       if (picked != null) {
                         setState(() => _selectedTime = picked);
@@ -507,8 +501,8 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
           style: AppTypography.bodyLarge(
             color: theme.textColor.withValues(alpha: 0.7),
             fontSize: 11,
-            fontWeight: FontWeight.bold,
-          ).copyWith(letterSpacing: 1.5),
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(height: 12),
         Row(
@@ -567,12 +561,12 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            label.toUpperCase(),
+            label,
             style: AppTypography.bodyLarge(
               color: theme.textColor.withValues(alpha: 0.7),
               fontSize: 11,
-              fontWeight: FontWeight.bold,
-            ).copyWith(letterSpacing: 1.5),
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 12),
           GlassContainer(
@@ -589,9 +583,7 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
               decoration: InputDecoration(
                 hintText: hint,
                 errorText: errorText,
-                hintStyle: AppTypography.body(
-                  color: theme.textColor.withValues(alpha: 0.24),
-                ),
+                hintStyle: AppTypography.body(color: theme.secondaryTextColor),
                 border: InputBorder.none,
               ),
             ),
@@ -602,35 +594,50 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
   }
 
   Widget _buildImageButton(LoveStoryTheme theme) {
-    return ElevatedButton.icon(
-      onPressed: _pickImage,
-      icon: const Icon(Icons.add_photo_alternate_rounded),
-      label: Text(_imagePath != null ? 'Change Photo' : 'Select Photo'),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: theme.textColor.withValues(alpha: 0.05),
-        foregroundColor: theme.textColor,
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: theme.textColor.withValues(alpha: 0.1)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'PHOTOS',
+          style: AppTypography.caption(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: theme.secondaryTextColor,
+          ).copyWith(letterSpacing: 1.2),
         ),
-        elevation: 0,
-      ),
+        const SizedBox(height: 10),
+        AttachmentUpload(
+          items: _photos,
+          max: TimelineItemData.maxPhotos,
+          theme: theme,
+          enabled: !_isSaving,
+          onAdd: _addPhotos,
+          onRemove: (i) => setState(() => _photos.removeAt(i)),
+          thumbnailBuilder: (context, photo, _) =>
+              MemoryPhoto(photoRef: photo, theme: theme),
+        ),
+      ],
     );
   }
 
-  Future<void> _pickImage() async {
-    final path = await ref
+  /// Fills the remaining photo slots from the gallery (multi-select).
+  Future<void> _addPhotos() async {
+    final room = TimelineItemData.maxPhotos - _photos.length;
+    if (room <= 0) return;
+    final picked = await ref
         .read(timelineControllerProvider.notifier)
-        .pickImage(context);
-    if (path != null) setState(() => _imagePath = path);
+        .pickImages(context, max: room);
+    if (!mounted || picked.isEmpty) return;
+    setState(() => _photos.addAll(picked.take(room)));
   }
 
-  Future<void> _saveItem() async {
+  /// Saves the memory (uploading its photos); false when the title is
+  /// missing, which is reported inline instead.
+  Future<bool> _saveItem() async {
     if (_titleController.text.trim().isEmpty) {
       setState(() => _titleError = 'Give this memory a title');
       _titleFocus.requestFocus();
-      return;
+      return false;
     }
     setState(() => _isSaving = true);
     try {
@@ -647,7 +654,8 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
         location: _locationController.text.trim().isEmpty
             ? null
             : _locationController.text.trim(),
-        imagePath: _imagePath,
+        imagePath: _isImageCard && _photos.isNotEmpty ? _photos.first : null,
+        photoUrls: _isImageCard ? List.of(_photos) : const [],
         date: combinedDate,
         isImageCard: _isImageCard,
         position: ref.read(timelineControllerProvider).items.length,
@@ -657,8 +665,10 @@ class _AddItemDialogState extends ConsumerState<AddItemDialog> {
           .read(timelineControllerProvider.notifier)
           .addTimelineItem(newItem);
       if (mounted) Navigator.pop(context);
+      return true;
     } catch (e) {
-      setState(() => _isSaving = false);
+      if (mounted) setState(() => _isSaving = false);
+      rethrow;
     }
   }
 }

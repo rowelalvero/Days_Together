@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:days_together/features/relationship/data/license_qr_codec.dart';

@@ -52,7 +52,6 @@ Map<String, Object> _realDeviceSnapshot() {
 
     // Workspace fields
     PrefsKeys.coupleCode: 'ABC123',
-    PrefsKeys.isPremium: true,
     PrefsKeys.storyTitle: 'Our Love Story',
     PrefsKeys.relationshipStartDate: startDate,
     PrefsKeys.relationshipStartHour: 14,
@@ -143,7 +142,6 @@ void main() {
 
         // Workspace fields
         expect(session.coupleCode, 'ABC123');
-        expect(session.isPremium, true);
         expect(session.storyTitle, 'Our Love Story');
         expect(session.startDate, DateTime(2022, 6, 15));
         expect(session.startTime?.hour, 14);

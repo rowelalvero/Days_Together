@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerWidget, WidgetRef;
 
 import 'package:days_together/features/relationship/presentation/license/flippable_license_preview.dart';
 import 'package:days_together/features/relationship/profile_controller.dart';
 import 'package:days_together/features/relationship/workspace_controller.dart';
-import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 
 /// A pinch-to-zoom, tap-to-flip enlarged view of one partner's license
@@ -62,15 +61,13 @@ class EnlargedLicenseDialog extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            '💡 Pinch to zoom • Tap card to flip',
+            'Pinch to zoom · Tap the card to flip it',
             style: AppTypography.body(
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              color: ref
-                  .watch(themeControllerProvider)
-                  .currentLoveTheme
-                  .textColor
-                  .withValues(alpha: 0.7),
+              // Drawn on the dialog's dark barrier, not the page: theme
+              // ink is near-black on Keepsake Paper (2.5:1 there).
+              color: Colors.white,
             ),
           ),
         ],

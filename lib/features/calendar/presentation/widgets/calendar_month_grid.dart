@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -62,7 +62,7 @@ class CalendarMonthGrid extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
       ),
       child: Column(
@@ -74,9 +74,9 @@ class CalendarMonthGrid extends ConsumerWidget {
                   (d) => Text(
                     d,
                     style: AppTypography.caption(
-                      color: theme.textColor.withValues(alpha: 0.38),
+                      color: theme.secondaryTextColor,
                       fontSize: 12,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 )
@@ -160,14 +160,14 @@ class CalendarMonthGrid extends ConsumerWidget {
                             '$dayNum',
                             style: AppTypography.body(
                               color: isSelected
-                                  ? Colors.white
+                                  ? theme.onAccentColor
                                   : (isToday
                                         ? theme.accentColor
                                         : theme.textColor.withValues(
                                             alpha: 0.7,
                                           )),
                               fontWeight: (isSelected || isToday)
-                                  ? FontWeight.bold
+                                  ? FontWeight.w600
                                   : FontWeight.normal,
                             ),
                           ),
@@ -179,8 +179,8 @@ class CalendarMonthGrid extends ConsumerWidget {
                                 height: 4,
                                 decoration: BoxDecoration(
                                   color: isAnniversary
-                                      ? Colors.pinkAccent
-                                      : theme.accentColor,
+                                      ? theme.accentColor
+                                      : theme.secondaryTextColor,
                                   shape: BoxShape.circle,
                                 ),
                               ),

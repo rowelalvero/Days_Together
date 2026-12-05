@@ -48,7 +48,6 @@ class PrefsKeys {
 
   // ---- Workspace fields (owned by WorkspaceController, Phase 5) ----
   static const String coupleCode = 'couple_code';
-  static const String isPremium = 'is_premium';
   static const String storyTitle = 'story_title';
   static const String relationshipStartDate = 'relationship_start_date';
   static const String relationshipStartHour = 'relationship_start_hour';
@@ -112,7 +111,6 @@ class PrefsKeys {
     isCreator,
     onboardingCompleted,
     coupleCode,
-    isPremium,
     storyTitle,
     relationshipStartDate,
     relationshipStartHour,

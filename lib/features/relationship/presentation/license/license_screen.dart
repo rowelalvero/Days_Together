@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerState, ConsumerStatefulWidget;
 
@@ -30,6 +30,7 @@ import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 
 import 'package:image_picker/image_picker.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 
 class RelationshipLicenseScreen extends ConsumerStatefulWidget {
   const RelationshipLicenseScreen({super.key});
@@ -65,7 +66,7 @@ class _RelationshipLicenseScreenState
     'Filing relationship credentials...',
     'Engraving digital gold seal...',
     'Generating QR verification modules...',
-    'License Issued Successfully! ❤️',
+    'License issued',
   ];
 
   // Onboarding controllers
@@ -140,7 +141,7 @@ class _RelationshipLicenseScreenState
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Avatar updated successfully!'),
+              content: Text('Avatar updated'),
               backgroundColor: Colors.green,
             ),
           );
@@ -150,7 +151,7 @@ class _RelationshipLicenseScreenState
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Failed to update avatar: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: LoveStorySemantic.errorFill,
             ),
           );
         }
@@ -219,7 +220,7 @@ class _RelationshipLicenseScreenState
           'Relationship License',
 
           style: AppTypography.cormorant(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.textColor,
           ),
         ),
@@ -410,8 +411,8 @@ class _RelationshipLicenseScreenState
         if (_createYourNameCtrl.text.trim().isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Please enter Your Name first! ✍️'),
-              backgroundColor: Colors.redAccent,
+              content: Text('Enter your name first'),
+              backgroundColor: LoveStorySemantic.errorFill,
             ),
           );
           return;
@@ -505,38 +506,11 @@ class _RelationshipLicenseScreenState
   }
 
   Future<void> _selectCreateDate(BuildContext context, bool isYou) async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showWheelDatePicker(
       context: context,
       initialDate: DateTime.now().subtract(const Duration(days: 365 * 20)),
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
-      builder: (context, child) {
-        final theme = ref.read(themeControllerProvider).currentLoveTheme;
-        final isDark = theme.isDark;
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: isDark
-                ? ColorScheme.dark(
-                    primary: theme.accentColor,
-                    onPrimary: Colors.white,
-                    surface: theme.secondaryColor,
-                    onSurface: theme.textColor,
-                  )
-                : ColorScheme.light(
-                    primary: theme.accentColor,
-                    onPrimary: Colors.white,
-                    surface: theme.primaryColor,
-                    onSurface: theme.textColor,
-                  ),
-            dialogTheme: DialogThemeData(
-              backgroundColor: isDark
-                  ? theme.secondaryColor
-                  : theme.primaryColor,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() {

@@ -8,7 +8,6 @@ import 'package:days_together/core/riverpod/supabase_lifecycle_notifier.dart';
 import 'package:days_together/core/session/couple_session.dart';
 import 'package:days_together/features/gift_reminders/gift_reminder_state.dart';
 import 'package:days_together/features/gift_reminders/domain/entities/gift_reminder_model.dart';
-import 'package:days_together/core/notifications/notification_service.dart';
 import 'package:days_together/core/activity/recent_activity_service.dart';
 import 'package:days_together/core/constants/tables.dart';
 import 'package:days_together/core/storage/scoped_json_cache.dart';
@@ -27,7 +26,6 @@ import 'package:days_together/core/storage/scoped_json_cache.dart';
 class GiftReminderController extends Notifier<GiftReminderState>
     with SupabaseLifecycleNotifier<GiftReminderState> {
   static const ScopedJsonCache _cache = ScopedJsonCache('gift_reminders');
-  final Set<String> _localMutations = {};
 
   @override
   String get tableName => Tables.giftReminders;
@@ -112,74 +110,8 @@ class GiftReminderController extends Notifier<GiftReminderState>
       );
     }).toList();
 
-    final wasLoading = state.isLoading;
-    final oldReminders = state.reminders;
-
-    if (!wasLoading) {
-      final added = incoming
-          .where((inc) => !oldReminders.any((old) => old.id == inc.id))
-          .toList();
-      for (final reminder in added) {
-        if (_localMutations.contains(reminder.id)) {
-          _localMutations.remove(reminder.id);
-          continue;
-        }
-        RecentActivityService.instance.logActivity(
-          activityType: 'created',
-          title: "Partner's gift reminder added",
-          description: 'Added reminder: "${reminder.title}"',
-          icon: '🎁',
-          referenceId: reminder.id,
-          route: 'gifts',
-        );
-      }
-
-      final completed = incoming
-          .where(
-            (inc) =>
-                !inc.isEnabled &&
-                !oldReminders.any((old) => old.id == inc.id && !old.isEnabled),
-          )
-          .toList();
-      for (final reminder in completed) {
-        final existedAndWasEnabled = oldReminders.any(
-          (old) => old.id == reminder.id && old.isEnabled,
-        );
-        if (existedAndWasEnabled) {
-          if (_localMutations.contains(reminder.id)) {
-            _localMutations.remove(reminder.id);
-            continue;
-          }
-          RecentActivityService.instance.logActivity(
-            activityType: 'completed',
-            title: "Partner's gift reminder completed",
-            description: 'Completed: "${reminder.title}"',
-            icon: '🎁',
-            referenceId: reminder.id,
-            route: 'gifts',
-          );
-        }
-      }
-
-      final deleted = oldReminders
-          .where((old) => !incoming.any((inc) => inc.id == old.id))
-          .toList();
-      for (final reminder in deleted) {
-        if (_localMutations.contains(reminder.id)) {
-          _localMutations.remove(reminder.id);
-          continue;
-        }
-        RecentActivityService.instance.logActivity(
-          activityType: 'deleted',
-          title: "Partner's gift reminder deleted",
-          description: 'Deleted reminder: "${reminder.title}"',
-          icon: '🗑️',
-          referenceId: reminder.id,
-          route: 'gifts',
-        );
-      }
-    }
-
+    // Gift reminders are private to their creator (RLS), so every row that
+    // arrives here is this user's own -- there is no partner activity to log.
     state = state.copyWith(reminders: incoming, isLoading: false);
     _persistLocalOnly();
   }
@@ -192,7 +124,6 @@ class GiftReminderController extends Notifier<GiftReminderState>
 
   Future<void> addReminder(String title, DateTime date) async {
     final reminder = GiftReminder(title: title, date: date);
-    _localMutations.add(reminder.id);
 
     if (coupleId != null) {
       try {
@@ -206,12 +137,6 @@ class GiftReminderController extends Notifier<GiftReminderState>
           'is_recurring_yearly': reminder.isRecurringYearly,
           'created_at': DateTime.now().toIso8601String(),
         });
-        NotificationService().sendPartnerNotification(
-          title: 'New Gift Idea / Reminder 🎁',
-          body: 'Your partner added a gift reminder: "$title"',
-          feature: 'gifts',
-          itemId: reminder.id,
-        );
       } catch (e) {
         debugPrint('GiftReminderController.addReminder Supabase error: $e');
         if (!ref.mounted) return;
@@ -226,7 +151,7 @@ class GiftReminderController extends Notifier<GiftReminderState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'created',
-      title: 'Gift Reminder added 🎁',
+      title: 'Gift reminder added',
       description: 'Added reminder: "$title"',
       icon: '🎁',
       referenceId: reminder.id,
@@ -239,7 +164,6 @@ class GiftReminderController extends Notifier<GiftReminderState>
     String? title,
     DateTime? date,
   }) async {
-    _localMutations.add(id);
     final index = state.reminders.indexWhere((r) => r.id == id);
     if (index == -1) return;
 
@@ -253,13 +177,6 @@ class GiftReminderController extends Notifier<GiftReminderState>
             .from(Tables.giftReminders)
             .update(updates)
             .eq('id', id);
-        NotificationService().sendPartnerNotification(
-          title: 'Gift Reminder Updated 🎁',
-          body:
-              'Your partner updated the gift reminder: "${title ?? 'Reminder'}"',
-          feature: 'gifts',
-          itemId: id,
-        );
         // No local apply on success, matching the original exactly: the
         // update is expected to arrive back through the realtime echo.
       } catch (e) {
@@ -283,7 +200,6 @@ class GiftReminderController extends Notifier<GiftReminderState>
   }
 
   Future<void> toggleReminder(String id) async {
-    _localMutations.add(id);
     final index = state.reminders.indexWhere((r) => r.id == id);
     if (index == -1) return;
     final nextEnabled = !state.reminders[index].isEnabled;
@@ -312,7 +228,7 @@ class GiftReminderController extends Notifier<GiftReminderState>
     if (!nextEnabled) {
       await RecentActivityService.instance.logActivity(
         activityType: 'completed',
-        title: 'Gift Reminder completed 🎁',
+        title: 'Gift reminder completed',
         description: 'Completed: "${reminder.title}"',
         icon: '🎁',
         referenceId: id,
@@ -330,19 +246,12 @@ class GiftReminderController extends Notifier<GiftReminderState>
   }
 
   Future<void> deleteReminder(String id) async {
-    _localMutations.add(id);
     if (coupleId != null) {
       try {
         await Supabase.instance.client
             .from(Tables.giftReminders)
             .delete()
             .eq('id', id);
-        NotificationService().sendPartnerNotification(
-          title: 'Gift Reminder Deleted 🎁',
-          body: 'Your partner removed a gift reminder.',
-          feature: 'gifts',
-          itemId: id,
-        );
         // No local removal on success, matching the original exactly: the
         // deletion is expected to arrive back through the realtime echo.
       } catch (e) {

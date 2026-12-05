@@ -63,6 +63,9 @@ flutter:
     - assets/animations/
     - assets/music/
     - assets/themes/
+    # Bundled so google_fonts never fetches at runtime (offline, tests):
+    # Instrument Sans, JetBrains Mono and Spectral weights, OFL-licensed.
+    - assets/fonts/
   fonts:
     - family: Cormorant
       fonts:

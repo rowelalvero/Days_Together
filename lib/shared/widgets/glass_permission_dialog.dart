@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
@@ -26,6 +26,7 @@ class GlassPermissionDialog extends StatelessWidget {
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
       child: GlassContainer(
+        sheet: true,
         borderRadius: 30,
         opacity: 0.08,
         padding: const EdgeInsets.all(24),

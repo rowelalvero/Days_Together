@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -25,15 +25,15 @@ class ChatEmptyState extends StatelessWidget {
           Text(
             'No messages here yet',
             style: AppTypography.body(
-              color: theme.textColor.withValues(alpha: 0.3),
+              color: theme.secondaryTextColor,
               fontSize: 13,
             ),
           ),
           const SizedBox(height: 6),
           Text(
-            'Send a sweet note to start the conversation!',
+            'Send a note to start the conversation',
             style: AppTypography.bodyMedium(
-              color: theme.accentColor.withValues(alpha: 0.4),
+              color: theme.accentTextColor,
               fontSize: 12,
             ),
           ),

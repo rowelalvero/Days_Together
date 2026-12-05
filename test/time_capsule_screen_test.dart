@@ -11,7 +11,7 @@
 // mocked) since they all apply their local state change unconditionally
 // when coupleId is null, which it is for every seeded state here.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -97,10 +97,10 @@ void main() {
         ),
       );
 
-      expect(find.text('🔓 Ready to Open'), findsOneWidget);
-      expect(find.text('🔒 Sealed & Waiting'), findsOneWidget);
-      expect(find.text('📖 Opened Memories'), findsOneWidget);
-      expect(find.text('Ready to open now!'), findsOneWidget);
+      expect(find.text('Ready to open'), findsOneWidget);
+      expect(find.text('Sealed'), findsOneWidget);
+      expect(find.text('Opened'), findsOneWidget);
+      expect(find.text('You can open it now'), findsOneWidget);
       expect(find.text('Already opened'), findsOneWidget);
     });
 
@@ -112,7 +112,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.send_rounded));
       await tester.pumpAndSettle();
 
-      expect(find.text('✉️ Create Time Capsule'), findsOneWidget);
+      expect(find.text('Create Time Capsule'), findsOneWidget);
 
       await tester.enterText(
         find.byType(TextField),
@@ -120,17 +120,14 @@ void main() {
       );
       await tester.tap(find.text('Select Unlock Date'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Seal Time Capsule'));
       await tester.pumpAndSettle();
 
-      expect(find.text('✉️ Create Time Capsule'), findsNothing);
-      expect(
-        find.text('🔒 Time Capsule sealed and locked away!'),
-        findsOneWidget,
-      );
+      expect(find.text('Create Time Capsule'), findsNothing);
+      expect(find.text('Time capsule sealed'), findsOneWidget);
     });
 
     testWidgets(
@@ -158,7 +155,7 @@ void main() {
         await tester.tap(find.text('Close'));
         await tester.pumpAndSettle();
 
-        expect(find.text('📖 Opened Memories'), findsOneWidget);
+        expect(find.text('Opened'), findsOneWidget);
       },
     );
 
@@ -184,7 +181,7 @@ void main() {
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
 
-      expect(find.text('🔒 Sealed & Waiting'), findsNothing);
+      expect(find.text('Sealed'), findsNothing);
       expect(find.text('Send a message to the future.'), findsOneWidget);
     });
   });

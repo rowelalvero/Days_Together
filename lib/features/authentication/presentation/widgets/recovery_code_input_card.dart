@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -62,10 +62,10 @@ class RecoveryCodeInputCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'RECOVERY CODE',
+            'Recovery code',
             style: AppTypography.caption(
               color: theme.textColor.withValues(alpha: 0.75),
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               fontSize: 12,
             ).copyWith(letterSpacing: 1.2),
           ),
@@ -109,7 +109,10 @@ class RecoveryCodeInputCard extends StatelessWidget {
                 color: theme.secondaryTextColor,
                 fontSize: 14,
               ),
-              errorStyle: AppTypography.body(color: error, fontSize: 13),
+              errorStyle: AppTypography.body(
+                color: theme.errorTextColor,
+                fontSize: 13,
+              ),
               errorMaxLines: 3,
               border: border(theme.textColor.withValues(alpha: 0.18)),
               enabledBorder: border(

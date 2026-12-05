@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerState, ConsumerStatefulWidget;
 
@@ -11,6 +11,7 @@ import 'package:days_together/features/relationship/profile_controller.dart';
 import 'package:days_together/features/relationship/workspace_controller.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 
 /// The bottom sheet for editing every field on the relationship license
 /// (both partners' vitals, emergency contact, and signature). Extracted
@@ -213,30 +214,11 @@ class _EditLicenseSheetState extends ConsumerState<EditLicenseSheet> {
     final initialDate =
         (isYou ? _yourBirthdate : _partnerBirthdate) ?? DateTime(2000, 1, 1);
 
-    final picked = await showDatePicker(
+    final picked = await showWheelDatePicker(
       context: context,
-
       initialDate: initialDate,
-
       firstDate: DateTime(1900),
-
       lastDate: DateTime.now(),
-
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: widget.theme.accentColor,
-
-              brightness: widget.theme.isDark
-                  ? Brightness.dark
-                  : Brightness.light,
-            ),
-          ),
-
-          child: child!,
-        );
-      },
     );
 
     if (picked != null) {
@@ -256,30 +238,11 @@ class _EditLicenseSheetState extends ConsumerState<EditLicenseSheet> {
         ref.read(workspaceControllerProvider).startDate ??
         DateTime.now();
 
-    final picked = await showDatePicker(
+    final picked = await showWheelDatePicker(
       context: context,
-
       initialDate: initialDate,
-
       firstDate: DateTime(1900),
-
       lastDate: DateTime.now(),
-
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: widget.theme.accentColor,
-
-              brightness: widget.theme.isDark
-                  ? Brightness.dark
-                  : Brightness.light,
-            ),
-          ),
-
-          child: child!,
-        );
-      },
     );
 
     if (picked != null) {
@@ -333,7 +296,7 @@ class _EditLicenseSheetState extends ConsumerState<EditLicenseSheet> {
       decoration: BoxDecoration(
         color: widget.theme.primaryColor,
 
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
 
       child: Column(
@@ -359,7 +322,7 @@ class _EditLicenseSheetState extends ConsumerState<EditLicenseSheet> {
 
             style: AppTypography.heading(
               fontSize: 22,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               color: widget.theme.textColor,
             ),
           ),
@@ -382,7 +345,7 @@ class _EditLicenseSheetState extends ConsumerState<EditLicenseSheet> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: widget.theme.accentColor,
 
-                  foregroundColor: Colors.white,
+                  foregroundColor: widget.theme.onAccentColor,
 
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -393,7 +356,7 @@ class _EditLicenseSheetState extends ConsumerState<EditLicenseSheet> {
                   'Save Changes',
 
                   style: AppTypography.body(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 16,
                   ),
                 ),

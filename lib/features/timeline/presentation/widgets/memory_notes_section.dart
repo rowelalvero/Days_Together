@@ -1,5 +1,5 @@
 import 'package:days_together/app/theme/theme_manager.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -128,7 +128,7 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
               'Notes',
               style: AppTypography.heading(
                 fontSize: 18,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor,
               ),
             ),
@@ -144,7 +144,7 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
                   '${sortedNotes.length}',
                   style: AppTypography.caption(
                     color: theme.accentTextColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 11,
                   ),
                 ),
@@ -314,7 +314,7 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
                                       authorName,
                                       style: AppTypography.bodyLarge(
                                         fontSize: 14,
-                                        fontWeight: FontWeight.bold,
+                                        fontWeight: FontWeight.w600,
                                         color: note.isPinned
                                             ? theme.accentTextColor
                                             : theme.textColor,
@@ -453,7 +453,7 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
               decoration: InputDecoration(
                 hintText: 'Share what this memory means to you...',
                 hintStyle: AppTypography.body(
-                  color: theme.textColor.withValues(alpha: 0.3),
+                  color: theme.secondaryTextColor,
                   fontSize: 14,
                 ),
                 border: InputBorder.none,
@@ -488,9 +488,9 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
                       color: theme.accentColor,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.send_rounded,
-                      color: Colors.white,
+                      color: theme.onAccentColor,
                       size: 16,
                     ),
                   ),
@@ -511,7 +511,8 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
       backgroundColor: Colors.transparent,
       barrierColor: Colors.transparent,
       builder: (ctx) => GlassContainer(
-        borderRadius: 24,
+        sheet: true,
+        borderRadius: 16,
         opacity: 0.15,
         blur: 20,
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
@@ -536,13 +537,13 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
                 },
               ),
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.delete_outline_rounded,
-                  color: Colors.redAccent,
+                  color: theme.semantic.error,
                 ),
                 title: Text(
                   'Delete Note',
-                  style: AppTypography.body(color: Colors.redAccent),
+                  style: AppTypography.body(color: theme.errorTextColor),
                 ),
                 onTap: () {
                   provider.deleteCommentFromItem(widget.item.id, note.id);
@@ -571,7 +572,7 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
         padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
         decoration: BoxDecoration(
           color: emptyBgColor,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: emptyBorderColor),
         ),
         child: Column(
@@ -587,7 +588,7 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
               style: AppTypography.bodyLarge(
                 color: theme.textColor.withValues(alpha: 0.8),
                 fontSize: 14,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
               ),
               textAlign: TextAlign.center,
             ),

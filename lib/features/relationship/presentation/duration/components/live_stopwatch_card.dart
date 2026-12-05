@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -67,7 +67,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
             val,
             style: AppTypography.heading(
               fontSize: 20,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               color: widget.theme.textColor,
             ),
           ),
@@ -77,7 +77,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
             style: AppTypography.caption(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: widget.theme.textColor.withValues(alpha: 0.35),
+              color: widget.theme.secondaryTextColor,
             ),
           ),
         ],
@@ -97,7 +97,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
 
     return GlassContainer(
       padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
-      borderRadius: 24,
+      borderRadius: 16,
       child: Column(
         children: [
           Row(
@@ -110,10 +110,10 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
               ),
               const SizedBox(width: 6),
               Text(
-                'LIVE TIME STOPWATCH',
+                'Live time stopwatch',
                 style: AppTypography.cardCategory(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: widget.theme.secondaryTextColor,
                   letterSpacing: 1.0,
                 ),
@@ -135,7 +135,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
                     ':',
                     style: TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       color: widget.theme.secondaryTextColor,
                     ),
                   ),
@@ -144,7 +144,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
                     ':',
                     style: TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       color: widget.theme.secondaryTextColor,
                     ),
                   ),
@@ -166,7 +166,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
                       NumberFormat('#,###').format(_difference.inMinutes),
                       style: AppTypography.heading(
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: widget.theme.textColor,
                       ),
                     ),
@@ -176,7 +176,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
                       style: AppTypography.caption(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: widget.theme.textColor.withValues(alpha: 0.35),
+                        color: widget.theme.secondaryTextColor,
                       ),
                     ),
                   ],
@@ -190,7 +190,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
                       NumberFormat('#,###').format(_difference.inSeconds),
                       style: AppTypography.heading(
                         fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w600,
                         color: widget.theme.textColor,
                       ),
                     ),
@@ -200,7 +200,7 @@ class _LiveStopwatchCardState extends State<LiveStopwatchCard>
                       style: AppTypography.caption(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: widget.theme.textColor.withValues(alpha: 0.35),
+                        color: widget.theme.secondaryTextColor,
                       ),
                     ),
                   ],

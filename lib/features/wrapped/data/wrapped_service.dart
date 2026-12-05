@@ -10,6 +10,7 @@ import 'package:days_together/features/love_studio/time_capsule_state.dart';
 import 'package:days_together/shared/models/noteit_model.dart';
 import 'package:days_together/core/utils/date_helper.dart';
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
+import 'package:intl/intl.dart';
 
 /// Pure data aggregation service — no UI.
 /// Computes a [WrappedData] snapshot from live providers and persists/loads
@@ -72,6 +73,9 @@ class WrappedService {
     required DailyMoodState mp,
     required CalendarState cp,
     required TimeCapsuleState cap,
+    // Love Chat messages sent this year (counted server-side by the caller);
+    // they're love notes too, stored in the same table as the scrapbook's.
+    int chatMessagesThisYear = 0,
   }) {
     final now = DateTime.now();
     final startDate = workspace.startDate;
@@ -222,19 +226,19 @@ class WrappedService {
 
     // ── Milestones ────────────────────────────────────────────────────────────
     const milestoneMap = {
-      30: '30 Days Together 🎉',
-      100: '100 Days Together 💫',
-      365: '1 Year Anniversary 🌹',
-      500: '500 Days Together ✨',
-      730: '2 Year Anniversary 💍',
-      1000: '1,000 Days Together 👑',
-      1095: '3 Year Anniversary 🏹',
-      1461: '4 Year Anniversary 🥂',
-      1500: '1,500 Days Together 🌟',
-      1826: '5 Year Anniversary 🪐',
-      2000: '2,000 Days Together 🌈',
-      2500: '2,500 Days Together 🛸',
-      3000: '3,000 Days Together 🎊',
+      30: '30 Days Together',
+      100: '100 Days Together',
+      365: '1 Year Anniversary',
+      500: '500 Days Together',
+      730: '2 Year Anniversary',
+      1000: '1,000 Days Together',
+      1095: '3 Year Anniversary',
+      1461: '4 Year Anniversary',
+      1500: '1,500 Days Together',
+      1826: '5 Year Anniversary',
+      2000: '2,000 Days Together',
+      2500: '2,500 Days Together',
+      3000: '3,000 Days Together',
     };
 
     final achievedThisYear = <String>[];
@@ -267,7 +271,7 @@ class WrappedService {
       featuredMemoryImagePath: featured?.imagePath,
       featuredMemoryDate: featured?.date,
       totalNotes: allNotes.length,
-      notesThisYear: notesThisYear.length,
+      notesThisYear: notesThisYear.length + chatMessagesThisYear,
       longestNoteExcerpt: longestExcerpt,
       bucketTotal: bp.totalItems,
       bucketCompleted: bp.completedItems,
@@ -284,16 +288,13 @@ class WrappedService {
       capsulesCreated: capCreated,
       capsulesOpened: capOpened,
       upcomingCapsules: capUpcoming,
-      // Timeline photo memories; was the Secret Vault's item count before
-      // that feature was removed. The field stays on WrappedData so archived
-      // wrapped records still deserialize.
-      totalPhotos: allMemories
-          .where(
-            (m) =>
-                (m.imagePath != null && m.imagePath!.isNotEmpty) ||
-                (m.networkImageUrl != null && m.networkImageUrl!.isNotEmpty),
-          )
-          .length,
+      // Photos in this year's memories (up to three each), for the "at a
+      // glance" page. Was the Secret Vault's item count before that feature
+      // was removed; the field name stays so archived records deserialize.
+      totalPhotos: memoriesThisYear.fold<int>(
+        0,
+        (sum, m) => sum + m.photoRefs.length,
+      ),
       totalCapsules: allCapsules.length,
       milestonesAchievedThisYear: achievedThisYear,
       letterTemplateIndex: year % 4,
@@ -304,9 +305,8 @@ class WrappedService {
 
   /// Generates a heartfelt letter from one of 4 rotating templates.
   static String generateLetter(WrappedData data) {
-    final partner = data.partnerDisplayName;
     final year = data.year;
-    final days = data.totalDays;
+    final days = NumberFormat('#,###').format(data.totalDays);
     final memories = data.memoriesThisYear;
     final bucket = data.bucketCompletedThisYear;
     final notes = data.notesThisYear;
@@ -318,7 +318,7 @@ class WrappedService {
         return '$year was more than a calendar year — '
             'it was a collection of quiet mornings, shared laughter, and small '
             'moments that became everything.\n\n'
-            'Together with $partner, you created $memories new '
+            'Together, the two of you created $memories new '
             '${memories == 1 ? 'memory' : 'memories'} this year'
             '${bucket > 0 ? ', checked off $bucket ${bucket == 1 ? 'dream' : 'dreams'} from your bucket list' : ''}'
             '${notes > 0 ? ', and exchanged $notes heartfelt ${notes == 1 ? 'note' : 'notes'}' : ''}.\n\n'
@@ -332,7 +332,7 @@ class WrappedService {
             'who chose each other, again and again, through every ordinary Tuesday '
             'and every extraordinary night.\n\n'
             'This year brought $memories shared '
-            '${memories == 1 ? 'memory' : 'memories'} between you and $partner'
+            '${memories == 1 ? 'memory' : 'memories'} between the two of you'
             '${bucket > 0 ? ' — $bucket ${bucket == 1 ? 'dream' : 'dreams'} crossed off your list together' : ''}'
             '${notes > 0 ? ', and $notes ${notes == 1 ? 'note' : 'notes'} written from the heart' : ''}.\n\n'
             '${hasMilestone ? '${milestones.first} — a milestone that speaks to the depth of your commitment. ' : ''}'
@@ -342,7 +342,7 @@ class WrappedService {
 
       case 2:
         return 'Some years leave marks on your heart. $year is one of them.\n\n'
-            'You and $partner spent this year writing chapters '
+            'The two of you spent this year writing chapters '
             'that only the two of you will ever fully understand — '
             '$memories new ${memories == 1 ? 'memory' : 'memories'} captured'
             '${bucket > 0 ? ', $bucket ${bucket == 1 ? 'adventure' : 'adventures'} completed together' : ''}'
@@ -356,7 +356,7 @@ class WrappedService {
       default:
         return 'There is something sacred about looking back at a year '
             'well-loved, and $year was exactly that.\n\n'
-            'Between you and $partner: $memories '
+            'Between the two of you: $memories '
             '${memories == 1 ? 'memory' : 'memories'} woven into your story'
             '${bucket > 0 ? ', $bucket shared ${bucket == 1 ? 'dream' : 'dreams'} brought to life' : ''}'
             '${notes > 0 ? ', and $notes ${notes == 1 ? 'note' : 'notes'} that carried your hearts' : ''}.\n\n'

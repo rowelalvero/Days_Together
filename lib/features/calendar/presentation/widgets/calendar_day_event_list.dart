@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -83,7 +83,7 @@ class CalendarDayEventList extends ConsumerWidget {
             DateFormat('MMMM dd, yyyy').format(selectedDay),
             style: AppTypography.heading(
               color: theme.textColor,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               fontSize: 18,
             ),
           ),
@@ -94,7 +94,7 @@ class CalendarDayEventList extends ConsumerWidget {
                 child: Text(
                   'No events for this day.',
                   style: AppTypography.body(
-                    color: theme.textColor.withValues(alpha: 0.3),
+                    color: theme.secondaryTextColor,
                   ).copyWith(fontStyle: FontStyle.italic),
                 ),
               ),
@@ -119,9 +119,8 @@ class CalendarDayEventList extends ConsumerWidget {
                     (item) => CalendarIntegratedCard(
                       title: item.title,
                       subtitle:
-                          'Story Entry • ${DateFormat.jm().format(item.date)}${item.location != null ? ' • ${item.location}' : ''}',
-                      emoji: '📖',
-                      color: Colors.blueAccent,
+                          'Memory · ${DateFormat.jm().format(item.date)}${item.location != null ? ' · ${item.location}' : ''}',
+                      icon: Icons.photo_library_outlined,
                       // Was Navigator.push(... LoveStoryScreen()) -- pushed a
                       // second, redundant instance of the app's own shell on
                       // top of the stack, since CalendarScreen is already
@@ -135,9 +134,8 @@ class CalendarDayEventList extends ConsumerWidget {
                     (item) => CalendarIntegratedCard(
                       title: item.title,
                       subtitle:
-                          'Bucket List Goal${item.scheduledAt!.hour != 0 || item.scheduledAt!.minute != 0 ? ' • ${DateFormat.jm().format(item.scheduledAt!)}' : ''}',
-                      emoji: '✅',
-                      color: Colors.greenAccent,
+                          'Bucket list${item.scheduledAt!.hour != 0 || item.scheduledAt!.minute != 0 ? ' · ${DateFormat.jm().format(item.scheduledAt!)}' : ''}',
+                      icon: Icons.checklist_rounded,
                       onTap: () => context.push(Routes.bucketList),
                     ),
                   ),
@@ -145,9 +143,8 @@ class CalendarDayEventList extends ConsumerWidget {
                     (item) => CalendarIntegratedCard(
                       title: item.title,
                       subtitle:
-                          'Gift Reminder${item.date.hour != 0 || item.date.minute != 0 ? ' • ${DateFormat.jm().format(item.date)}' : ''}',
-                      emoji: '🎁',
-                      color: Colors.orangeAccent,
+                          'Gift reminder${item.date.hour != 0 || item.date.minute != 0 ? ' · ${DateFormat.jm().format(item.date)}' : ''}',
+                      icon: Icons.card_giftcard_outlined,
                       onTap: () => context.push(Routes.gifts),
                     ),
                   ),

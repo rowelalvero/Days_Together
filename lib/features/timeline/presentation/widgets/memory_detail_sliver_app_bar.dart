@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/timeline/presentation/widgets/memory_hero_image.dart';
@@ -23,7 +23,7 @@ class MemoryDetailSliverAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasImage = item.imagePath != null || item.networkImageUrl != null;
+    final hasImage = item.photoRefs.isNotEmpty;
     return SliverAppBar(
       expandedHeight: hasImage ? 350 : 120,
       pinned: true,
@@ -58,8 +58,8 @@ class MemoryDetailSliverAppBar extends StatelessWidget {
         background: hasImage
             ? MemoryHeroImage(
                 theme: theme,
-                networkImageUrl: item.networkImageUrl,
-                imagePath: item.imagePath,
+                photoRefs: item.photoRefs,
+                coverLocalPath: item.imagePath,
               )
             : null,
       ),

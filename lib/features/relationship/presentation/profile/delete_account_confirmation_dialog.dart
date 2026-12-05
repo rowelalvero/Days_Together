@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerState, ConsumerStatefulWidget;
 
@@ -63,7 +63,8 @@ class _DeleteAccountConfirmationDialogState
       child: Dialog(
         backgroundColor: Colors.transparent,
         child: GlassContainer(
-          borderRadius: 28,
+          sheet: true,
+          borderRadius: 16,
           padding: const EdgeInsets.all(28),
           opacity: theme.isDark ? 0.1 : 0.85,
           gradient: theme.isDark
@@ -96,7 +97,7 @@ class _DeleteAccountConfirmationDialogState
                 'Delete Account',
                 style: AppTypography.heading(
                   fontSize: 20,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: theme.textColor,
                 ),
                 textAlign: TextAlign.center,
@@ -116,7 +117,7 @@ class _DeleteAccountConfirmationDialogState
                 Text(
                   _error!,
                   style: AppTypography.body(
-                    color: Colors.redAccent,
+                    color: theme.errorTextColor,
                     fontSize: 13,
                   ),
                   textAlign: TextAlign.center,
@@ -135,7 +136,7 @@ class _DeleteAccountConfirmationDialogState
                           'Cancel',
                           style: AppTypography.body(
                             color: theme.secondaryTextColor,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -145,7 +146,7 @@ class _DeleteAccountConfirmationDialogState
                       child: ElevatedButton(
                         onPressed: _deleteAccount,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.redAccent,
+                          backgroundColor: LoveStorySemantic.errorFill,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -155,7 +156,7 @@ class _DeleteAccountConfirmationDialogState
                         child: Text(
                           'Delete',
                           style: AppTypography.body(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),

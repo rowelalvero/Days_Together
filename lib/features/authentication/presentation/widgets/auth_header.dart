@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -27,7 +27,7 @@ class AuthHeader extends StatelessWidget {
           isSignUp ? 'Create Your Shared Space' : 'Welcome Back',
           style: AppTypography.cormorant(
             fontSize: 32,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.textColor,
           ),
         ),

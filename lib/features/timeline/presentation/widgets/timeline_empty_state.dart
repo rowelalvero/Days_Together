@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -19,20 +19,21 @@ class TimelineEmptyState extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(32),
+            width: 56,
+            height: 56,
             decoration: BoxDecoration(
-              color: theme.textColor.withValues(alpha: 0.05),
-              shape: BoxShape.circle,
+              color: theme.textColor.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Icon(
-              Icons.auto_awesome_rounded,
-              size: 64,
-              color: theme.accentColor.withValues(alpha: 0.5),
+              Icons.photo_library_outlined,
+              size: 24,
+              color: theme.secondaryTextColor,
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 24),
           Text(
-            'Your story begins here.',
+            'Your story begins here',
             textAlign: TextAlign.center,
             style: AppTypography.heading(
               color: theme.textColor,
@@ -66,7 +67,7 @@ class TimelineEmptyState extends StatelessWidget {
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: theme.accentColor,
-              foregroundColor: Colors.white,
+              foregroundColor: theme.onAccentColor,
               padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),

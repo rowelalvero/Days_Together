@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerWidget, WidgetRef;
 
@@ -43,7 +43,8 @@ class UnlinkConfirmationDialog extends ConsumerWidget {
     return Dialog(
       backgroundColor: Colors.transparent,
       child: GlassContainer(
-        borderRadius: 28,
+        sheet: true,
+        borderRadius: 16,
         padding: const EdgeInsets.all(28),
         opacity: theme.isDark ? 0.1 : 0.85,
         gradient: theme.isDark
@@ -76,7 +77,7 @@ class UnlinkConfirmationDialog extends ConsumerWidget {
               partnerJoined ? 'Disconnect Relationship' : 'Cancel Invitation',
               style: AppTypography.heading(
                 fontSize: 20,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor,
               ),
               textAlign: TextAlign.center,
@@ -103,7 +104,7 @@ class UnlinkConfirmationDialog extends ConsumerWidget {
                       'Stay Connected',
                       style: AppTypography.body(
                         color: theme.secondaryTextColor,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -121,7 +122,7 @@ class UnlinkConfirmationDialog extends ConsumerWidget {
                       }
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.redAccent,
+                      backgroundColor: LoveStorySemantic.errorFill,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -130,7 +131,7 @@ class UnlinkConfirmationDialog extends ConsumerWidget {
                     ),
                     child: Text(
                       partnerJoined ? 'Disconnect' : 'Cancel Code',
-                      style: AppTypography.body(fontWeight: FontWeight.bold),
+                      style: AppTypography.body(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),

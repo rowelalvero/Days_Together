@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -8,7 +8,7 @@ import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The date/time picker row in [EditItemDialog]. Extracted from its
 /// `_buildDateTimeSection` (Migration audit item 6) -- [onDateTap]/
-/// [onTimeTap] own the actual `showDatePicker`/`showTimePicker` calls and
+/// [onTimeTap] own the actual `showWheelDatePicker`/`showWheelTimePicker` calls and
 /// resulting `setState`, matching how the dialog's other extracted pieces
 /// keep their state on the dialog's State.
 class EditItemDateTimeSection extends StatelessWidget {
@@ -33,12 +33,12 @@ class EditItemDateTimeSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'DATE & TIME',
+          'Date & time',
           style: AppTypography.bodyLarge(
             color: theme.textColor.withValues(alpha: 0.7),
             fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ).copyWith(letterSpacing: 1.2),
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(height: 12),
         Row(

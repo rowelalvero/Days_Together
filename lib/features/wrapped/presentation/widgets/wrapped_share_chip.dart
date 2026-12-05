@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 
@@ -22,7 +23,7 @@ class WrappedShareChip extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 14)),
+            WrappedGlyph(emoji, size: 18),
             const SizedBox(width: 6),
             Expanded(
               child: Text(

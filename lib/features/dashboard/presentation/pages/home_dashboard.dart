@@ -13,7 +13,7 @@ import 'package:days_together/features/dashboard/presentation/widgets/relationsh
 import 'package:days_together/features/dashboard/presentation/widgets/bento_grid.dart';
 import 'package:days_together/features/dashboard/presentation/widgets/currently_card.dart';
 import 'package:days_together/features/dashboard/presentation/widgets/recent_activity_feed.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Consumer, Provider;
 import 'package:days_together/app/theme/app_typography.dart';
 
@@ -47,7 +47,7 @@ class _HomeDashboardState extends ConsumerState<HomeDashboard> {
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -69,32 +69,18 @@ class _HomeDashboardState extends ConsumerState<HomeDashboard> {
               isPaired: session.isPaired,
               theme: theme,
             ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Icon(
-                  Icons.bookmark_rounded,
-                  color: theme.accentColor,
-                  size: 16,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Latest Captured Memories',
-                  style: AppTypography.title(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: theme.textColor,
-                  ),
-                ),
-              ],
+            const SizedBox(height: 32),
+            Text(
+              'Recent memories',
+              style: AppTypography.title(fontSize: 16, color: theme.textColor),
             ),
             const SizedBox(height: 12),
             MemoryHighlightCarousel(timelineProvider: tp, theme: theme),
-            const SizedBox(height: 24),
+            const SizedBox(height: 32),
             RelationshipStatistics(theme: theme),
-            const SizedBox(height: 24),
+            const SizedBox(height: 32),
             BentoGrid(theme: theme),
-            const SizedBox(height: 24),
+            const SizedBox(height: 32),
             RecentActivityFeed(theme: theme),
             // Clears the bottom nav *and* the add-memory FAB above it (as the
             // timeline's 220 does): with 120 the last card could never scroll

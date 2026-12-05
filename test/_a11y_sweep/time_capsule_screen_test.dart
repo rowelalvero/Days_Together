@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for TimeCapsuleScreen, written before extracting its ~5
 // _buildX methods, its inline `_showCreateCapsuleSheet` (showModalBottomSheet
 // + StatefulBuilder closure), and its `_showCapsuleDetailDialog` into real
@@ -11,15 +14,17 @@
 // mocked) since they all apply their local state change unconditionally
 // when coupleId is null, which it is for every seeded state here.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:flutter_test/flutter_test.dart' as ft show testWidgets;
 import 'dart:async' show Completer, runZonedGuarded;
 import 'dart:convert' show jsonEncode;
 import 'dart:io' show File, FileMode;
-import 'package:shared_preferences/shared_preferences.dart' show SharedPreferences;
-import 'package:days_together/shared/models/app_settings.dart' show AppSettings, ThemeType;
+import 'package:shared_preferences/shared_preferences.dart'
+    show SharedPreferences;
+import 'package:days_together/shared/models/app_settings.dart'
+    show AppSettings, ThemeType;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:days_together/core/session/couple_session.dart';
@@ -103,10 +108,10 @@ void main() {
         ),
       );
 
-      expect(find.text('🔓 Ready to Open'), findsOneWidget);
-      expect(find.text('🔒 Sealed & Waiting'), findsOneWidget);
-      expect(find.text('📖 Opened Memories'), findsOneWidget);
-      expect(find.text('Ready to open now!'), findsOneWidget);
+      expect(find.text('Ready to open'), findsOneWidget);
+      expect(find.text('Sealed'), findsOneWidget);
+      expect(find.text('Opened'), findsOneWidget);
+      expect(find.text('You can open it now'), findsOneWidget);
       expect(find.text('Already opened'), findsOneWidget);
     });
 
@@ -118,7 +123,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.send_rounded));
       await tester.pumpAndSettle();
 
-      expect(find.text('✉️ Create Time Capsule'), findsOneWidget);
+      expect(find.text('Create Time Capsule'), findsOneWidget);
 
       await tester.enterText(
         find.byType(TextField),
@@ -126,17 +131,14 @@ void main() {
       );
       await tester.tap(find.text('Select Unlock Date'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Seal Time Capsule'));
       await tester.pumpAndSettle();
 
-      expect(find.text('✉️ Create Time Capsule'), findsNothing);
-      expect(
-        find.text('🔒 Time Capsule sealed and locked away!'),
-        findsOneWidget,
-      );
+      expect(find.text('Create Time Capsule'), findsNothing);
+      expect(find.text('Time capsule sealed'), findsOneWidget);
     });
 
     testWidgets(
@@ -164,7 +166,7 @@ void main() {
         await tester.tap(find.text('Close'));
         await tester.pumpAndSettle();
 
-        expect(find.text('📖 Opened Memories'), findsOneWidget);
+        expect(find.text('Opened'), findsOneWidget);
       },
     );
 
@@ -190,14 +192,17 @@ void main() {
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
 
-      expect(find.text('🔒 Sealed & Waiting'), findsNothing);
+      expect(find.text('Sealed'), findsNothing);
       expect(find.text('Send a message to the future.'), findsOneWidget);
     });
   });
 }
 
 // ---- a11y sweep harness (generated) ----
-const _sweepTheme = String.fromEnvironment('SWEEP_THEME', defaultValue: 'offWhite');
+const _sweepTheme = String.fromEnvironment(
+  'SWEEP_THEME',
+  defaultValue: 'offWhite',
+);
 const _sweepFile = 'time_capsule_screen_test.dart';
 
 void testWidgets(
@@ -210,53 +215,66 @@ void testWidgets(
   dynamic tags,
   int? retry,
 }) {
-  ft.testWidgets(description, (tester) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      'app_settings',
-      jsonEncode(
-        AppSettings(currentTheme: ThemeType.values.byName(_sweepTheme)).toJson(),
-      ),
-    );
-    await callback(tester);
-    final done = Completer<void>();
-    runZonedGuarded(() async {
-      try {
-        await _evaluate(tester, description);
-      } finally {
-        done.complete();
-      }
-    }, (e, _) {
-      // google_fonts can't download in tests; its failed loads surface
-      // during the contrast check's real-async rendering. Anything else is
-      // a genuine failure.
-      if (!'$e'.contains('Failed to load font')) throw e;
-    });
-    await done.future;
-  }, skip: skip, timeout: timeout, semanticsEnabled: semanticsEnabled, variant: variant, tags: tags);
+  ft.testWidgets(
+    description,
+    (tester) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'app_settings',
+        jsonEncode(
+          AppSettings(
+            currentTheme: ThemeType.values.byName(_sweepTheme),
+          ).toJson(),
+        ),
+      );
+      await callback(tester);
+      final done = Completer<void>();
+      runZonedGuarded(
+        () async {
+          try {
+            await _evaluate(tester, description);
+          } finally {
+            done.complete();
+          }
+        },
+        (e, _) {
+          // google_fonts can't download in tests; its failed loads surface
+          // during the contrast check's real-async rendering. Anything else is
+          // a genuine failure.
+          if (!'$e'.contains('Failed to load font')) throw e;
+        },
+      );
+      await done.future;
+    },
+    skip: skip,
+    timeout: timeout,
+    semanticsEnabled: semanticsEnabled,
+    variant: variant,
+    tags: tags,
+  );
 }
 
 Future<void> _evaluate(WidgetTester tester, String description) async {
-    final handle = tester.ensureSemantics();
-    await tester.pump();
-    for (final g in <String, AccessibilityGuideline>{
-      'tap-android': androidTapTargetGuideline,
-      'tap-ios': iOSTapTargetGuideline,
-      'labeled': labeledTapTargetGuideline,
-      'contrast': textContrastGuideline,
-    }.entries) {
-      Evaluation result;
-      try {
-        result = await g.value.evaluate(tester);
-      } catch (e) {
-        result = Evaluation.fail('evaluate threw: $e');
-      }
-      if (!result.passed) {
-        File('build/a11y_sweep.txt').writeAsStringSync(
-          '${[_sweepTheme, _sweepFile, description, g.key, (result.reason ?? '').replaceAll('\n', ' | ')].join('\t')}\n',
-          mode: FileMode.append,
-        );
-      }
+  final handle = tester.ensureSemantics();
+  await tester.pump();
+  for (final g in <String, AccessibilityGuideline>{
+    'tap-android': androidTapTargetGuideline,
+    'tap-ios': iOSTapTargetGuideline,
+    'labeled': labeledTapTargetGuideline,
+    'contrast': textContrastGuideline,
+  }.entries) {
+    Evaluation result;
+    try {
+      result = await g.value.evaluate(tester);
+    } catch (e) {
+      result = Evaluation.fail('evaluate threw: $e');
     }
-    handle.dispose();
+    if (!result.passed) {
+      File('build/a11y_sweep.txt').writeAsStringSync(
+        '${[_sweepTheme, _sweepFile, description, g.key, (result.reason ?? '').replaceAll('\n', ' | ')].join('\t')}\n',
+        mode: FileMode.append,
+      );
+    }
+  }
+  handle.dispose();
 }

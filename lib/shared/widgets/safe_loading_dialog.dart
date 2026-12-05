@@ -1,6 +1,7 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/app/theme/app_typography.dart';
+import 'package:days_together/app/theme/theme_manager.dart';
 
 /// A production-safe loading dialog that wraps any async [Future] with:
 ///
@@ -119,7 +120,7 @@ class SafeLoadingDialog {
             timeoutMessage ??
                 'Operation timed out. Please check your connection and try again.',
           ),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: LoveStorySemantic.errorFill,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -202,11 +203,11 @@ class _SafeLoadingDialogContentState extends State<_SafeLoadingDialogContent> {
             color: isDark
                 ? Colors.grey.shade900.withValues(alpha: 0.95)
                 : Colors.white.withValues(alpha: 0.95),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 30,
+                blurRadius: 24,
                 spreadRadius: 2,
               ),
             ],

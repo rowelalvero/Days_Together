@@ -1,7 +1,7 @@
 // The scrapbook's bottom dock: tool selection, the fold-the-sheet toggle,
 // the photo menu, and the pinned Send button with its saving state.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 

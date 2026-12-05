@@ -12,7 +12,7 @@
 // unconditionally when coupleId is null, which it is for every seeded
 // state here.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -71,6 +71,10 @@ void main() {
 
       expect(find.text('Never forget a date.'), findsOneWidget);
       expect(
+        find.text('Private to you. Your partner never sees these.'),
+        findsOneWidget,
+      );
+      expect(
         find.text(
           'Add birthdays, anniversaries, or special surprise counters.',
         ),
@@ -102,7 +106,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.add));
       await tester.pumpAndSettle();
 
-      expect(find.text('🎁 New Gift Reminder'), findsOneWidget);
+      expect(find.text('New Gift Reminder'), findsOneWidget);
 
       await tester.enterText(
         find.widgetWithText(
@@ -113,13 +117,13 @@ void main() {
       );
       await tester.tap(find.text('Select Date'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Add Reminder'));
       await tester.pumpAndSettle();
 
-      expect(find.text('🎁 New Gift Reminder'), findsNothing);
+      expect(find.text('New Gift Reminder'), findsNothing);
       expect(find.text('Anniversary Dinner'), findsOneWidget);
     });
 
@@ -140,7 +144,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pumpAndSettle();
 
-      expect(find.text('🎁 Edit Gift Reminder'), findsOneWidget);
+      expect(find.text('Edit Gift Reminder'), findsOneWidget);
       expect(
         find.widgetWithText(TextField, "Partner's Birthday"),
         findsOneWidget,

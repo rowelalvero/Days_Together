@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/features/wrapped/presentation/widgets/wrapped_mood_bar_chart.dart';
@@ -39,7 +39,7 @@ class WrappedPageMood extends StatelessWidget {
                 style: AppTypography.display(
                   fontSize: 36,
                   color: Colors.white,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -54,7 +54,7 @@ class WrappedPageMood extends StatelessWidget {
                   fontSize: 18,
                   color: Colors.white.withValues(alpha: 0.6),
                   fontWeight: FontWeight.w400,
-                ).copyWith(fontStyle: FontStyle.italic),
+                ),
               ),
             ),
             const SizedBox(height: 36),
@@ -74,14 +74,14 @@ class WrappedPageMood extends StatelessWidget {
             Row(
               children: [
                 WrappedMoodStatChip(
-                  label: '😊 Most common',
+                  label: 'Most common',
                   value: _moodLabel(data.topMoodScore),
                   delay: 800,
                 ),
                 const SizedBox(width: 12),
                 if (data.bestMoodMonth != null)
                   WrappedMoodStatChip(
-                    label: '🌟 Best month',
+                    label: 'Best month',
                     value: data.bestMoodMonth!,
                     delay: 1000,
                   ),
@@ -108,7 +108,7 @@ class WrappedPageMood extends StatelessWidget {
                 child: Row(
                   children: [
                     Text(
-                      '💕 Avg mood score',
+                      'Average mood',
                       style: AppTypography.body(
                         fontSize: 14,
                         color: Colors.white.withValues(alpha: 0.6),

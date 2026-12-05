@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/theme_manager.dart';
 
@@ -42,7 +42,7 @@ class TopicCardRoundButton extends StatelessWidget {
         child: InkWell(
           onTap: onPressed,
           excludeFromSemantics: true,
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(16),
           child: Container(
             width: 56,
             height: 56,

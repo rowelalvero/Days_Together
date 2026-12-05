@@ -6,7 +6,7 @@
 // comment for why delegation, not duplication, including for
 // createRelationshipWorkspace's entangled RPC.
 
-import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:days_together/core/ui/material.dart' show TimeOfDay;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderContainer;
 import 'package:flutter_test/flutter_test.dart';
@@ -40,7 +40,6 @@ void main() {
       expect(state.storyTitle, 'Our Story');
       expect(state.startDate, isNull);
       expect(state.startTime, isNull);
-      expect(state.isPremium, false);
       expect(state.status, RelationshipStatus.disconnected);
       expect(state.recoveryCode, isNull);
     });
@@ -70,7 +69,7 @@ void main() {
     });
 
     test(
-      'mirrors pairing/story/date/premium fields and notifies exactly once when they change',
+      'mirrors pairing/story/date fields and notifies exactly once when they change',
       () async {
         SharedPreferences.setMockInitialValues({
           'couple_code': 'ABC123',
@@ -78,7 +77,6 @@ void main() {
           'relationship_start_date': DateTime(2022, 6, 15).toIso8601String(),
           'relationship_start_hour': 9,
           'relationship_start_minute': 30,
-          'is_premium': true,
         });
 
         final session = CoupleSession();
@@ -103,7 +101,6 @@ void main() {
         expect(state.storyTitle, 'Us, Forever');
         expect(state.startDate, DateTime(2022, 6, 15));
         expect(state.startTime, const TimeOfDay(hour: 9, minute: 30));
-        expect(state.isPremium, true);
 
         // A second call with unchanged fields must not notify again.
         container
@@ -152,24 +149,6 @@ void main() {
 
         expect(session.startDate, DateTime(2022, 6, 15));
         expect(session.startTime, const TimeOfDay(hour: 9, minute: 30));
-      },
-    );
-
-    test(
-      'setPremium writes through to the live CoupleSession instance',
-      () async {
-        final session = CoupleSession();
-        await Future.delayed(Duration.zero);
-        final container = ProviderContainer(
-          overrides: [coupleSessionProvider.overrideWithValue(session)],
-        );
-        addTearDown(container.dispose);
-
-        await container
-            .read(workspaceControllerProvider.notifier)
-            .setPremium(true);
-
-        expect(session.isPremium, true);
       },
     );
 

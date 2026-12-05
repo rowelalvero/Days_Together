@@ -7,10 +7,15 @@
 // "button". (The UI audit found 57 of 74 unlabeled.)
 //
 // Rule A2 -- text styles use the contrast-safe tokens. Inside a TextStyle
-// or AppTypography call, `textColor.withValues(alpha: 0.4-0.6)` and a bare
-// `accentColor` measured below 4.5:1 on several themes (2.2:1 at worst);
-// `secondaryTextColor` / `accentTextColor` are computed to meet it. Icons,
-// borders and fills keep the raw colors -- they aren't text.
+// or AppTypography call, `textColor.withValues(alpha: <0.7)` (0.6 is
+// 4.4:1 on Keepsake Paper, 0.3 under 2.5:1 everywhere), a bare
+// `accentColor`, and the raw semantic/red tones (the error red is 3.6:1 on
+// Keepsake Paper) all measured below 4.5:1; `secondaryTextColor`,
+// `accentTextColor`, `errorTextColor` and `readableText(...)` are computed
+// to meet it, and `disabledTextColor` marks intentionally faint disabled
+// text. On Wrapped's fixed night background, white text stays at 0.6
+// opacity or above. Icons, borders and fills keep the raw colors -- they
+// aren't text.
 //
 // Rule A3 -- every custom tap handler is accounted for in semantics. A
 // GestureDetector/InkWell/InkResponse with onTap must sit inside Semantics,
@@ -24,9 +29,18 @@
 // `AnimationController.repeat(` loops forever regardless of the OS
 // "Reduce Motion" / "Remove animations" setting; loops go through
 // `repeatUnlessReducedMotion` (lib/shared/widgets/reduced_motion.dart).
+//
+// Rule A5 -- accent text never sits on a stronger accent tint than it was
+// tuned for. `accentTextColor` is computed to reach 4.5:1 on fills of the
+// accent up to `LoveStoryTheme.maxAccentTint`; a chip, badge or callout
+// filled more strongly (BoxDecoration/Container `color:
+// accentColor.withValues(alpha: > max)`) with accentTextColor text inside
+// drops below it (Keepsake Paper's rose was 3.5:1 on a 0.2 tint). Borders
+// are exempt -- they don't sit under the text.
 
 import 'dart:io';
 
+import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 List<File> _dartFilesUnder(String relativeDir) => Directory(relativeDir)
@@ -90,7 +104,127 @@ List<String> _enclosingCalls(String source, int pos, {int levels = 4}) {
   return names;
 }
 
+/// Index of the `(` that opens the call enclosing [pos], or -1.
+int _enclosingOpenParen(String source, int pos) {
+  var depth = 0;
+  for (var i = pos - 1; i >= 0; i--) {
+    final c = source[i];
+    if (c == ')') depth++;
+    if (c == '(') {
+      if (depth == 0) return i;
+      depth--;
+    }
+  }
+  return -1;
+}
+
+/// The argument text of the call whose `(` is at [open], up to its `)`.
+String _callArgs(String source, int open) {
+  var depth = 0;
+  for (var i = open; i < source.length; i++) {
+    final c = source[i];
+    if (c == '(') depth++;
+    if (c == ')' && --depth == 0) return source.substring(open + 1, i);
+  }
+  return source.substring(open + 1);
+}
+
 void main() {
+  test('A6 -- buttons on a solid accent use onAccentColor, not white', () {
+    // White is unreadable on the light accents (Violet Dusk's lavender,
+    // E2E 2026-12-05); LoveStoryTheme.onAccentColor picks the readable ink
+    // for every preset and custom accent.
+    final solidAccent = RegExp(
+      r'backgroundColor:\s*[\w.!?]*\.accentColor\b(?!\s*\.withValues)',
+    );
+    final whiteInk = RegExp(r'foregroundColor:\s*Colors\.white\b(?!\d)');
+    var buttons = 0;
+    final violations = <String>[];
+    for (final file in _dartFilesUnder('lib')) {
+      final path = file.path.replaceAll('\\', '/');
+      final source = file.readAsStringSync();
+      for (final m in RegExp(r'\bstyleFrom\(').allMatches(source)) {
+        final args = _callArgs(source, m.end - 1);
+        if (!solidAccent.hasMatch(args)) continue;
+        buttons++;
+        if (whiteInk.hasMatch(args)) {
+          final line = '\n'.allMatches(source.substring(0, m.start)).length + 1;
+          violations.add('$path:$line');
+        }
+      }
+    }
+
+    // A floor so the scan can't pass on nothing.
+    expect(buttons, greaterThan(15));
+    expect(
+      violations,
+      isEmpty,
+      reason:
+          'foregroundColor: Colors.white on an accentColor background -- '
+          'use theme.onAccentColor: $violations',
+    );
+  });
+
+  test('A5 -- accent text stays off accent tints stronger than it is '
+      'tuned for', () {
+    // Every numeric alpha in the call, so `alpha: on ? 0.2 : 0.1` counts
+    // its strongest branch.
+    final tint = RegExp(r'\baccentColor\.withValues\(\s*alpha:([^)]*)\)');
+    final fills = RegExp(
+      r'\b(BoxDecoration|Container|AnimatedContainer|ColoredBox|Ink)\s*\($',
+    );
+    const max = LoveStoryTheme.maxAccentTint;
+    var tints = 0;
+    final violations = <String>[];
+    for (final file in _dartFilesUnder('lib')) {
+      final path = file.path.replaceAll('\\', '/');
+      final source = file.readAsStringSync();
+      for (final m in tint.allMatches(source)) {
+        final alphas = RegExp(
+          r'\d*\.\d+|\b[01]\b',
+        ).allMatches(m.group(1)!).map((a) => double.parse(a.group(0)!));
+        if (alphas.isEmpty) continue;
+        // Only a fill's own `color:` -- not a border, shadow or gradient.
+        final open = _enclosingOpenParen(source, m.start);
+        if (open < 0) continue;
+        final callee = source.substring(open < 60 ? 0 : open - 60, open + 1);
+        if (!fills.hasMatch(callee)) continue;
+        final before = source.substring(open + 1, m.start);
+        // `color: theme.` / `color: widget.theme.` -- the receiver precedes
+        // the matched `accentColor`.
+        if (!RegExp(r'(^|[,(\s])color:\s*[\w.!?]*$').hasMatch(before)) {
+          continue;
+        }
+        tints++;
+        final strongest = alphas.reduce((a, b) => a > b ? a : b);
+        if (strongest <= max + 1e-9) continue;
+        // The widget that paints the fill: the BoxDecoration's owner
+        // (via `decoration:`), or the Container/ColoredBox itself.
+        final owner = callee.contains('BoxDecoration')
+            ? _enclosingOpenParen(source, open)
+            : open;
+        if (owner < 0) continue;
+        if (_callArgs(source, owner).contains('accentTextColor')) {
+          final line = '\n'.allMatches(source.substring(0, m.start)).length + 1;
+          violations.add('$path:$line alpha $strongest');
+        }
+      }
+    }
+
+    // A floor so the scan can't pass on nothing; 18 after the dashboard's
+    // accent tag pills were removed (2026-12).
+    expect(tints, greaterThan(12));
+    expect(
+      violations,
+      isEmpty,
+      reason:
+          'accentTextColor text on an accent fill above '
+          'LoveStoryTheme.maxAccentTint ($max) -- lighten the fill to $max '
+          'or below, or put onAccentColor text on a solid accent: '
+          '$violations',
+    );
+  });
+
   test('A4 -- no endless animation bypasses reduced motion', () {
     var loops = 0;
     final violations = <String>[];
@@ -105,7 +239,9 @@ void main() {
       }
     }
 
-    expect(loops, greaterThanOrEqualTo(5));
+    // A floor so the scan can't pass on nothing; 4 after the Love Tap
+    // button's breathing border was removed (2026-12).
+    expect(loops, greaterThanOrEqualTo(3));
     expect(
       violations,
       isEmpty,
@@ -175,9 +311,22 @@ void main() {
     // branches of `color: cond ? x : y` (a ternary adds no parens, so its
     // innermost enclosing call is still the text style).
     final dimText = RegExp(
-      r'[\w.]*\btextColor\.withValues\(\s*alpha:\s*0?\.(4|45|5|55|6)\d*\s*,?\s*\)',
+      r'[\w.]*\btextColor\.withValues\(\s*alpha:\s*0?\.[0-6]\d*\s*,?\s*\)',
     );
     final bareAccent = RegExp(r'[\w.]*\baccentColor(?![\w.(])');
+    final rawStatus = RegExp(
+      r'[\w.]*\bsemantic\.(error|success|warning|info)(?![\w(])'
+      r'|\bLoveStorySemantic\.errorDefault\b'
+      r'|\bColors\.red(Accent)?\b',
+    );
+    // Wrapped draws on its own fixed night (0xFF0B0D14 and the lighter
+    // featured/share backdrops), not the theme: white text there needs 0.6
+    // (5.9:1 on the lightest), where 0.4 is 3.3-3.8:1.
+    final dimWhite = RegExp(
+      r'\bColors\.white\.withValues\(\s*alpha:\s*0?\.[0-5]\d*\s*,?\s*\)'
+      r'|\bColors\.white[1-5]\d\b'
+      r'|\bColor\(0x[0-8][0-9A-Fa-f][Ff]{6}\)',
+    );
     var textStyles = 0;
     final violations = <String>[];
     for (final file in _dartFilesUnder('lib')) {
@@ -188,6 +337,8 @@ void main() {
       for (final m in [
         ...dimText.allMatches(source),
         ...bareAccent.allMatches(source),
+        ...rawStatus.allMatches(source),
+        if (path.contains('/features/wrapped/')) ...dimWhite.allMatches(source),
       ]) {
         if (textCall.hasMatch(_enclosingCallee(source, m.start))) {
           final line = '\n'.allMatches(source.substring(0, m.start)).length + 1;
@@ -202,7 +353,9 @@ void main() {
       isEmpty,
       reason:
           'Text colored with a low-contrast theme color -- use '
-          'theme.secondaryTextColor or theme.accentTextColor: $violations',
+          'theme.secondaryTextColor, accentTextColor, errorTextColor, '
+          'readableText(...) or (disabled only) disabledTextColor: '
+          '$violations',
     );
   });
 

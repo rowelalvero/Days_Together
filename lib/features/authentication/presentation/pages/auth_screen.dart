@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/features/authentication/presentation/widgets/auth_form_fields.dart';
 import 'package:days_together/features/authentication/presentation/widgets/auth_header.dart';
@@ -8,6 +8,7 @@ import 'package:days_together/features/authentication/presentation/widgets/googl
 import 'package:days_together/features/authentication/presentation/widgets/or_divider.dart';
 import 'package:days_together/features/relationship/session_controller.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
+import 'package:days_together/app/theme/theme_manager.dart';
 
 /// The combined sign-in/sign-up screen: email/password auth plus Google
 /// sign-in.
@@ -25,7 +26,9 @@ class AuthScreen extends ConsumerStatefulWidget {
 }
 
 class _AuthScreenState extends ConsumerState<AuthScreen> {
-  final _formKey = GlobalKey<FormState>();
+  // Replaced on every Log In / Sign Up switch so the other mode's
+  // validation errors don't carry over; the controllers keep what was typed.
+  var _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -61,7 +64,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: const Text(
-                'Verification link sent! Please check your email to activate your account.',
+                'Verification link sent. Check your email to activate your account.',
               ),
               backgroundColor: theme.accentColor,
             ),
@@ -87,7 +90,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(SessionController.describeAuthError(e)),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: LoveStorySemantic.errorFill,
           ),
         );
       }
@@ -111,7 +114,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(SessionController.describeAuthError(e)),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: LoveStorySemantic.errorFill,
           ),
         );
       }
@@ -147,7 +150,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: theme.textColor.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(32),
+                      borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: theme.textColor.withValues(alpha: 0.1),
                       ),
@@ -160,7 +163,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           AuthModeToggle(
                             isSignUp: _isSignUp,
                             theme: theme,
-                            onChanged: (val) => setState(() => _isSignUp = val),
+                            onChanged: (val) => setState(() {
+                              _isSignUp = val;
+                              _formKey = GlobalKey<FormState>();
+                            }),
                           ),
                           const SizedBox(height: 24),
                           AuthFormFields(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -30,12 +30,12 @@ class WrappedFeaturedMemoryCard extends StatelessWidget {
         child: Opacity(opacity: v.clamp(0.0, 1.0), child: child),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: Colors.white.withValues(alpha: 0.12),
               width: 1,
@@ -47,7 +47,7 @@ class WrappedFeaturedMemoryCard extends StatelessWidget {
               if (hasImage)
                 ClipRRect(
                   borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(24),
+                    top: Radius.circular(20),
                   ),
                   child: AspectRatio(
                     aspectRatio: 16 / 9,
@@ -81,9 +81,9 @@ class WrappedFeaturedMemoryCard extends StatelessWidget {
                         DateFormat('MMM d, y').format(data.featuredMemoryDate!),
                         style: AppTypography.caption(
                           fontSize: 11,
-                          color: Colors.white.withValues(alpha: 0.45),
+                          color: Colors.white.withValues(alpha: 0.6),
                           fontWeight: FontWeight.w500,
-                        ).copyWith(letterSpacing: 0.5),
+                        ),
                       ),
                     const SizedBox(height: 6),
                     Text(

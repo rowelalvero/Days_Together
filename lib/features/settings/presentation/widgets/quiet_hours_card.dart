@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -9,7 +9,7 @@ import 'package:days_together/shared/widgets/glass_container.dart';
 
 /// The "Enable Quiet Hours" + start/end time card on
 /// [NotificationSettingsScreen]. Extracted from its inline `build()`
-/// (Migration audit item 6) -- the actual `showTimePicker` calls
+/// (Migration audit item 6) -- the actual `showWheelTimePicker` calls
 /// (`_selectTime`) stay on the screen, since they're state mutations, not
 /// rendering.
 class QuietHoursCard extends StatelessWidget {
@@ -68,7 +68,7 @@ class QuietHoursCard extends StatelessWidget {
           time,
           style: AppTypography.body(
             fontSize: 14,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: theme.accentTextColor,
           ),
         ),

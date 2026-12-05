@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -72,7 +72,7 @@ class _StorybookViewState extends ConsumerState<StorybookView> {
         child: Text(
           'No chapters written yet.',
           style: AppTypography.body(
-            color: theme.textColor.withValues(alpha: 0.3),
+            color: theme.secondaryTextColor,
             fontSize: 16,
           ),
         ),
@@ -93,7 +93,7 @@ class _StorybookViewState extends ConsumerState<StorybookView> {
             : theme.textColor.withValues(alpha: 0.7);
         final cardMutedTextColor = hasImage
             ? Colors.white54
-            : theme.textColor.withValues(alpha: 0.54);
+            : theme.secondaryTextColor;
 
         // Calculate card scale and translation offset for tactile transition
         double difference = index - _currentPageValue;
@@ -150,7 +150,7 @@ class _StorybookViewState extends ConsumerState<StorybookView> {
                     child: GlassContainer(
                       width: double.infinity,
                       height: 480,
-                      borderRadius: 30,
+                      borderRadius: 16,
                       opacity: 0.1,
                       blur: 20,
                       padding: const EdgeInsets.all(24),
@@ -179,7 +179,7 @@ class _StorybookViewState extends ConsumerState<StorybookView> {
                                     ).format(item.date),
                                     style: AppTypography.bodyLarge(
                                       color: cardTextColor,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w600,
                                       fontSize: 14,
                                     ),
                                   ),
@@ -222,7 +222,7 @@ class _StorybookViewState extends ConsumerState<StorybookView> {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.display(
                               fontSize: 26,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w600,
                               color: cardTextColor,
                             ),
                           ),
@@ -285,7 +285,8 @@ class _StorybookViewState extends ConsumerState<StorybookView> {
                                         maxChildSize: 0.95,
                                         builder: (_, controller) =>
                                             GlassContainer(
-                                              borderRadius: 24,
+                                              sheet: true,
+                                              borderRadius: 16,
                                               opacity: 0.22,
                                               blur: 25,
                                               padding:
@@ -345,7 +346,7 @@ class _StorybookViewState extends ConsumerState<StorybookView> {
                                           '${item.comments.length}',
                                           style: AppTypography.bodyLarge(
                                             color: cardTextColor,
-                                            fontWeight: FontWeight.bold,
+                                            fontWeight: FontWeight.w600,
                                             fontSize: 13,
                                           ),
                                         ),

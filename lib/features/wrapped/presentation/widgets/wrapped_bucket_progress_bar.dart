@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 
@@ -39,7 +39,7 @@ class WrappedBucketProgressBar extends StatelessWidget {
                 '$completed / $total',
                 style: AppTypography.body(
                   fontSize: 14,
-                  color: Colors.white.withValues(alpha: 0.45),
+                  color: Colors.white.withValues(alpha: 0.6),
                 ),
               ),
             ],

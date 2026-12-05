@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -27,13 +27,13 @@ class EditItemDeleteButton extends StatelessWidget {
             builder: (ctx) => AlertDialog(
               backgroundColor: theme.secondaryColor,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(16),
               ),
               title: Text(
                 'Delete Memory?',
                 style: AppTypography.bodyLarge(
                   color: theme.textColor,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               actions: [
@@ -52,7 +52,7 @@ class EditItemDeleteButton extends StatelessWidget {
                     'Delete',
                     style: AppTypography.button(
                       color: theme.accentTextColor,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -63,16 +63,16 @@ class EditItemDeleteButton extends StatelessWidget {
             onConfirmedDelete();
           }
         },
-        icon: const Icon(
+        icon: Icon(
           Icons.delete_outline_rounded,
-          color: Colors.redAccent,
+          color: theme.semantic.error,
           size: 20,
         ),
         label: Text(
           'Delete Memory',
           style: AppTypography.bodyLarge(
-            color: Colors.redAccent,
-            fontWeight: FontWeight.bold,
+            color: theme.errorTextColor,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),

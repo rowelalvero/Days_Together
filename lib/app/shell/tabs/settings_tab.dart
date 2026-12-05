@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerWidget, WidgetRef;
 import 'package:go_router/go_router.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/shell/dialogs/logout_confirmation_dialog.dart';
 import 'package:days_together/app/shell/widgets/liquid_profile_card.dart';
-import 'package:days_together/app/shell/widgets/premium_glass_card.dart';
 import 'package:days_together/app/shell/widgets/settings_section_header.dart';
 import 'package:days_together/app/shell/widgets/settings_tile.dart';
 import 'package:days_together/app/shell/widgets/wrapped_tile.dart';
@@ -14,6 +13,7 @@ import 'package:days_together/features/relationship/workspace_controller.dart';
 import 'package:days_together/features/relationship/profile_controller.dart';
 import 'package:days_together/features/timeline/timeline_controller.dart';
 import 'package:days_together/features/scrapbook/noteit_controller.dart';
+import 'package:days_together/features/chat/love_chat_controller.dart';
 import 'package:days_together/features/bucket_list/bucket_list_controller.dart';
 import 'package:days_together/features/mood/daily_mood_controller.dart';
 import 'package:days_together/features/calendar/calendar_controller.dart';
@@ -39,13 +39,17 @@ class SettingsTab extends ConsumerWidget {
     final to = DateTime(year + 1);
     final timeline = ref.read(timelineControllerProvider.notifier);
     final noteit = ref.read(noteitControllerProvider.notifier);
+    final chat = ref.read(loveChatControllerProvider.notifier);
+    var chatMessagesThisYear = 0;
     final loaded = await SafeLoadingDialog.run<bool>(
       context: context,
       future: () async {
-        final (memories, notes) = await (
+        final (memories, notes, messages) = await (
           timeline.ensureRangeLoaded(from, to),
           noteit.ensureRangeLoaded(from, to),
+          chat.countInRange(from, to),
         ).wait;
+        chatMessagesThisYear = messages;
         return memories && notes;
       },
       loadingMessage: 'Gathering your year...',
@@ -79,6 +83,7 @@ class SettingsTab extends ConsumerWidget {
       mp: mp,
       cp: cp,
       cap: cap,
+      chatMessagesThisYear: chatMessagesThisYear,
     );
 
     if (!context.mounted) return;
@@ -110,12 +115,11 @@ class SettingsTab extends ConsumerWidget {
     final theme = ref.watch(themeControllerProvider).currentLoveTheme;
     final session = ref.watch(sessionControllerProvider);
     final profile = ref.watch(profileControllerProvider);
-    final workspace = ref.watch(workspaceControllerProvider);
 
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 120),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -123,13 +127,12 @@ class SettingsTab extends ConsumerWidget {
               'Settings',
               style: AppTypography.display(
                 fontSize: 32,
-                fontWeight: FontWeight.bold,
                 color: theme.textColor,
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
             LiquidProfileCard(session: session, profile: profile, theme: theme),
-            const SizedBox(height: 40),
+            const SizedBox(height: 32),
             SettingsSectionHeader(title: 'Experience', theme: theme),
             SettingsTile(
               icon: Icons.palette_outlined,
@@ -138,16 +141,19 @@ class SettingsTab extends ConsumerWidget {
               theme: theme,
               onTap: () => context.push(Routes.themeSelector),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             SettingsTile(
               icon: Icons.notifications_none_rounded,
               title: 'Notifications',
-              subtitle: 'Configure alerts & quiet hours',
+              subtitle: 'Alerts and quiet hours',
               theme: theme,
               onTap: () => context.push(Routes.notificationSettings),
             ),
-            const SizedBox(height: 12),
-            WrappedTile(onTap: () => _launchWrapped(context, ref)),
+            const SizedBox(height: 8),
+            WrappedTile(
+              theme: theme,
+              onTap: () => _launchWrapped(context, ref),
+            ),
             const SizedBox(height: 8),
             SettingsTile(
               icon: Icons.history_rounded,
@@ -167,15 +173,7 @@ class SettingsTab extends ConsumerWidget {
               theme: theme,
               onTap: () => context.push(Routes.profile),
             ),
-            const SizedBox(height: 12),
-            PremiumGlassCard(
-              isPremium: workspace.isPremium,
-              theme: theme,
-              onChanged: (val) => ref
-                  .read(workspaceControllerProvider.notifier)
-                  .setPremium(val),
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             SettingsTile(
               icon: Icons.logout_rounded,
               title: 'Log Out',
@@ -185,18 +183,15 @@ class SettingsTab extends ConsumerWidget {
             ),
             const SizedBox(height: 48),
             Center(
-              child: Opacity(
-                opacity: 0.2,
-                child: Text(
-                  'Version 0.1.0 • Built with ❤️',
-                  style: AppTypography.caption(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
+              child: Text(
+                'Days Together 0.1.0',
+                style: AppTypography.captionMono(
+                  fontSize: 12,
+                  color: theme.secondaryTextColor,
                 ),
               ),
             ),
-            const SizedBox(height: 96),
+            const SizedBox(height: 32),
           ],
         ),
       ),

@@ -261,7 +261,7 @@ class LicenseController extends AsyncNotifier<LicenseDetails> {
 
     await RecentActivityService.instance.logActivity(
       activityType: 'updated',
-      title: 'Profile updated 💕',
+      title: 'Profile updated',
       description: 'Relationship profile details updated',
       icon: '💕',
       referenceId: 'relationship_profile_details',

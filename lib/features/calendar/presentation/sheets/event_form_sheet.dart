@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -7,6 +7,7 @@ import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/calendar/calendar_controller.dart';
 import 'package:days_together/features/calendar/domain/entities/calendar_event_model.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 
 /// The bottom sheet for creating or editing a calendar event -- date, title,
 /// description, type, and an optional time. Extracted from
@@ -67,16 +68,14 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
       errorText: errorText,
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: Colors.redAccent),
+        borderSide: BorderSide(color: theme.semantic.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: Colors.redAccent, width: 2),
+        borderSide: BorderSide(color: theme.semantic.error, width: 2),
       ),
 
-      hintStyle: AppTypography.body(
-        color: theme.textColor.withValues(alpha: 0.3),
-      ),
+      hintStyle: AppTypography.body(color: theme.secondaryTextColor),
       filled: true,
       fillColor: theme.textColor.withValues(alpha: 0.05),
       border: OutlineInputBorder(
@@ -106,52 +105,11 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   }
 
   Future<void> _pickDate(LoveStoryTheme theme) async {
-    final picked = await showDatePicker(
+    final picked = await showWheelDatePicker(
       context: context,
       initialDate: _eventDate,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      builder: (context, child) {
-        final isDark = theme.isDark;
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: isDark
-                ? ColorScheme.dark(
-                    primary: theme.accentColor,
-                    onPrimary: Colors.white,
-                    surface: theme.secondaryColor,
-                    onSurface: theme.textColor,
-                  )
-                : ColorScheme.light(
-                    primary: theme.accentColor,
-                    onPrimary: Colors.white,
-                    surface: theme.primaryColor,
-                    onSurface: theme.textColor,
-                  ),
-            dialogTheme: DialogThemeData(
-              backgroundColor: isDark
-                  ? theme.secondaryColor
-                  : theme.primaryColor,
-            ),
-            datePickerTheme: DatePickerThemeData(
-              backgroundColor: isDark
-                  ? theme.secondaryColor
-                  : theme.primaryColor,
-              headerForegroundColor: theme.textColor,
-              weekdayStyle: TextStyle(
-                color: theme.textColor.withValues(alpha: 0.7),
-              ),
-              dayForegroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected)) {
-                  return Colors.white;
-                }
-                return theme.textColor;
-              }),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() => _eventDate = picked);
@@ -159,51 +117,9 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   }
 
   Future<void> _pickTime(LoveStoryTheme theme) async {
-    final picked = await showTimePicker(
+    final picked = await showWheelTimePicker(
       context: context,
       initialTime: _selectedTime ?? TimeOfDay.now(),
-      builder: (context, child) {
-        final isDark = theme.isDark;
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: isDark
-                ? ColorScheme.dark(
-                    primary: theme.accentColor,
-                    onPrimary: Colors.white,
-                    surface: theme.secondaryColor,
-                    onSurface: theme.textColor,
-                  )
-                : ColorScheme.light(
-                    primary: theme.accentColor,
-                    onPrimary: Colors.white,
-                    surface: theme.primaryColor,
-                    onSurface: theme.textColor,
-                  ),
-            dialogTheme: DialogThemeData(
-              backgroundColor: isDark
-                  ? theme.secondaryColor
-                  : theme.primaryColor,
-            ),
-            timePickerTheme: TimePickerThemeData(
-              backgroundColor: isDark
-                  ? theme.secondaryColor
-                  : theme.primaryColor,
-              hourMinuteTextColor: theme.textColor,
-              hourMinuteColor: theme.textColor.withValues(alpha: 0.08),
-              dayPeriodTextColor: theme.textColor,
-              dayPeriodColor: theme.textColor.withValues(alpha: 0.08),
-              dialTextColor: theme.textColor,
-              dialBackgroundColor: theme.textColor.withValues(alpha: 0.08),
-              dialHandColor: theme.accentColor,
-              entryModeIconColor: theme.accentColor,
-              helpTextStyle: TextStyle(
-                color: theme.textColor.withValues(alpha: 0.7),
-              ),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() => _selectedTime = picked);
@@ -253,8 +169,8 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
         decoration: BoxDecoration(
           color: theme.primaryColor,
           borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(32),
-            topRight: Radius.circular(32),
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
           ),
           border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
         ),
@@ -267,10 +183,10 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  existingEvent == null ? '✨ New Event' : '📝 Edit Event',
+                  existingEvent == null ? 'New Event' : 'Edit Event',
                   style: AppTypography.display(
                     fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                 ),
@@ -371,10 +287,10 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                     backgroundColor: theme.textColor.withValues(alpha: 0.05),
                     labelStyle: AppTypography.button(
                       color: isSelected
-                          ? Colors.white
+                          ? theme.onAccentColor
                           : theme.textColor.withValues(alpha: 0.7),
                       fontWeight: isSelected
-                          ? FontWeight.bold
+                          ? FontWeight.w600
                           : FontWeight.normal,
                     ),
                     shape: RoundedRectangleBorder(
@@ -413,7 +329,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                               : _selectedTime!.format(context),
                           style: AppTypography.body(
                             color: _selectedTime == null
-                                ? theme.textColor.withValues(alpha: 0.3)
+                                ? theme.secondaryTextColor
                                 : theme.textColor,
                           ),
                         ),
@@ -437,8 +353,8 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                       child: OutlinedButton(
                         onPressed: _delete,
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.redAccent,
-                          side: const BorderSide(color: Colors.redAccent),
+                          foregroundColor: theme.errorTextColor,
+                          side: BorderSide(color: theme.semantic.error),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(15),
                           ),
@@ -454,7 +370,7 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                     onPressed: _save,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: theme.accentColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: theme.onAccentColor,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15),
                       ),
@@ -463,8 +379,8 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
                     child: Text(
                       existingEvent == null ? 'Add Event' : 'Save Changes',
                       style: AppTypography.button(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        color: theme.onAccentColor,
                         fontSize: 14,
                       ),
                     ),

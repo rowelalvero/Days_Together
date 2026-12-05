@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -29,10 +29,10 @@ class NotificationSectionHeader extends StatelessWidget {
       child: Text(
         title.toUpperCase(),
         style: AppTypography.caption(
-          color: theme.textColor.withValues(alpha: 0.3),
+          color: theme.secondaryTextColor,
           fontSize: 11,
-          fontWeight: FontWeight.w900,
-        ).copyWith(letterSpacing: 2),
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

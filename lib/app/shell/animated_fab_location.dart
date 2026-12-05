@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 /// A [FloatingActionButtonLocation] pinned to the bottom-right corner at a
 /// caller-supplied offset from the bottom, so [LoveStoryScreen] can slide

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -66,11 +66,11 @@ class _DangerZoneDivider extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                'DANGER ZONE',
+                'Danger zone',
                 style: AppTypography.captionMono(
                   fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.redAccent,
+                  fontWeight: FontWeight.w600,
+                  color: theme.errorTextColor,
                 ).copyWith(letterSpacing: 1.5),
               ),
             ],
@@ -111,8 +111,8 @@ class _UnlinkButton extends StatelessWidget {
         child: Text(
           'Unlink Relationship',
           style: AppTypography.body(
-            color: Colors.redAccent,
-            fontWeight: FontWeight.bold,
+            color: theme.errorTextColor,
+            fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
         ),
@@ -145,8 +145,8 @@ class _DeleteAccountButton extends StatelessWidget {
         child: Text(
           'Delete Account',
           style: AppTypography.body(
-            color: Colors.redAccent,
-            fontWeight: FontWeight.bold,
+            color: theme.errorTextColor,
+            fontWeight: FontWeight.w600,
             fontSize: 14,
           ),
         ),

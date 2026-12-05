@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 /// Placeholder shown when a featured memory has no resolvable image.
 /// Extracted from [WrappedPageMemories]'s `_emptyImageBox` method

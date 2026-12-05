@@ -18,7 +18,8 @@ import 'package:days_together/features/mood/daily_mood_controller.dart';
 import 'package:days_together/features/currently/currently_controller.dart';
 import 'package:days_together/features/settings/notification_preferences_controller.dart';
 import 'package:days_together/app/router/app_router.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show
         ConsumerStatefulWidget,
@@ -271,9 +272,9 @@ class MyApp extends ConsumerWidget {
   TextTheme _resolveTextTheme(Brightness brightness) {
     final baseTheme = ThemeData(brightness: brightness).textTheme;
     try {
-      return GoogleFonts.spectralTextTheme(baseTheme);
+      return GoogleFonts.instrumentSansTextTheme(baseTheme);
     } catch (_) {
-      return GoogleFonts.interTextTheme(baseTheme);
+      return baseTheme;
     }
   }
 
@@ -282,6 +283,9 @@ class MyApp extends ConsumerWidget {
     final themeState = ref.watch(themeControllerProvider);
     final theme = themeState.currentLoveTheme;
     final brightness = theme.isDark ? Brightness.dark : Brightness.light;
+    final overlayStyle = theme.isDark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
 
     // Read (not watch) deliberately: this is the app's single,
     // process-lifetime session instance -- ensureAppRouter only needs it
@@ -301,21 +305,39 @@ class MyApp extends ConsumerWidget {
       title: 'Days Together',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        fontFamily: 'Spectral',
         textTheme: _resolveTextTheme(brightness),
         useMaterial3: true,
         brightness: brightness,
         scaffoldBackgroundColor: theme.backgroundColor,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: theme.primaryColor,
-          brightness: brightness,
-        ),
+        // Seeded from the accent so switches, sliders and progress pick it
+        // up; surfaces pinned to the theme's neutral ramp so Material's own
+        // sheets, dialogs and menus don't drift toward a tinted M3 surface.
+        colorScheme:
+            ColorScheme.fromSeed(
+              seedColor: theme.accentColor,
+              brightness: brightness,
+            ).copyWith(
+              primary: theme.accentColor,
+              onPrimary: theme.onAccentColor,
+              surface: theme.primaryColor,
+              onSurface: theme.textColor,
+              surfaceTint: Colors.transparent,
+            ),
         cardColor: theme.cardColor,
         // Registers the full LoveStoryTheme (including the Phase 7 design
         // tokens) as a typed accessor via Theme.of(context).extension<LoveStoryTheme>(),
         // composing with Material's own ColorScheme/TextTheme above rather
         // than replacing them -- see docs/architecture/design-system.md.
         extensions: <ThemeExtension<dynamic>>[theme],
+        // App bars set the status bar themselves; match them to the theme.
+        appBarTheme: AppBarTheme(systemOverlayStyle: overlayStyle),
+      ),
+      // Screens without an app bar (Home, the tabs) otherwise keep whatever
+      // status bar style the last app bar set: white icons stayed on Keepsake
+      // Paper's cream after switching from a dark theme (E2E 2026-12-05).
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: overlayStyle,
+        child: child ?? const SizedBox.shrink(),
       ),
     );
   }

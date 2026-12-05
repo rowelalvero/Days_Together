@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/features/scrapbook/presentation/widgets/color_picker_dialog.dart';
 import 'package:days_together/features/scrapbook/presentation/widgets/noteit_color_swatch.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -60,9 +60,9 @@ class _NoteitBackgroundDialogState extends State<NoteitBackgroundDialog> {
     final usesColor = _bgType != 'notebook' && _bgType != 'gradient';
     final sectionStyle = AppTypography.caption(
       fontSize: 11,
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w600,
       color: theme.textColor.withValues(alpha: 0.7),
-    ).copyWith(letterSpacing: 1.2);
+    );
 
     return AlertDialog(
       backgroundColor: theme.backgroundColor,
@@ -70,14 +70,14 @@ class _NoteitBackgroundDialogState extends State<NoteitBackgroundDialog> {
         'Canvas background',
         style: AppTypography.heading(
           color: theme.textColor,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w600,
         ),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('PATTERN', style: sectionStyle),
+          Text('Pattern', style: sectionStyle),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -115,7 +115,7 @@ class _NoteitBackgroundDialogState extends State<NoteitBackgroundDialog> {
             ],
           ),
           const SizedBox(height: 20),
-          Text('PAPER COLOR', style: sectionStyle),
+          Text('Paper color', style: sectionStyle),
           const SizedBox(height: 4),
           AnimatedOpacity(
             duration: theme.motion.fast,
@@ -174,7 +174,7 @@ class _NoteitBackgroundDialogState extends State<NoteitBackgroundDialog> {
             'Done',
             style: AppTypography.button(
               color: theme.accentTextColor,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),

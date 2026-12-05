@@ -12,7 +12,7 @@
 // context.push, and this suite deliberately never mounts a real
 // GoRouter, matching this app's other screen tests.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -123,7 +123,7 @@ class TimeCapsuleController extends Notifier<TimeCapsuleState>
         }
         RecentActivityService.instance.logActivity(
           activityType: 'created',
-          title: "Partner's time capsule created ⏳",
+          title: "Partner's time capsule created",
           description: 'Locked a new time capsule to be opened later',
           icon: '⏳',
           referenceId: capsule.id,
@@ -145,7 +145,7 @@ class TimeCapsuleController extends Notifier<TimeCapsuleState>
         }
         RecentActivityService.instance.logActivity(
           activityType: 'completed',
-          title: "Partner's time capsule opened 🔓",
+          title: "Partner's time capsule opened",
           description: 'Opened a locked time capsule',
           icon: '🔓',
           referenceId: capsule.id,
@@ -198,7 +198,7 @@ class TimeCapsuleController extends Notifier<TimeCapsuleState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'created',
-      title: 'Time Capsule created ⏳',
+      title: 'Time capsule created',
       description: 'Locked a new time capsule to be opened later',
       icon: '⏳',
       referenceId: capsule.id,
@@ -244,7 +244,7 @@ class TimeCapsuleController extends Notifier<TimeCapsuleState>
     if (!ref.mounted) return;
     await RecentActivityService.instance.logActivity(
       activityType: 'completed',
-      title: 'Time Capsule opened 🔓',
+      title: 'Time capsule opened',
       description: 'Opened a locked time capsule',
       icon: '🔓',
       referenceId: id,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/features/wrapped/domain/wrapped_data.dart';
 import 'package:days_together/features/wrapped/data/wrapped_service.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -70,7 +70,7 @@ class _WrappedPageLetterState extends State<WrappedPageLetter>
                     style: AppTypography.display(
                       fontSize: 40,
                       color: Colors.white,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -80,7 +80,7 @@ class _WrappedPageLetterState extends State<WrappedPageLetter>
                       fontSize: 22,
                       color: Colors.white.withValues(alpha: 0.7),
                       fontWeight: FontWeight.w400,
-                    ).copyWith(fontStyle: FontStyle.italic),
+                    ),
                   ),
                 ],
               ),
@@ -130,13 +130,13 @@ class _WrappedPageLetterState extends State<WrappedPageLetter>
                     'With love,',
                     style: AppTypography.cormorant(
                       fontSize: 16,
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: Colors.white.withValues(alpha: 0.6),
                       fontWeight: FontWeight.w400,
-                    ).copyWith(fontStyle: FontStyle.italic),
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Days Together ❤️',
+                    'Days Together',
                     style: AppTypography.heading(
                       fontSize: 22,
                       color: Colors.white.withValues(alpha: 0.85),

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
@@ -311,8 +311,8 @@ class _OtpInputState extends State<OtpInput>
       OtpStatus.idle => widget.hint,
     };
     final messageColor = switch (widget.status) {
-      OtpStatus.success => theme.semantic.success,
-      OtpStatus.error => theme.semantic.error,
+      OtpStatus.success => theme.readableText(theme.semantic.success),
+      OtpStatus.error => theme.errorTextColor,
       OtpStatus.idle => theme.textColor.withValues(alpha: 0.7),
     };
 

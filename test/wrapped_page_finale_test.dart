@@ -20,7 +20,7 @@
 // unrelated to this extraction, so it's suppressed rather than
 // "fixed" here.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 
@@ -100,7 +100,8 @@ void main() {
       expect(find.text('Wrapped 2024'), findsOneWidget);
       expect(find.text('365 Days'), findsOneWidget);
       expect(find.text('42 Memories'), findsOneWidget);
-      expect(find.text('7 Notes'), findsOneWidget);
+      // The share card is the year's story: this year's notes, not all-time.
+      expect(find.text('3 Notes'), findsOneWidget);
       expect(find.text('4 Goals'), findsOneWidget);
       expect(
         find.text(

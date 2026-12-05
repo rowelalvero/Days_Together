@@ -1,5 +1,5 @@
 import 'package:days_together/app/theme/theme_manager.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/features/relationship/workspace_controller.dart';
@@ -33,7 +33,7 @@ class _RelationshipInsightsScreenState
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('✨ Insights updated successfully!'),
+          content: const Text('Insights updated'),
           backgroundColor: ref
               .read(themeControllerProvider)
               .currentLoveTheme
@@ -125,7 +125,7 @@ class _RelationshipInsightsScreenState
         tooltip: 'Refresh insights',
         onPressed: _refreshInsights,
         backgroundColor: theme.accentColor,
-        child: const Icon(Icons.refresh_rounded, color: Colors.white),
+        child: Icon(Icons.refresh_rounded, color: theme.onAccentColor),
       ),
     );
   }
@@ -152,7 +152,7 @@ class _RelationshipInsightsScreenState
                   'Relationship Insights',
                   style: AppTypography.cormorant(
                     fontSize: 28,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                 ),
@@ -175,7 +175,7 @@ class _RelationshipInsightsScreenState
     // Pick different background overlays to represent premium charts/insights
     final icons = [
       Icons.favorite_rounded,
-      Icons.auto_awesome_rounded,
+      Icons.insights_rounded,
       Icons.bar_chart_rounded,
       Icons.flag_rounded,
       Icons.bubble_chart_rounded,
@@ -187,7 +187,7 @@ class _RelationshipInsightsScreenState
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
       ),
       child: Row(

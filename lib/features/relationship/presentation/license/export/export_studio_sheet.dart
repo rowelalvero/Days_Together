@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerState, ConsumerStatefulWidget;
 
@@ -94,7 +94,7 @@ class _ExportStudioBottomSheetState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to share: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: LoveStorySemantic.errorFill,
           ),
         );
       }
@@ -116,7 +116,7 @@ class _ExportStudioBottomSheetState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Photo saved to gallery successfully! 📸'),
+            content: Text('Saved to your gallery'),
             backgroundColor: Colors.green,
           ),
         );
@@ -126,7 +126,7 @@ class _ExportStudioBottomSheetState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to save photo: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: LoveStorySemantic.errorFill,
           ),
         );
       }
@@ -201,8 +201,8 @@ class _ExportStudioBottomSheetState
       decoration: BoxDecoration(
         color: widget.theme.primaryColor,
         borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(28),
-          topRight: Radius.circular(28),
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
         ),
       ),
       padding: EdgeInsets.only(
@@ -226,10 +226,10 @@ class _ExportStudioBottomSheetState
           ),
           const SizedBox(height: 16),
           Text(
-            'LICENSE EXPORT STUDIO',
+            'License export studio',
             style: AppTypography.body(
               fontSize: 16,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
               color: widget.theme.textColor,
             ).copyWith(letterSpacing: 2),
           ),
@@ -255,7 +255,7 @@ class _ExportStudioBottomSheetState
                 'Show Card Side:',
                 style: AppTypography.body(
                   fontSize: 13,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: widget.theme.textColor.withValues(alpha: 0.7),
                 ),
               ),
@@ -322,12 +322,12 @@ class _ExportStudioBottomSheetState
                     label: Text(
                       _isSaving ? 'Saving...' : 'Save Photo',
                       style: AppTypography.body(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                         fontSize: 15,
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: widget.theme.accentColor,
+                      foregroundColor: widget.theme.accentTextColor,
                       side: BorderSide(
                         color: widget.theme.accentColor,
                         width: 2,
@@ -346,11 +346,11 @@ class _ExportStudioBottomSheetState
                   child: ElevatedButton.icon(
                     onPressed: (_isSaving || _isSharing) ? null : _shareImage,
                     icon: _isSharing
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                              color: Colors.white,
+                              color: widget.theme.onAccentColor,
                               strokeWidth: 2.5,
                             ),
                           )
@@ -358,17 +358,17 @@ class _ExportStudioBottomSheetState
                     label: Text(
                       _isSharing ? 'Sharing...' : 'Share',
                       style: AppTypography.body(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                         fontSize: 15,
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: widget.theme.accentColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: widget.theme.onAccentColor,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      elevation: 4,
+                      elevation: 0,
                     ),
                   ),
                 ),
@@ -410,9 +410,9 @@ class _ExportStudioBottomSheetState
               label,
               style: AppTypography.body(
                 fontSize: 12,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: isActive
-                    ? Colors.white
+                    ? widget.theme.onAccentColor
                     : widget.theme.textColor.withValues(alpha: 0.7),
               ),
             ),
@@ -463,7 +463,7 @@ class _ExportStudioBottomSheetState
                   title,
                   style: AppTypography.body(
                     fontSize: 11,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: isSelected
                         ? widget.theme.accentTextColor
                         : widget.theme.textColor,

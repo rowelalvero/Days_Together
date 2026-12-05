@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show LinearGradient;
+import 'package:days_together/core/ui/material.dart' show LinearGradient;
 import 'package:days_together/shared/models/app_settings.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 

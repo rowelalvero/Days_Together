@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -12,6 +12,7 @@ import 'package:days_together/features/authentication/presentation/widgets/compl
 import 'package:days_together/features/authentication/presentation/widgets/name_field.dart';
 import 'package:days_together/core/constants/profile_defaults.dart';
 import 'package:days_together/core/permissions/permission_service.dart';
+import 'package:days_together/app/theme/theme_manager.dart';
 
 /// Onboarding screen where a new user picks an avatar and enters their
 /// name.
@@ -38,10 +39,20 @@ class _AvatarCreationScreenState extends ConsumerState<AvatarCreationScreen> {
     super.initState();
     // Not the sign-up trigger's placeholder: pre-filling 'New User' let a
     // user tap through without ever choosing a name.
-    final name = ref.read(profileControllerProvider).yourName;
-    _yourNameController.text = name == null || name == placeholderDisplayName
-        ? ''
-        : name;
+    _prefillName(ref.read(profileControllerProvider).yourName);
+    // Right after signing in the user's row may still be loading, so the
+    // name arrives after this screen is built (E2E 2026-12-05: an existing
+    // "Alex" met an empty field). Fill it then, unless they've typed.
+    ref.listenManual(
+      profileControllerProvider.select((p) => p.yourName),
+      (_, name) => _prefillName(name),
+    );
+  }
+
+  void _prefillName(String? name) {
+    if (_yourNameController.text.isNotEmpty) return;
+    if (name == null || name == placeholderDisplayName) return;
+    _yourNameController.text = name;
   }
 
   @override
@@ -80,7 +91,7 @@ class _AvatarCreationScreenState extends ConsumerState<AvatarCreationScreen> {
                   style: AppTypography.cormorant(
                     fontSize: 36,
                     color: theme.textColor,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     height: 1.2,
                   ),
                 ),
@@ -100,7 +111,7 @@ class _AvatarCreationScreenState extends ConsumerState<AvatarCreationScreen> {
                 ),
                 const SizedBox(height: 40),
                 NameField(
-                  label: 'Your Name',
+                  label: 'Your name',
                   controller: _yourNameController,
                   hint: 'Enter your name',
                   theme: theme,
@@ -201,7 +212,7 @@ class _AvatarCreationScreenState extends ConsumerState<AvatarCreationScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to complete setup: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: LoveStorySemantic.errorFill,
           ),
         );
       }

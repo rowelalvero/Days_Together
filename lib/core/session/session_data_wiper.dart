@@ -61,7 +61,6 @@ class SessionDataWiper {
     PrefsKeys.isPaired,
     PrefsKeys.isCreator,
     PrefsKeys.coupleCode,
-    PrefsKeys.isPremium,
     PrefsKeys.storyTitle,
     PrefsKeys.relationshipStartDate,
     PrefsKeys.relationshipStartHour,

@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/bucket_list/domain/entities/bucket_list_model.dart';
 
-import 'package:days_together/shared/widgets/semantic_tap.dart';
+import 'package:days_together/shared/widgets/app_checkbox.dart';
 
 /// One row in [BucketListScreen]'s reorderable list -- the completion
 /// toggle, title/scheduled-date, and edit/delete/drag actions (including
@@ -94,31 +94,13 @@ class BucketListItemTile extends StatelessWidget {
             horizontal: 16,
             vertical: 4,
           ),
-          leading: SemanticTap(
-            label: item.title,
-            checked: item.isCompleted,
-            minTapTarget: 48,
+          leading: AppCheckbox(
             key: ValueKey('bucket-item-toggle-${item.id}'),
-            onTap: onToggle,
-            child: Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: item.isCompleted
-                      ? theme.accentColor
-                      : theme.textColor.withValues(alpha: 0.38),
-                  width: 2,
-                ),
-                color: item.isCompleted
-                    ? theme.accentColor.withValues(alpha: 0.2)
-                    : Colors.transparent,
-              ),
-              child: item.isCompleted
-                  ? Icon(Icons.favorite, size: 16, color: theme.accentColor)
-                  : null,
-            ),
+            checked: item.isCompleted,
+            onChanged: onToggle,
+            label: item.title,
+            theme: theme,
+            icon: Icons.favorite,
           ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

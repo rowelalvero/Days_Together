@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -182,9 +182,9 @@ class NoteitPanelLabel extends StatelessWidget {
         softWrap: false,
         style: AppTypography.caption(
           fontSize: 11,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
           color: theme.textColor.withValues(alpha: 0.7),
-        ).copyWith(letterSpacing: 1.2),
+        ),
       ),
     );
   }

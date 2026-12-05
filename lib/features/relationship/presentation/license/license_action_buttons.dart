@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -25,7 +25,7 @@ class LicenseActionButtons extends StatelessWidget {
     return Column(
       children: [
         Text(
-          '💡 Tap any license card directly to flip it!',
+          'Tap the card to flip it',
           style: AppTypography.body(
             fontSize: 12,
             fontWeight: FontWeight.w500,
@@ -91,18 +91,18 @@ class LicenseActionButtons extends StatelessWidget {
             label: Text(
               'Share License',
               style: AppTypography.body(
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 fontSize: 15,
               ),
             ),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               backgroundColor: theme.accentColor,
-              foregroundColor: Colors.white,
+              foregroundColor: theme.onAccentColor,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
               ),
-              elevation: 6,
+              elevation: 0,
               shadowColor: theme.accentColor.withValues(alpha: 0.3),
             ),
           ),

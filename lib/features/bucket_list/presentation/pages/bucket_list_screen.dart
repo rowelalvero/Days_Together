@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:confetti/confetti.dart';
 
@@ -116,7 +116,7 @@ class _BucketListScreenState extends ConsumerState<BucketListScreen> {
         tooltip: 'Add adventure',
         onPressed: () => _showAddItemSheet(context),
         backgroundColor: theme.accentColor,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: Icon(Icons.add, color: theme.onAccentColor),
       ),
     );
   }

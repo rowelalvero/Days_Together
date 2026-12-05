@@ -11,7 +11,7 @@
 // isolation, with behavior read directly from the original methods before
 // they were touched.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:days_together/app/shell/widgets/nav_item.dart';
@@ -180,7 +180,7 @@ void main() {
       );
 
       expect(find.byIcon(Icons.home_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.auto_awesome_motion_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.photo_library_outlined), findsOneWidget);
       expect(find.byIcon(Icons.favorite_outline_rounded), findsOneWidget);
       expect(find.byIcon(Icons.palette_outlined), findsOneWidget);
       expect(find.byIcon(Icons.person_outline_rounded), findsOneWidget);

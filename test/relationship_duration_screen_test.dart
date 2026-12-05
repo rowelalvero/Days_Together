@@ -11,7 +11,7 @@
 // calendar_screen_test.dart use), so no Supabase client, SharedPreferences
 // read, or realtime subscription is involved.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -78,7 +78,7 @@ void main() {
     testWidgets('renders the hero counter header', (tester) async {
       await _pump(tester);
 
-      expect(find.text('TOGETHER FOR'), findsOneWidget);
+      expect(find.text('Together for'), findsOneWidget);
       expect(find.text('Days'), findsWidgets);
       expect(find.textContaining('Since '), findsOneWidget);
       expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
@@ -124,13 +124,13 @@ void main() {
 
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      expect(find.text('TOGETHER FOR'), findsOneWidget);
+      expect(find.text('Together for'), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
 
       expect(find.text('Open'), findsOneWidget);
-      expect(find.text('TOGETHER FOR'), findsNothing);
+      expect(find.text('Together for'), findsNothing);
     });
   });
 }

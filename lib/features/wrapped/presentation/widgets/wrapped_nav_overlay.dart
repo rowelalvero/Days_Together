@@ -1,8 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// Invisible overlay handling tap-left (previous) and tap-right (next)
-/// page navigation, plus a skip button at the top-right.
+/// page navigation, swipes, and a skip button at the top-right.
+///
+/// The tap zones cover the whole story and sit above the [PageView], so
+/// they must also handle swipes: hit-testing stops at them, and the
+/// PageView underneath never sees a drag ("Tap or swipe to begin" swiped
+/// nowhere until the 2026-11-30 device E2E run).
 ///
 /// The tap zones are a pointer shortcut only and are excluded from
 /// semantics: exposed, they were two unlabeled screen-sized "buttons" laid
@@ -22,6 +27,18 @@ class WrappedNavOverlay extends StatelessWidget {
     this.isLastPage = false,
   });
 
+  /// Minimum fling speed, in logical pixels per second, that turns a page.
+  static const double swipeVelocity = 250;
+
+  void _onSwipeEnd(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    if (velocity <= -swipeVelocity) {
+      onNext(); // finger moved right-to-left
+    } else if (velocity >= swipeVelocity) {
+      onPrevious();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -35,6 +52,7 @@ class WrappedNavOverlay extends StatelessWidget {
           child: ExcludeSemantics(
             child: GestureDetector(
               onTap: onPrevious,
+              onHorizontalDragEnd: _onSwipeEnd,
               behavior: HitTestBehavior.opaque,
               child: const SizedBox.expand(),
             ),
@@ -49,6 +67,7 @@ class WrappedNavOverlay extends StatelessWidget {
           child: ExcludeSemantics(
             child: GestureDetector(
               onTap: onNext,
+              onHorizontalDragEnd: _onSwipeEnd,
               behavior: HitTestBehavior.opaque,
               child: const SizedBox.expand(),
             ),

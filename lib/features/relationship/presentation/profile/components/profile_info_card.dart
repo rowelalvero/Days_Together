@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -10,6 +10,7 @@ import 'package:days_together/features/relationship/workspace_controller.dart';
 import 'package:days_together/features/relationship/workspace_state.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/shared/widgets/pressable_opacity.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 
 /// The "Foundation" / "Duration" / "Registry Details" bento sections on
 /// [RelationshipProfileScreen]. Extracted from its `_buildInfoCard` (plus
@@ -28,20 +29,11 @@ class ProfileInfoCard extends ConsumerWidget {
   final LoveStoryTheme theme;
 
   Future<void> _editDate(BuildContext context, WidgetRef ref) async {
-    final date = await showDatePicker(
+    final date = await showWheelDatePicker(
       context: context,
       initialDate: workspaceState.startDate ?? DateTime.now(),
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
-      builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: theme.accentColor,
-            brightness: theme.isDark ? Brightness.dark : Brightness.light,
-          ),
-        ),
-        child: child!,
-      ),
     );
     if (date != null) {
       await ref.read(workspaceControllerProvider.notifier).setStartDate(date);
@@ -49,18 +41,9 @@ class ProfileInfoCard extends ConsumerWidget {
   }
 
   Future<void> _editTime(BuildContext context, WidgetRef ref) async {
-    final time = await showTimePicker(
+    final time = await showWheelTimePicker(
       context: context,
       initialTime: workspaceState.startTime ?? TimeOfDay.now(),
-      builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: theme.accentColor,
-            brightness: theme.isDark ? Brightness.dark : Brightness.light,
-          ),
-        ),
-        child: child!,
-      ),
     );
     if (time != null) {
       await ref.read(workspaceControllerProvider.notifier).setStartTime(time);
@@ -171,7 +154,7 @@ class _BentoSection extends StatelessWidget {
             title.toUpperCase(),
             style: AppTypography.captionMono(
               fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               color: theme.accentTextColor,
             ).copyWith(letterSpacing: 1.5),
           ),
@@ -239,7 +222,7 @@ class _StatTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.captionMono(
                           fontSize: 11,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                           color: theme.secondaryTextColor,
                         ).copyWith(letterSpacing: 0.5),
                       ),
@@ -259,7 +242,7 @@ class _StatTile extends StatelessWidget {
                   value,
                   style: AppTypography.body(
                     fontSize: 15,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                   maxLines: 1,

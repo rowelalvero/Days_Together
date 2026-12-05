@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:days_together/features/love_studio/presentation/sheets/create_time_capsule_sheet.dart';
@@ -63,7 +63,7 @@ class TimeCapsuleScreen extends ConsumerWidget {
           builder: (ctx) => CreateTimeCapsuleSheet(theme: theme),
         ),
         backgroundColor: theme.accentColor,
-        child: const Icon(Icons.send_rounded, color: Colors.white),
+        child: Icon(Icons.send_rounded, color: theme.onAccentColor),
       ),
     );
   }

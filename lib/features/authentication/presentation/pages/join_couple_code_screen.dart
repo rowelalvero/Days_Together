@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -57,7 +57,7 @@ class _JoinCoupleCodeScreenState extends ConsumerState<JoinCoupleCodeScreen> {
                     'Enter the\nmagic code.',
                     style: AppTypography.cormorant(
                       fontSize: 36,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       color: theme.textColor,
                       height: 1.2,
                     ),
@@ -130,7 +130,7 @@ class _JoinCoupleCodeScreenState extends ConsumerState<JoinCoupleCodeScreen> {
                               'Link Connection Code',
                               style: AppTypography.button(
                                 fontSize: 18,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                     ),

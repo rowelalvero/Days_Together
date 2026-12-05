@@ -1,6 +1,6 @@
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:intl/intl.dart';
@@ -51,20 +51,20 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
       return GlassContainer(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
-        borderRadius: 24,
+        borderRadius: 16,
         child: Column(
           children: [
             Icon(
-              Icons.auto_awesome_motion_rounded,
-              color: theme.accentColor.withValues(alpha: 0.4),
-              size: 44,
+              Icons.photo_library_outlined,
+              color: theme.secondaryTextColor,
+              size: 24,
             ),
             const SizedBox(height: 16),
             Text(
               'No memories captured yet',
               style: AppTypography.bodyLarge(
                 fontSize: 14,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w500,
                 color: theme.textColor.withValues(alpha: 0.7),
               ),
             ),
@@ -74,7 +74,7 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
               textAlign: TextAlign.center,
               style: AppTypography.bodyMedium(
                 fontSize: 12,
-                color: theme.textColor.withValues(alpha: 0.38),
+                color: theme.secondaryTextColor,
               ),
             ),
           ],
@@ -167,11 +167,11 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
   Widget _buildImageCard(TimelineItemData item, LoveStoryTheme theme) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         color: theme.textColor.withValues(alpha: 0.05),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -253,7 +253,7 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
                     item.title,
                     style: AppTypography.body(
                       fontSize: 15,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w500,
                       color: Colors.white,
                     ),
                     maxLines: 1,
@@ -279,7 +279,7 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
   Widget _buildTextCard(TimelineItemData item, LoveStoryTheme theme) {
     return GlassContainer(
       padding: const EdgeInsets.all(16),
-      borderRadius: 24,
+      borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -292,7 +292,7 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
                   item.title,
                   style: AppTypography.body(
                     fontSize: 15,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w500,
                     color: theme.textColor,
                   ),
                   maxLines: 1,
@@ -303,8 +303,8 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white10,
-                  borderRadius: BorderRadius.circular(10),
+                  color: theme.textColor.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(item.mood, style: AppTypography.body(fontSize: 14)),
               ),
@@ -314,11 +314,11 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
           Expanded(
             child: Text(
               item.description,
-              style: AppTypography.heading(
-                fontSize: 12,
-                color: theme.textColor.withValues(alpha: 0.7),
+              style: AppTypography.spectral(
+                fontSize: 14,
+                color: theme.secondaryTextColor,
                 height: 1.4,
-              ).copyWith(fontStyle: FontStyle.italic),
+              ),
               maxLines: 4,
               overflow: TextOverflow.ellipsis,
             ),
@@ -331,7 +331,7 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
                 DateFormat('MMMM dd, yyyy').format(item.date),
                 style: AppTypography.caption(
                   fontSize: 11,
-                  color: theme.textColor.withValues(alpha: 0.38),
+                  color: theme.secondaryTextColor,
                 ),
               ),
               if (item.location != null && item.location!.isNotEmpty)
@@ -348,7 +348,7 @@ class _MemoryHighlightCarouselState extends State<MemoryHighlightCarousel> {
                       item.location!,
                       style: AppTypography.caption(
                         fontSize: 11,
-                        color: theme.textColor.withValues(alpha: 0.38),
+                        color: theme.secondaryTextColor,
                       ),
                     ),
                   ],
@@ -380,7 +380,7 @@ class OpenContainerWrapper extends StatelessWidget {
         button: true,
         child: InkWell(
           onTap: () => context.push(Routes.memory(item.id)),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(16),
           child: child,
         ),
       ),

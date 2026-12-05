@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -46,7 +46,7 @@ class LicenseConfigureDetailsCard extends StatelessWidget {
                   style: AppTypography.body(
                     fontSize: 14,
                     color: theme.textColor.withValues(alpha: 0.8),
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],

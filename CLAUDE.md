@@ -16,6 +16,7 @@ flutter run                        # run on connected device/emulator
 flutter test                       # run all tests
 flutter test test/some_test.dart   # run a single test file
 flutter test test/architecture_test.dart   # the architectural guardrails (see below)
+flutter test --exclude-tags a11y-sweep   # skip test/_a11y_sweep/ (copies of tests + a11y guideline checks; see dart_test.yaml)
 flutter analyze                    # static analysis (flutter_lints via analysis_options.yaml)
 dart format lib/ test/             # both are formatted; keep them that way
 supabase start && supabase db reset   # local Postgres with every migration applied
@@ -47,7 +48,7 @@ Never put a Supabase `service_role` key in the client. See [BUILD_AND_RUN.md](BU
 - [supabase/functions/](supabase/functions/) holds Edge Functions: `send-push-notification` (partner pushes) and `storage-cleanup` (service-role only; drains `storage_cleanup_queue` through the Storage API). Their pure helpers have Node tests: `node --test "supabase/functions/**/*.test.mjs"`.
 - Tables: `users`, `couples`, `couple_key_exchanges`, `timeline_items`, `bucket_list`, `calendar_events`, `moods`, `daily_questions`, `gift_reminders`, `love_notes`, `love_taps`, `license_details`, `topic_cards`, `topic_card_likes`, `time_capsules`, `user_fcm_tokens`, `user_notification_preferences`, plus the rate-limiting/bookkeeping tables `failed_pairing_attempts`, `pairing_attempt_failures`, `user_recovery_attempts`, `storage_cleanup_queue` (all service-role only).
 - Storage buckets: `avatars`, `timeline`, `love-notes` (see `StorageBuckets` in [lib/core/storage/storage_url_service.dart](lib/core/storage/storage_url_service.dart)).
-- RLS is the actual security boundary: every table's policies key off `couple_id` so only the two paired partners can read or write a couple's rows. When adding a feature/table, a migration with correct RLS is not optional.
+- RLS is the actual security boundary: every table's policies key off `couple_id` so only the two paired partners can read or write a couple's rows -- except `gift_reminders`, which are private to their creator (`created_by`; invariant S17). When adding a feature/table, a migration with correct RLS is not optional.
 - Supabase blocks direct SQL DML against the `storage` schema. Deleting stored objects is a Storage API operation (`supabase storage rm ss:///bucket/prefix -r --experimental --yes`), not something a migration can express.
 
 ## Architecture
@@ -67,10 +68,13 @@ lib/
 │   ├── storage/    # StorageUrlService, EncryptedStorageService, local persistence
 │   ├── security/   # KeyManagementService, PhotoEncryptionService (E2EE)
 │   ├── riverpod/   # SupabaseLifecycleNotifier
+│   ├── ui/         # material.dart / cupertino.dart -- the only SDK UI-library imports (see below)
 │   ├── notifications/, permissions/, activity/, constants/, errors/, models/, utils/
 ├── features/       # one directory per business feature (see lib/features/README.md)
 └── shared/         # cross-feature widgets (shared/widgets/) and data contracts (shared/models/)
 ```
+
+**Import Material via `package:days_together/core/ui/material.dart` (and Cupertino via `core/ui/cupertino.dart`), never `package:flutter/material.dart` / `cupertino.dart` directly.** Flutter 3.47 deprecated the latter for `package:material_ui`, a separate copy of Material that none of our dependencies use yet, so migrating would run two Material libraries side by side. [lib/core/ui/material.dart](lib/core/ui/material.dart) re-exports the SDK library (as `cupertino.dart` does Cupertino) -- the codebase's only suppressed deprecations; when go_router, riverpod and the other dependencies have moved, switch those exports to `material_ui` / `cupertino_ui`.
 
 ### Session and the lifecycle system
 
@@ -133,7 +137,7 @@ Photo uploads are end-to-end encrypted: X25519 key agreement + HKDF-SHA256 with 
 ### Native platform integration
 
 - [lib/core/notifications/notification_service.dart](lib/core/notifications/notification_service.dart) + Firebase Messaging handle push. FCM tokens sync to Supabase per-user; partner notifications go through the `send-push-notification` edge function. It resolves payloads to **routes**, never importing a screen.
-- Five themes (Midnight Glass, Azure Liquid, Rose Quartz, Neon Violet, Lovely Off-White) plus a user-defined Custom theme live in [lib/app/theme/theme_manager.dart](lib/app/theme/theme_manager.dart), served through `themeControllerProvider`.
+- Five themes (Midnight Ink, Harbor Blue, Rose Quartz, Violet Dusk, Keepsake Paper) plus a user-defined Custom theme live in [lib/app/theme/theme_manager.dart](lib/app/theme/theme_manager.dart), served through `themeControllerProvider`. Each preset is a flat, faintly tinted neutral ramp plus one accent; only Custom paints a real gradient. `GlassContainer` is the shared flat card surface (no blur), `AppTypography` normalizes weights (Instrument Sans for UI, Spectral for headlines and written content, JetBrains Mono for figures), and `DateStamp` ([lib/shared/widgets/date_stamp.dart](lib/shared/widgets/date_stamp.dart)) is the one signature detail, reserved for dates that are the content. `GlassContainer(sheet: true)` is the opaque surface for the root of a sheet or dialog (the card fill is translucent); open sheets with `showAppBottomSheet` and pick dates/times with `showWheelDatePicker` / `showWheelTimePicker` (all in `lib/shared/widgets/`). Other shared components: `AttachmentUpload`, `PhotoFolder`, `BloomMenu`, `SwipeToDelete`, `PullToRefresh`, `StatefulButton`, `InlineRangeSlider`, `ScrollReveal`, `ActionSwapButton`, `AppCheckbox` -- animated ones honor reduce motion.
 
 ## Testing notes
 

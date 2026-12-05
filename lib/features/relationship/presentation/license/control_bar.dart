@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -69,7 +69,7 @@ class ControlBar extends StatelessWidget {
         child: Icon(
           icon,
           color: isActive
-              ? Colors.white
+              ? theme.onAccentColor
               : theme.textColor.withValues(alpha: 0.6),
           size: 20,
         ),

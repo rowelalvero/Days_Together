@@ -8,11 +8,13 @@ import 'package:days_together/features/timeline/presentation/widgets/timeline_it
 import 'package:days_together/features/timeline/presentation/widgets/storybook_view.dart';
 import 'package:days_together/features/timeline/presentation/widgets/ruler_picker_scrubber.dart';
 import 'package:days_together/shared/widgets/paged_list_footer.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Consumer, Provider;
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/shared/widgets/pressable_opacity.dart';
+import 'package:days_together/shared/widgets/scroll_reveal.dart';
+import 'package:days_together/shared/widgets/pull_to_refresh.dart';
 
 /// The Story/Timeline tab's content, extracted from the shell's
 /// love_story_screen.dart (it composed four `timeline` widgets from inside a
@@ -152,9 +154,7 @@ class TimelineTabState extends ConsumerState<TimelineTab> {
           style: AppTypography.body(color: theme.textColor),
           decoration: InputDecoration(
             hintText: 'e.g. Our Love Story',
-            hintStyle: AppTypography.body(
-              color: theme.textColor.withValues(alpha: 0.3),
-            ),
+            hintStyle: AppTypography.body(color: theme.secondaryTextColor),
             enabledBorder: UnderlineInputBorder(
               borderSide: BorderSide(color: theme.accentColor),
             ),
@@ -259,121 +259,137 @@ class TimelineTabState extends ConsumerState<TimelineTab> {
                         );
                         return false; // Let it bubble up
                       },
-                      child: CustomScrollView(
-                        controller: _scrollController,
-                        physics: const BouncingScrollPhysics(),
-                        slivers: [
-                          SliverAppBar(
-                            expandedHeight: 140,
-                            floating: false,
-                            pinned: false,
-                            backgroundColor: Colors.transparent,
-                            elevation: 0,
-                            flexibleSpace: FlexibleSpaceBar(
-                              centerTitle: true,
-                              collapseMode: CollapseMode.parallax,
-                              title: MergeSemantics(
-                                child: Semantics(
-                                  button: true,
-                                  child: PressableOpacity(
-                                    onTap: () => _showEditTitleDialog(
-                                      context,
-                                      storyTitle,
-                                      theme,
-                                    ),
-                                    child: Text(
-                                      storyTitle,
-                                      style: AppTypography.display(
-                                        fontWeight: FontWeight.bold,
-                                        color: theme.textColor,
-                                        fontSize: 24,
+                      child: PullToRefresh(
+                        theme: theme,
+                        onRefresh: timelineController.syncInitialData,
+                        child: CustomScrollView(
+                          controller: _scrollController,
+                          // Always pullable (for refresh), even with few memories.
+                          physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics(),
+                          ),
+                          slivers: [
+                            SliverAppBar(
+                              expandedHeight: 140,
+                              floating: false,
+                              pinned: false,
+                              backgroundColor: Colors.transparent,
+                              elevation: 0,
+                              flexibleSpace: FlexibleSpaceBar(
+                                centerTitle: true,
+                                collapseMode: CollapseMode.parallax,
+                                title: MergeSemantics(
+                                  child: Semantics(
+                                    button: true,
+                                    child: PressableOpacity(
+                                      onTap: () => _showEditTitleDialog(
+                                        context,
+                                        storyTitle,
+                                        theme,
+                                      ),
+                                      child: Text(
+                                        storyTitle,
+                                        style: AppTypography.display(
+                                          fontWeight: FontWeight.w600,
+                                          color: theme.textColor,
+                                          fontSize: 24,
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                          if (items.isEmpty)
-                            SliverFillRemaining(
-                              hasScrollBody: false,
-                              // Nothing cached and the first page failed:
-                              // offer a retry, not "your story begins here".
-                              child: timelineState.paging.loadMoreFailed
-                                  ? PagedListFooter(
-                                      status: timelineState.paging,
-                                      onRetry: timelineController.retryLoad,
-                                      color: theme.textColor,
-                                    )
-                                  : TimelineEmptyState(theme: theme),
-                            )
-                          else
-                            SliverToBoxAdapter(
-                              child: Stack(
-                                children: [
-                                  Positioned.fill(
-                                    child: Align(
-                                      alignment: Alignment.center,
-                                      child: Container(
-                                        width: 2,
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            begin: Alignment.topCenter,
-                                            end: Alignment.bottomCenter,
-                                            colors: [
-                                              theme.textColor.withValues(
-                                                alpha: 0.0,
-                                              ),
-                                              theme.textColor.withValues(
-                                                alpha: 0.1,
-                                              ),
-                                              theme.textColor.withValues(
-                                                alpha: 0.1,
-                                              ),
-                                              theme.textColor.withValues(
-                                                alpha: 0.0,
-                                              ),
-                                            ],
+                            if (items.isEmpty)
+                              SliverFillRemaining(
+                                hasScrollBody: false,
+                                // Nothing cached and the first page failed:
+                                // offer a retry, not "your story begins here".
+                                child: timelineState.paging.loadMoreFailed
+                                    ? PagedListFooter(
+                                        status: timelineState.paging,
+                                        onRetry: timelineController.retryLoad,
+                                        color: theme.textColor,
+                                      )
+                                    : TimelineEmptyState(theme: theme),
+                              )
+                            else
+                              SliverToBoxAdapter(
+                                child: Stack(
+                                  children: [
+                                    Positioned.fill(
+                                      child: Align(
+                                        alignment: Alignment.center,
+                                        child: Container(
+                                          width: 2,
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topCenter,
+                                              end: Alignment.bottomCenter,
+                                              colors: [
+                                                theme.textColor.withValues(
+                                                  alpha: 0.0,
+                                                ),
+                                                theme.textColor.withValues(
+                                                  alpha: 0.1,
+                                                ),
+                                                theme.textColor.withValues(
+                                                  alpha: 0.1,
+                                                ),
+                                                theme.textColor.withValues(
+                                                  alpha: 0.0,
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  ListView.builder(
-                                    shrinkWrap: true,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemCount: items.length,
-                                    itemBuilder: (context, index) {
-                                      final item = items[index];
-                                      return TimelineItemWidget(
-                                        key: ValueKey(item.id),
-                                        item: item,
-                                        index: index,
-                                        isSelected: index == currentScrubIndex,
-                                      );
-                                    },
-                                  ),
-                                ],
+                                    ListView.builder(
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      itemCount: items.length,
+                                      itemBuilder: (context, index) {
+                                        final item = items[index];
+                                        return ScrollReveal(
+                                          key: ValueKey(item.id),
+                                          // Staggered, capped so a long
+                                          // timeline doesn't make later
+                                          // memories wait.
+                                          delay: Duration(
+                                            milliseconds: 40 * (index % 8),
+                                          ),
+                                          child: TimelineItemWidget(
+                                            item: item,
+                                            index: index,
+                                            isSelected:
+                                                index == currentScrubIndex,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          if (items.isNotEmpty)
-                            SliverToBoxAdapter(
-                              child: PagedListFooter(
-                                status: timelineState.paging,
-                                onRetry: timelineController.retryLoad,
-                                color: theme.textColor,
-                                // Only once paging actually happened.
-                                endLabel:
-                                    items.length > TimelineController.pageSize
-                                    ? "That's every memory 💕"
-                                    : null,
+                            if (items.isNotEmpty)
+                              SliverToBoxAdapter(
+                                child: PagedListFooter(
+                                  status: timelineState.paging,
+                                  onRetry: timelineController.retryLoad,
+                                  color: theme.textColor,
+                                  // Only once paging actually happened.
+                                  endLabel:
+                                      items.length > TimelineController.pageSize
+                                      ? "That's every memory"
+                                      : null,
+                                ),
                               ),
+                            const SliverToBoxAdapter(
+                              child: SizedBox(height: 220),
                             ),
-                          const SliverToBoxAdapter(
-                            child: SizedBox(height: 220),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
               if (items.isNotEmpty)
@@ -391,7 +407,7 @@ class TimelineTabState extends ConsumerState<TimelineTab> {
                             timelineController.toggleSortOrder();
                           },
                           backgroundColor: theme.accentColor,
-                          foregroundColor: Colors.white,
+                          foregroundColor: theme.onAccentColor,
                           tooltip: timelineState.isAscending
                               ? 'Sort: Oldest to Newest'
                               : 'Sort: Newest to Oldest',
@@ -433,10 +449,10 @@ class TimelineTabState extends ConsumerState<TimelineTab> {
                             }
                           },
                           backgroundColor: theme.accentColor,
-                          foregroundColor: Colors.white,
+                          foregroundColor: theme.onAccentColor,
                           child: Icon(
                             _isStorybookMode
-                                ? Icons.auto_awesome_motion_rounded
+                                ? Icons.photo_library_outlined
                                 : Icons.auto_stories_rounded,
                           ),
                         ),

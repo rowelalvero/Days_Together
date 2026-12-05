@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -299,7 +299,6 @@ class CoupleSession extends ChangeNotifier {
   String? _partnerAvatarPath;
   String? _coupleCode;
   bool _isPaired = false;
-  bool _isPremium = false;
   bool _isGeneratingCode = false;
   bool _isJoining = false;
   bool _isUnlinking = false;
@@ -364,7 +363,6 @@ class CoupleSession extends ChangeNotifier {
   /// The raw persisted flag, distinct from [isOnboardingComplete] which also
   /// requires a non-null [coupleId].
   bool get onboardingCompleted => _onboardingCompleted;
-  bool get isPremium => _isPremium;
   String get storyTitle => _storyTitle ?? 'Our Story';
   String? get coupleId => _coupleId;
   String? get userId => _userId;
@@ -494,7 +492,6 @@ class CoupleSession extends ChangeNotifier {
     _isCreator = prefs.getBool(PrefsKeys.isCreator) ?? false;
     _onboardingCompleted =
         prefs.getBool(PrefsKeys.onboardingCompleted) ?? false;
-    _isPremium = prefs.getBool(PrefsKeys.isPremium) ?? false;
     _storyTitle = prefs.getString(PrefsKeys.storyTitle);
 
     final yourJoinDateStr = prefs.getString(PrefsKeys.yourJoinDate);
@@ -704,7 +701,6 @@ class CoupleSession extends ChangeNotifier {
     _isPaired = false;
     _isCreator = false;
     _onboardingCompleted = false;
-    _isPremium = false;
     _showPartnerDeletedNotice = false;
     _partnerKeyChanged = false;
     _storyTitle = null;
@@ -981,7 +977,6 @@ class CoupleSession extends ChangeNotifier {
     if (hour != null && minute != null) {
       _startTime = TimeOfDay(hour: hour, minute: minute);
     }
-    _isPremium = coupleData['is_premium'] as bool? ?? false;
 
     // Mirror the server, including its absence: the column is cleared once
     // a code is used, and an unlink leaves it NULL for good (re-entry is by
@@ -1033,7 +1028,6 @@ class CoupleSession extends ChangeNotifier {
       await prefs.setInt(PrefsKeys.relationshipStartHour, _startTime!.hour);
       await prefs.setInt(PrefsKeys.relationshipStartMinute, _startTime!.minute);
     }
-    await prefs.setBool(PrefsKeys.isPremium, _isPremium);
     if (_coupleCode != null) {
       await prefs.setString(PrefsKeys.coupleCode, _coupleCode!);
     } else {
@@ -1340,7 +1334,7 @@ class CoupleSession extends ChangeNotifier {
 
     await RecentActivityService.instance.logActivity(
       activityType: 'updated',
-      title: 'Anniversary changed 💕',
+      title: 'Anniversary changed',
       description: 'Anniversary changed to ${date.toString().substring(0, 10)}',
       icon: '💕',
       referenceId: 'anniversary_date',
@@ -1526,7 +1520,7 @@ class CoupleSession extends ChangeNotifier {
 
     await RecentActivityService.instance.logActivity(
       activityType: 'updated',
-      title: 'Profile photo updated 💕',
+      title: 'Profile photo updated',
       description: 'Updated profile avatar photo',
       icon: '📸',
       referenceId: 'relationship_profile_avatar',
@@ -1767,17 +1761,6 @@ class CoupleSession extends ChangeNotifier {
     }
   }
 
-  Future<void> setPremium(bool value) async {
-    _isPremium = value;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(PrefsKeys.isPremium, _isPremium);
-    // Deliberately no server write: couples.is_premium is server-controlled.
-    // protect_premium_status always reverted a client's write, and since
-    // 20261003010300_couples_mutation_boundary.sql clients hold no UPDATE
-    // privilege on that column at all.
-    notifyListeners();
-  }
-
   Future<bool> recoverRelationship(String code) async {
     if (_isJoining) return false;
     _isJoining = true;
@@ -1874,7 +1857,6 @@ class CoupleSession extends ChangeNotifier {
       _startTime = null;
       _storyTitle = null;
       _isCreator = false;
-      _isPremium = false;
       _cancelActiveSubscriptions();
       _presence.disconnect();
 

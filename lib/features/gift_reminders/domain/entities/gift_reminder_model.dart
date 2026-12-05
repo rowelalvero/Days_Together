@@ -20,24 +20,39 @@ class GiftReminder {
   }) : id = id ?? const Uuid().v4(),
        createdAt = createdAt ?? DateTime.now();
 
-  /// Returns the next occurrence of this reminder date.
-  DateTime get nextOccurrence {
-    final now = DateTime.now();
-    var next = DateTime(now.year, date.month, date.day, date.hour, date.minute);
-    if (next.isBefore(now)) {
-      next = DateTime(
-        now.year + 1,
-        date.month,
-        date.day,
-        date.hour,
-        date.minute,
-      );
+  /// The next occurrence of this reminder's day -- today counts as today
+  /// (it used to compare with the time of day, so a reminder for today at
+  /// 00:00 had already "passed" and jumped to next year). A 29 February
+  /// falls on the 28th in a non-leap year.
+  DateTime get nextOccurrence => nextOccurrenceFrom(DateTime.now());
+
+  /// [nextOccurrence] as seen from [now].
+  DateTime nextOccurrenceFrom(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    DateTime onYear(int year) {
+      final leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+      final day = date.month == 2 && date.day == 29 && !leap ? 28 : date.day;
+      return DateTime(year, date.month, day, date.hour, date.minute);
     }
-    return next;
+
+    final thisYear = onYear(now.year);
+    final thisYearDay = DateTime(thisYear.year, thisYear.month, thisYear.day);
+    return thisYearDay.isBefore(today) ? onYear(now.year + 1) : thisYear;
   }
 
-  /// Days until the next occurrence.
-  int get daysUntil => nextOccurrence.difference(DateTime.now()).inDays;
+  /// Whole calendar days until the next occurrence; 0 means today.
+  int get daysUntil => daysUntilFrom(DateTime.now());
+
+  /// [daysUntil] as seen from [now].
+  int daysUntilFrom(DateTime now) {
+    final next = nextOccurrenceFrom(now);
+    // UTC dates, so a daylight-saving change can't shorten a day.
+    return DateTime.utc(
+      next.year,
+      next.month,
+      next.day,
+    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+  }
 
   GiftReminder copyWith({
     String? id,

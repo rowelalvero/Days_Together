@@ -1,3 +1,6 @@
+@Tags(['a11y-sweep'])
+library;
+
 // Widget tests for SettingsTab, written before extracting its ~7 _buildX
 // methods (and its inline logout confirmation dialog) into real widget
 // classes -- these pin the tab's current rendered behavior so the
@@ -13,15 +16,17 @@
 // available, so this suite opens the confirmation dialog and dismisses it
 // via "Keep Logged In" rather than completing a real logout.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
 import 'package:flutter_test/flutter_test.dart' as ft show testWidgets;
 import 'dart:async' show Completer, runZonedGuarded;
 import 'dart:convert' show jsonEncode;
 import 'dart:io' show File, FileMode;
-import 'package:shared_preferences/shared_preferences.dart' show SharedPreferences;
-import 'package:days_together/shared/models/app_settings.dart' show AppSettings, ThemeType;
+import 'package:shared_preferences/shared_preferences.dart'
+    show SharedPreferences;
+import 'package:days_together/shared/models/app_settings.dart'
+    show AppSettings, ThemeType;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:days_together/app/shell/tabs/settings_tab.dart';
@@ -108,8 +113,8 @@ void main() {
       expect(find.text('Settings'), findsOneWidget);
       expect(find.text('Alex'), findsOneWidget);
       expect(find.text('Sam'), findsOneWidget);
-      expect(find.text('EXPERIENCE'), findsOneWidget);
-      expect(find.text('CONNECTION'), findsOneWidget);
+      expect(find.text('Experience'), findsOneWidget);
+      expect(find.text('Connection'), findsOneWidget);
     });
 
     testWidgets('shows "Waiting..." for the partner avatar when unpaired', (
@@ -117,7 +122,7 @@ void main() {
     ) async {
       await _pump(tester);
 
-      expect(find.text('Waiting...'), findsOneWidget);
+      expect(find.text('Waiting…'), findsOneWidget);
     });
 
     testWidgets(
@@ -157,40 +162,17 @@ void main() {
       );
     });
 
-    testWidgets('toggling Premium Studio writes through to CoupleSession', (
-      tester,
-    ) async {
-      // WorkspaceController.setPremium delegates straight to
-      // CoupleSession.setPremium (see workspace_controller.dart) -- the
-      // Riverpod state this screen watches only updates via main.dart's
-      // _WorkspaceControllerBridge, which isn't wired up in this isolated
-      // widget test, so the rendered Switch itself won't flip here. Assert
-      // the write against the CoupleSession instance directly instead.
+    testWidgets('has no Premium switch', (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+      await _pump(tester);
 
-      final session = CoupleSession();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            coupleSessionProvider.overrideWithValue(session),
-            workspaceControllerProvider.overrideWith(
-              () => _SeededWorkspace(const WorkspaceState(isPremium: false)),
-            ),
-          ],
-          child: const MaterialApp(home: Scaffold(body: SettingsTab())),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(session.isPremium, isFalse);
-
-      await tester.tap(find.byType(Switch));
-      await tester.pumpAndSettle();
-
-      expect(session.isPremium, isTrue);
+      expect(find.text('Relationship Profile'), findsOneWidget);
+      expect(find.text('Log Out'), findsWidgets);
+      expect(find.byType(Switch), findsNothing);
+      expect(find.textContaining('Premium'), findsNothing);
     });
 
     testWidgets(
@@ -218,7 +200,10 @@ void main() {
 }
 
 // ---- a11y sweep harness (generated) ----
-const _sweepTheme = String.fromEnvironment('SWEEP_THEME', defaultValue: 'offWhite');
+const _sweepTheme = String.fromEnvironment(
+  'SWEEP_THEME',
+  defaultValue: 'offWhite',
+);
 const _sweepFile = 'settings_tab_test.dart';
 
 void testWidgets(
@@ -231,53 +216,66 @@ void testWidgets(
   dynamic tags,
   int? retry,
 }) {
-  ft.testWidgets(description, (tester) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      'app_settings',
-      jsonEncode(
-        AppSettings(currentTheme: ThemeType.values.byName(_sweepTheme)).toJson(),
-      ),
-    );
-    await callback(tester);
-    final done = Completer<void>();
-    runZonedGuarded(() async {
-      try {
-        await _evaluate(tester, description);
-      } finally {
-        done.complete();
-      }
-    }, (e, _) {
-      // google_fonts can't download in tests; its failed loads surface
-      // during the contrast check's real-async rendering. Anything else is
-      // a genuine failure.
-      if (!'$e'.contains('Failed to load font')) throw e;
-    });
-    await done.future;
-  }, skip: skip, timeout: timeout, semanticsEnabled: semanticsEnabled, variant: variant, tags: tags);
+  ft.testWidgets(
+    description,
+    (tester) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'app_settings',
+        jsonEncode(
+          AppSettings(
+            currentTheme: ThemeType.values.byName(_sweepTheme),
+          ).toJson(),
+        ),
+      );
+      await callback(tester);
+      final done = Completer<void>();
+      runZonedGuarded(
+        () async {
+          try {
+            await _evaluate(tester, description);
+          } finally {
+            done.complete();
+          }
+        },
+        (e, _) {
+          // google_fonts can't download in tests; its failed loads surface
+          // during the contrast check's real-async rendering. Anything else is
+          // a genuine failure.
+          if (!'$e'.contains('Failed to load font')) throw e;
+        },
+      );
+      await done.future;
+    },
+    skip: skip,
+    timeout: timeout,
+    semanticsEnabled: semanticsEnabled,
+    variant: variant,
+    tags: tags,
+  );
 }
 
 Future<void> _evaluate(WidgetTester tester, String description) async {
-    final handle = tester.ensureSemantics();
-    await tester.pump();
-    for (final g in <String, AccessibilityGuideline>{
-      'tap-android': androidTapTargetGuideline,
-      'tap-ios': iOSTapTargetGuideline,
-      'labeled': labeledTapTargetGuideline,
-      'contrast': textContrastGuideline,
-    }.entries) {
-      Evaluation result;
-      try {
-        result = await g.value.evaluate(tester);
-      } catch (e) {
-        result = Evaluation.fail('evaluate threw: $e');
-      }
-      if (!result.passed) {
-        File('build/a11y_sweep.txt').writeAsStringSync(
-          '${[_sweepTheme, _sweepFile, description, g.key, (result.reason ?? '').replaceAll('\n', ' | ')].join('\t')}\n',
-          mode: FileMode.append,
-        );
-      }
+  final handle = tester.ensureSemantics();
+  await tester.pump();
+  for (final g in <String, AccessibilityGuideline>{
+    'tap-android': androidTapTargetGuideline,
+    'tap-ios': iOSTapTargetGuideline,
+    'labeled': labeledTapTargetGuideline,
+    'contrast': textContrastGuideline,
+  }.entries) {
+    Evaluation result;
+    try {
+      result = await g.value.evaluate(tester);
+    } catch (e) {
+      result = Evaluation.fail('evaluate threw: $e');
     }
-    handle.dispose();
+    if (!result.passed) {
+      File('build/a11y_sweep.txt').writeAsStringSync(
+        '${[_sweepTheme, _sweepFile, description, g.key, (result.reason ?? '').replaceAll('\n', ' | ')].join('\t')}\n',
+        mode: FileMode.append,
+      );
+    }
+  }
+  handle.dispose();
 }

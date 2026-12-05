@@ -8,7 +8,7 @@
 // fixed state, so no Supabase client or realtime subscription is involved --
 // the same technique calendar_screen_test.dart uses.
 
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -99,7 +99,7 @@ void main() {
 
       expect(find.text('Relationship Profile'), findsOneWidget);
       expect(find.text('Alex & Sam'), findsOneWidget);
-      expect(find.text('CONNECTED & IN LOVE'), findsOneWidget);
+      expect(find.text('Connected & in love'), findsOneWidget);
       expect(find.text('Unlink Relationship'), findsOneWidget);
     });
 
@@ -121,7 +121,7 @@ void main() {
           find.text('Waiting for your partner to connect...'),
           findsOneWidget,
         );
-        expect(find.text('PROVIDE YOUR CODE'), findsOneWidget);
+        expect(find.text('Provide your code'), findsOneWidget);
         expect(find.text('ABC123'), findsOneWidget);
         expect(find.text('Unlink Relationship'), findsNothing);
       },
@@ -143,7 +143,7 @@ void main() {
           workspace: const WorkspaceState(),
         );
 
-        expect(find.text('PROVIDE YOUR CODE'), findsOneWidget);
+        expect(find.text('Provide your code'), findsOneWidget);
         expect(
           find.textContaining('Regenerate Recovery Code" below'),
           findsOneWidget,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:intl/intl.dart';
 import 'package:days_together/features/relationship/data/relationship_milestones.dart';
 import 'package:days_together/core/utils/date_helper.dart';
@@ -62,7 +62,7 @@ class MilestonesAchievedTimeline extends StatelessWidget {
               'Milestones Achieved',
               style: AppTypography.title(
                 fontSize: 16,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: theme.textColor,
               ),
             ),
@@ -99,10 +99,10 @@ class MilestonesAchievedTimeline extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Icon(
                             Icons.check,
-                            color: Colors.white,
+                            color: theme.onAccentColor,
                             size: 8,
                           ),
                         ),
@@ -168,7 +168,7 @@ class MilestonesAchievedTimeline extends StatelessWidget {
                                     : '${item.targetDays}d',
                                 style: AppTypography.captionMono(
                                   fontSize: 11,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w600,
                                   color: theme.secondaryTextColor,
                                 ),
                               ),

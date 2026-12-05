@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 /// Free-drawn signature painters for the relationship license's
 /// signature-capture dialog (`SignaturePainter`) and its scaled-down

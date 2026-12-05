@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/features/relationship/presentation/license/painters/signature_painter.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -52,7 +52,7 @@ class _SignatureDrawingDialogState extends State<SignatureDrawingDialog> {
           widget.title,
 
           style: AppTypography.heading(
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w600,
             color: widget.theme.textColor,
           ),
         ),
@@ -80,8 +80,8 @@ class _SignatureDrawingDialogState extends State<SignatureDrawingDialog> {
               'Clear',
 
               style: AppTypography.body(
-                color: Colors.redAccent,
-                fontWeight: FontWeight.bold,
+                color: widget.theme.errorTextColor,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -174,7 +174,7 @@ class _SignatureDrawingDialogState extends State<SignatureDrawingDialog> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: widget.theme.accentColor,
 
-                    foregroundColor: Colors.white,
+                    foregroundColor: widget.theme.onAccentColor,
 
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -185,7 +185,7 @@ class _SignatureDrawingDialogState extends State<SignatureDrawingDialog> {
                     'Save Signature',
 
                     style: AppTypography.body(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       fontSize: 16,
                     ),
                   ),

@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:days_together/core/ui/material.dart' show TimeOfDay;
 
 import 'package:days_together/core/session/couple_session.dart'
     show RelationshipStatus;
 
-/// The 7 workspace fields `WorkspaceController` mirrors from `CoupleSession`
+/// The 6 workspace fields `WorkspaceController` mirrors from `CoupleSession`
 /// (Phase 6b-1 of the architecture migration, unit 3). See
 /// `workspace_controller.dart`'s doc comment for the delegation design.
 ///
@@ -16,7 +16,6 @@ class WorkspaceState {
   final String storyTitle;
   final DateTime? startDate;
   final TimeOfDay? startTime;
-  final bool isPremium;
   final RelationshipStatus status;
   final String? recoveryCode;
 
@@ -25,7 +24,6 @@ class WorkspaceState {
     this.storyTitle = 'Our Story',
     this.startDate,
     this.startTime,
-    this.isPremium = false,
     this.status = RelationshipStatus.disconnected,
     this.recoveryCode,
   });
@@ -38,7 +36,6 @@ class WorkspaceState {
         other.storyTitle == storyTitle &&
         other.startDate == startDate &&
         other.startTime == startTime &&
-        other.isPremium == isPremium &&
         other.status == status &&
         other.recoveryCode == recoveryCode;
   }
@@ -49,7 +46,6 @@ class WorkspaceState {
     storyTitle,
     startDate,
     startTime,
-    isPremium,
     status,
     recoveryCode,
   );

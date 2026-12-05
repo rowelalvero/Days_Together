@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/features/calendar/calendar_controller.dart';
@@ -137,7 +137,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         tooltip: 'Add event',
         onPressed: () => _showEventSheet(context),
         backgroundColor: theme.accentColor,
-        child: const Icon(Icons.add_rounded, color: Colors.white),
+        child: Icon(Icons.add_rounded, color: theme.onAccentColor),
       ),
     );
   }

@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/love_studio/time_capsule_controller.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 
 /// The bottom sheet for sealing a new time capsule -- a message and an
 /// unlock date. Extracted from [TimeCapsuleScreen]'s
@@ -38,24 +39,12 @@ class _CreateTimeCapsuleSheetState
   }
 
   Future<void> _pickDate(BuildContext context) async {
-    final theme = widget.theme;
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showWheelDatePicker(
       context: context,
       initialDate: now.add(const Duration(days: 7)),
       firstDate: now.add(const Duration(days: 1)),
       lastDate: DateTime(now.year + 50),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: theme.accentColor,
-              brightness: theme.isDark ? Brightness.dark : Brightness.light,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() => _selectedDate = picked);
@@ -70,12 +59,9 @@ class _CreateTimeCapsuleSheetState
         .read(timeCapsuleControllerProvider.notifier)
         .createCapsule(_messageController.text.trim(), _selectedDate!);
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('🔒 Time Capsule sealed and locked away!'),
-        backgroundColor: Colors.pinkAccent,
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Time capsule sealed')));
   }
 
   @override
@@ -90,8 +76,8 @@ class _CreateTimeCapsuleSheetState
         decoration: BoxDecoration(
           color: theme.primaryColor,
           borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(32),
-            topRight: Radius.circular(32),
+            topLeft: Radius.circular(20),
+            topRight: Radius.circular(20),
           ),
           border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
         ),
@@ -104,10 +90,10 @@ class _CreateTimeCapsuleSheetState
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '✉️ Create Time Capsule',
+                  'Create Time Capsule',
                   style: AppTypography.title(
                     fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                 ),
@@ -129,9 +115,7 @@ class _CreateTimeCapsuleSheetState
               decoration: InputDecoration(
                 hintText:
                     'Write a letter, share a secret, or send a message to your future selves...\n\n"Dear future us..."',
-                hintStyle: AppTypography.body(
-                  color: theme.textColor.withValues(alpha: 0.3),
-                ),
+                hintStyle: AppTypography.body(color: theme.secondaryTextColor),
                 filled: true,
                 fillColor: theme.textColor.withValues(alpha: 0.05),
                 border: OutlineInputBorder(
@@ -198,7 +182,7 @@ class _CreateTimeCapsuleSheetState
                 onPressed: _seal,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.accentColor,
-                  foregroundColor: Colors.white,
+                  foregroundColor: theme.onAccentColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
@@ -206,7 +190,7 @@ class _CreateTimeCapsuleSheetState
                 child: Text(
                   'Seal Time Capsule',
                   style: AppTypography.button(
-                    color: Colors.white,
+                    color: theme.onAccentColor,
                     fontSize: 14,
                   ),
                 ),

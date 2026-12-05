@@ -6,7 +6,7 @@ import 'package:days_together/features/timeline/presentation/widgets/memory_desc
 import 'package:days_together/features/timeline/presentation/widgets/memory_detail_header.dart';
 import 'package:days_together/features/timeline/presentation/widgets/memory_detail_sliver_app_bar.dart';
 import 'package:days_together/features/timeline/presentation/widgets/memory_notes_section.dart';
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The full-screen view of one timeline memory: hero image, title/date/

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -26,38 +26,32 @@ class SettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassContainer(
-      borderRadius: 20,
-      opacity: 0.03,
+      borderRadius: 16,
       // Its own Material: the decoration above would otherwise hide the
       // ripple (no tap feedback), which Flutter now also asserts on.
       child: Material(
         type: MaterialType.transparency,
         child: ListTile(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
           ),
           onTap: onTap,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 20,
-            vertical: 4,
-          ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+          horizontalTitleGap: 12,
           leading: Container(
-            padding: const EdgeInsets.all(8),
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: theme.textColor.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(12),
+              color: theme.textColor.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(
-              icon,
-              color: theme.textColor.withValues(alpha: 0.7),
-              size: 20,
-            ),
+            child: Icon(icon, color: theme.secondaryTextColor, size: 18),
           ),
           title: Text(
             title,
             style: AppTypography.body(
               color: theme.textColor,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
               fontSize: 15,
             ),
           ),
@@ -70,8 +64,8 @@ class SettingsTile extends StatelessWidget {
           ),
           trailing: Icon(
             Icons.chevron_right_rounded,
-            color: theme.textColor.withValues(alpha: 0.24),
-            size: 20,
+            color: theme.secondaryTextColor,
+            size: 18,
           ),
         ),
       ),

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
+import 'package:days_together/features/wrapped/presentation/widgets/wrapped_glyph.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 
@@ -15,7 +16,11 @@ class WrappedMoodEmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('😊', style: TextStyle(fontSize: 56)),
+            Icon(
+              Icons.sentiment_satisfied_outlined,
+              size: 40,
+              color: WrappedInk.accent,
+            ),
             const SizedBox(height: 24),
             Text(
               'Mood Journey',
@@ -49,7 +54,7 @@ class WrappedMoodEmptyState extends StatelessWidget {
                     'Use the Love Meter feature to log your daily\nmoods next year — and watch this page\ncome alive with your emotional journey.',
                     style: AppTypography.body(
                       fontSize: 14,
-                      color: Colors.white.withValues(alpha: 0.55),
+                      color: Colors.white.withValues(alpha: 0.6),
                       height: 1.6,
                     ),
                     textAlign: TextAlign.center,

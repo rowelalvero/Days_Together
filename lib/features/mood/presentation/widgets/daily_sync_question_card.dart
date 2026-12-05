@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -34,7 +34,7 @@ class DailySyncQuestionCard extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: theme.textColor.withValues(alpha: 0.1)),
       ),
       child: Column(
@@ -59,7 +59,7 @@ class DailySyncQuestionCard extends StatelessWidget {
                 'Daily Connection Prompt',
                 style: AppTypography.body(
                   fontSize: 18,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: theme.textColor,
                 ),
               ),
@@ -82,9 +82,7 @@ class DailySyncQuestionCard extends StatelessWidget {
               maxLines: 2,
               decoration: InputDecoration(
                 hintText: 'Write your response here...',
-                hintStyle: AppTypography.body(
-                  color: theme.textColor.withValues(alpha: 0.3),
-                ),
+                hintStyle: AppTypography.body(color: theme.secondaryTextColor),
                 filled: true,
                 fillColor: theme.textColor.withValues(alpha: 0.05),
                 border: OutlineInputBorder(
@@ -107,7 +105,7 @@ class DailySyncQuestionCard extends StatelessWidget {
                 onPressed: onSubmitAnswer,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.accentColor,
-                  foregroundColor: Colors.white,
+                  foregroundColor: theme.onAccentColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -115,8 +113,8 @@ class DailySyncQuestionCard extends StatelessWidget {
                 child: Text(
                   'Share Response',
                   style: AppTypography.button(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    color: theme.onAccentColor,
                   ),
                 ),
               ),
@@ -140,7 +138,7 @@ class DailySyncQuestionCard extends StatelessWidget {
                     style: AppTypography.caption(
                       color: theme.secondaryTextColor,
                       fontSize: 12,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -179,7 +177,7 @@ class DailySyncQuestionCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      '⏳ Waiting for partner to reply...',
+                      'Waiting for your partner to answer…',
                       style: AppTypography.body(
                         color: theme.secondaryTextColor,
                         fontSize: 13,
@@ -203,11 +201,11 @@ class DailySyncQuestionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Partner\'s Answer:',
+                      'Partner\'s answer',
                       style: AppTypography.caption(
-                        color: Colors.pinkAccent,
+                        color: theme.accentTextColor,
                         fontSize: 12,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 6),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 
@@ -31,9 +31,9 @@ class WrappedFavoriteBucketItemCard extends StatelessWidget {
               '⭐ First dream of the year',
               style: AppTypography.caption(
                 fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.4),
+                color: Colors.white.withValues(alpha: 0.6),
                 fontWeight: FontWeight.w600,
-              ).copyWith(letterSpacing: 0.5),
+              ),
             ),
             const SizedBox(height: 6),
             Text(

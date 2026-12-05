@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
@@ -32,12 +32,14 @@ class GiftRemindersAppBar extends StatelessWidget {
                   'Gift Reminders',
                   style: AppTypography.cormorant(
                     fontSize: 28,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.textColor,
                   ),
                 ),
+                // Gift reminders are private to their creator (RLS, S17);
+                // say so, since every other feature here is shared.
                 Text(
-                  'Never forget a date. Prepare special surprises.',
+                  'Private to you. Your partner never sees these.',
                   style: AppTypography.spectral(
                     fontSize: 12,
                     color: theme.textColor.withValues(alpha: 0.7),

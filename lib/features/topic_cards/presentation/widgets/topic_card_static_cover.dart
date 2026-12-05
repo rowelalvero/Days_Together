@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:days_together/core/ui/material.dart';
 
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/topic_cards/domain/entities/topic_card_model.dart';
@@ -29,7 +29,7 @@ class TopicCardStaticCover extends StatelessWidget {
       height: 400,
       decoration: BoxDecoration(
         color: theme.textColor.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: theme.textColor.withValues(alpha: 0.1),
           width: 1.5,
