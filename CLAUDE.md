@@ -141,7 +141,7 @@ Photo uploads are end-to-end encrypted: X25519 key agreement + HKDF-SHA256 with 
 
 ### Crash reporting
 
-Uncaught errors go to Firebase Crashlytics through `CrashReporter` ([lib/core/errors/crash_reporter.dart](lib/core/errors/crash_reporter.dart)); `main.dart`'s `FlutterError.onError` and `PlatformDispatcher.onError` feed it. Every report is scrubbed by `scrubReportText` (emails, tokens, URL query values, ids), sent as its type plus that text, never the original object, and carries no user identifier -- keep it that way: never call `setUserIdentifier` or add custom keys with user data. Report an unexpected failure you catch with `CrashReporter.instance.recordError(e, st, reason: '<where, no user data>')`; expected conditions (offline, timeouts) stay `debugPrint`. Debug builds send nothing.
+Uncaught errors go to Firebase Crashlytics through `CrashReporter` ([lib/core/errors/crash_reporter.dart](lib/core/errors/crash_reporter.dart)); `main.dart`'s `FlutterError.onError` and `PlatformDispatcher.onError` feed it. Every report is scrubbed by `scrubReportText` (emails, tokens, URL query values, ids), sent as its type plus that text, never the original object, and carries no user identifier -- keep it that way: never call `setUserIdentifier` or add custom keys with user data. Report an unexpected failure you catch with `CrashReporter.instance.recordError(e, st, reason: '<where, no user data>')`; expected conditions (offline, timeouts) stay `debugPrint`. Debug builds send nothing. Log only with `debugPrint`: `main()` makes it silent in release builds (`silenceDebugPrintInRelease`, audit F-17), so never log with a bare print call or `dart:developer`.
 
 ### Privacy policy
 

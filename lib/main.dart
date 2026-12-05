@@ -32,10 +32,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:days_together/app/config/app_config.dart';
 import 'package:days_together/core/errors/crash_reporter.dart';
+import 'package:days_together/core/errors/release_logging.dart';
 import 'package:days_together/core/notifications/notification_service.dart';
 
 @pragma('vm:entry-point')
 void main() {
+  // Before anything can log: release builds write nothing to the device
+  // log (audit F-17). Errors still reach CrashReporter below.
+  silenceDebugPrintInRelease();
   WidgetsFlutterBinding.ensureInitialized();
 
   // Errors Flutter catches (build, layout, paint, gestures): shown in the

@@ -272,6 +272,10 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Severity:** 🔵 Minor · **Status:** CONFIRMED (STATIC)
 - **Evidence:** `debugPrint` is not stripped in release builds. No token, key or message content was found being logged; errors can include server messages.
 - **Fix:** route through a logger that is silent in release and forwards to crash reporting (F-12).
+- **Status (2026-12-06): fixed in the app.**
+  - `main()` first calls `silenceDebugPrintInRelease()` (`lib/core/errors/release_logging.dart`), which makes `debugPrint` a no-op in release builds. All 225 log calls go through it, so nothing reaches the device log. Debug and profile builds log as before.
+  - Errors still reach Crashlytics, scrubbed, through `CrashReporter` (F-12). Log lines are deliberately not forwarded as breadcrumbs, so a report carries only the error.
+  - **Verified.** `test/release_logging_test.dart` (4) checks that release is silent, that `main()` silences first, and that `lib/` has no bare print call or `dart:developer` import.
 
 ### F-18 — Deployment is manual and CI does not cover release
 - **Severity:** 🟡 Moderate · **Status:** CONFIRMED
