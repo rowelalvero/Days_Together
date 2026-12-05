@@ -221,6 +221,14 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Severity:** 🟡 Moderate · **Status:** STATIC
 - **Evidence:** `created_at` comes from the client (`love_chat_controller.dart:431`) and drives the order and the paging cursor. The earlier E2E run saw "JWT issued at future" from emulator clock skew.
 - **Fix:** let the column default `now()` decide, or override it in a trigger.
+- **Status (2026-12-06): fixed and live in production.** Migration `20261206130000` is applied and recorded, and the production schema fingerprint matches the repo in all ten categories.
+  - **Trigger.** `stamp_love_note_time` sets `love_notes.created_at` to the server's `now()` on every insert, whatever the client sends (older builds still send their own), and keeps it unchanged on update. That covers chat and note-its.
+  - **Outbox retries.** A retry is an upsert of the same id, so a retried message keeps the time it first reached the server.
+  - **App.** The chat no longer sends `created_at`; it takes the stored time from the write's response and re-sorts, so the bubble and the order follow the server.
+  - **Tests.**
+    - pgTAP `019_love_note_server_time.sql` (6): clocks ahead and behind are replaced, updates and upserts can't move the time.
+    - `chat_outbox_test.dart`: the server's time decides the order, even for a message written earlier that arrived later.
+    - The live paging e2e now seeds by real server times, and checks that a claimed 2023 time is ignored.
 
 ### F-14 — Decryption silently falls back to plaintext
 - **Severity:** 🔵 Minor · **Status:** CONFIRMED (STATIC)

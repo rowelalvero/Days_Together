@@ -54,12 +54,23 @@ class _FakeServerChat extends LoveChatController {
     return all.take(limit).toList();
   }
 
+  /// What the server's clock says (audit F-13): it, not the phone, sets
+  /// created_at, and a repeat keeps the first.
+  DateTime serverNow = DateTime.utc(2026, 12, 6, 12);
+
   @override
-  Future<void> sendRow(Map<String, dynamic> row) async {
+  Future<Map<String, dynamic>> sendRow(Map<String, dynamic> row) async {
     await Future<void>.delayed(const Duration(milliseconds: 5));
     if (!online) throw Exception('offline');
     writes++;
-    rows[row['id'] as String] = row; // an upsert: repeats change nothing
+    final id = row['id'] as String;
+    final stored = {
+      ...row,
+      'created_at': rows[id]?['created_at'] ?? serverNow.toIso8601String(),
+    };
+    serverNow = serverNow.add(const Duration(seconds: 1));
+    rows[id] = stored; // an upsert: repeats change nothing
+    return stored;
   }
 
   @override
@@ -327,5 +338,34 @@ void main() {
       expect(find.text('Sending…'), findsNothing);
       expect(find.textContaining('Not sent'), findsNothing);
     });
+  });
+
+  test("a sent message takes the server's time, not the phone's", () async {
+    await start();
+    // This phone's clock is a day ahead.
+    await server.sendMessage('clock is wrong', 'Me');
+    expect(
+      mine('clock is wrong').createdAt.toUtc(),
+      DateTime.utc(2026, 12, 6, 12),
+    );
+    expect(server.rows.values.single.containsKey('created_at'), isTrue);
+  });
+
+  test("the server's times decide the order", () async {
+    await start();
+    server.online = false;
+    // Written first, but it only reaches the server after the next one.
+    await expectLater(
+      server.sendMessage('written first', 'Me'),
+      throwsException,
+    );
+    server.online = true;
+    await server.sendMessage('written second', 'Me');
+    await server.syncInitialData(); // the outbox sends 'written first' now
+
+    expect(state().messages.map((m) => m.content).take(2), [
+      'written first',
+      'written second',
+    ]);
   });
 }

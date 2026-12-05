@@ -459,35 +459,43 @@ void main() {
       'chat and scrapbook queries page their own rows exactly once, with '
       'ties on created_at; lookups, counts and ranges are scoped too',
       () async {
-        // Half of each kind share one exact timestamp, so only the id
-        // tiebreak keeps a page boundary from skipping or repeating a row.
-        const tie = '2024-03-01T09:00:00.654321Z';
-        final rows = [
-          for (var i = 0; i < 12; i++)
-            {
-              'couple_id': coupleId,
-              'type': 'chat',
-              'content': 'chat $i',
-              'sender_id': a.id,
-              'created_at': i < 6
-                  ? tie
-                  : DateTime.utc(2024, 2, 1 + i).toIso8601String(),
-            },
-          for (var i = 0; i < 7; i++)
-            {
-              'couple_id': coupleId,
-              'type': i.isEven ? 'text' : 'drawing',
-              'content': 'note $i',
-              'sender_id': a.id,
-              'created_at': i < 4
-                  ? tie
-                  : DateTime.utc(2023, 7, 1 + i).toIso8601String(),
-            },
-        ];
-        final inserted = await a.client
+        // The server stamps created_at (audit F-13): every row of one insert
+        // shares that statement's time, so each batch is a tie that only the
+        // id tiebreak keeps a page boundary from skipping or repeating.
+        // Three batches give ties AND distinct times. The times the rows
+        // claim are ignored.
+        Future<List<Map<String, dynamic>>> batch(
+          String Function(int i) type,
+          String label,
+          int count,
+        ) async => await a.client
             .from('love_notes')
-            .insert(rows)
+            .insert([
+              for (var i = 0; i < count; i++)
+                {
+                  'couple_id': coupleId,
+                  'type': type(i),
+                  'content': '$label $i',
+                  'sender_id': a.id,
+                  'created_at': DateTime.utc(2023, 7, 1).toIso8601String(),
+                },
+            ])
             .select('id, type, created_at');
+        final inserted = [
+          ...await batch((i) => i < 6 ? 'chat' : 'text', 'first', 10),
+          ...await batch((_) => 'chat', 'chat', 6),
+          ...await batch((i) => i.isEven ? 'text' : 'drawing', 'note', 3),
+        ];
+        final lastBatchAt = DateTime.parse(
+          inserted.last['created_at'] as String,
+        );
+        expect(
+          inserted.every(
+            (r) => DateTime.parse(r['created_at'] as String).year != 2023,
+          ),
+          isTrue,
+          reason: 'the claimed 2023 time is replaced by the server',
+        );
 
         List<String> newestFirst(bool chat) {
           final r =
@@ -558,13 +566,21 @@ void main() {
         );
         expect(byIds.map((r) => r['id']), [someNote]);
 
+        // The last batch's three notes, by the server's time.
+        final lastBatch = await NoteitController.queryRange(
+          b.client,
+          coupleId: coupleId,
+          from: lastBatchAt,
+          to: lastBatchAt.add(const Duration(hours: 1)),
+        );
+        expect(lastBatch, hasLength(3));
         final year2023 = await NoteitController.queryRange(
           b.client,
           coupleId: coupleId,
           from: DateTime.utc(2023),
           to: DateTime.utc(2024),
         );
-        expect(year2023, hasLength(3));
+        expect(year2023, isEmpty);
 
         // Outsiders see none of it.
         expect(

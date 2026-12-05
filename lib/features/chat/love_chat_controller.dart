@@ -455,15 +455,19 @@ class LoveChatController extends Notifier<LoveChatState>
   Future<void> _deliver(LoveChatMessage message) async {
     if (!_delivering.add(message.id)) return;
     _setStatus(message.id, ChatSendStatus.sending);
+    DateTime? serverTime;
     try {
-      await sendRow({
+      // No created_at: the server stamps its own clock's time (audit F-13),
+      // so a phone with a wrong clock can't misplace the message.
+      final stored = await sendRow({
         'id': message.id,
         'couple_id': coupleId,
         'type': 'chat',
         'content': message.content,
         'sender_id': sessionUserId,
-        'created_at': message.createdAt.toUtc().toIso8601String(),
       });
+      final at = stored['created_at'];
+      if (at is String) serverTime = DateTime.parse(at).toLocal();
     } catch (e) {
       debugPrint('LoveChatController: message not sent: $e');
       _setStatus(message.id, ChatSendStatus.failed);
@@ -472,7 +476,7 @@ class LoveChatController extends Notifier<LoveChatState>
     } finally {
       _delivering.remove(message.id);
     }
-    _setStatus(message.id, ChatSendStatus.sent);
+    _setStatus(message.id, ChatSendStatus.sent, createdAt: serverTime);
     await _persist();
     // The body carries no message text (audit F-09); a failed push is
     // non-fatal and is swallowed inside sendPartnerNotification.
@@ -496,20 +500,29 @@ class LoveChatController extends Notifier<LoveChatState>
     }
   }
 
-  void _setStatus(String id, ChatSendStatus status) {
+  /// Sets message [id]'s status, and the server's time once it has one
+  /// (which can move the message in the order).
+  void _setStatus(String id, ChatSendStatus status, {DateTime? createdAt}) {
     if (!ref.mounted) return;
+    final updated = [
+      for (final m in state.messages)
+        m.id == id ? m.copyWith(status: status, createdAt: createdAt) : m,
+    ];
     state = state.copyWith(
-      messages: [
-        for (final m in state.messages)
-          m.id == id ? m.copyWith(status: status) : m,
-      ],
+      messages: createdAt == null ? updated : _sortedNewestFirst(updated),
     );
   }
 
-  /// The server write, overridden in tests.
+  /// The server write; returns the stored row (with the server's
+  /// created_at). Overridden in tests.
   @visibleForTesting
-  Future<void> sendRow(Map<String, dynamic> row) =>
-      Supabase.instance.client.from(Tables.loveNotes).upsert(row);
+  Future<Map<String, dynamic>> sendRow(Map<String, dynamic> row) => Supabase
+      .instance
+      .client
+      .from(Tables.loveNotes)
+      .upsert(row)
+      .select()
+      .single();
 
   /// The partner push, overridden in tests.
   @visibleForTesting
