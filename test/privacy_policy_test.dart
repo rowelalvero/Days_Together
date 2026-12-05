@@ -60,6 +60,10 @@ void main() {
       }
     });
 
+    test('promises notifications without content (F-09)', () {
+      expect(html, contains('never what was written'));
+    });
+
     test('covers retention, deletion and a contact address', () {
       expect(html, contains('How long we keep it'));
       expect(html, contains('Delete Account'));

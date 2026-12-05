@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:days_together/core/notifications/partner_notice.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -212,9 +213,7 @@ class BucketListController extends Notifier<BucketListState>
           'scheduled_at': item.scheduledAt?.toIso8601String(),
         });
         NotificationService().sendPartnerNotification(
-          title: 'New Bucket List Idea',
-          body: '❤️ Your partner added a new bucket list idea:\n"$title"',
-          feature: 'bucket_list',
+          PartnerNotice.bucketListAdded,
           itemId: item.id,
         );
       } catch (e) {
@@ -266,10 +265,7 @@ class BucketListController extends Notifier<BucketListState>
             .update(updates)
             .eq('id', id);
         NotificationService().sendPartnerNotification(
-          title: 'Bucket List Updated',
-          body:
-              '📝 Your partner updated the bucket list item:\n"${title ?? 'Item'}"',
-          feature: 'bucket_list',
+          PartnerNotice.bucketListUpdated,
           itemId: id,
         );
       } catch (e) {
@@ -352,10 +348,7 @@ class BucketListController extends Notifier<BucketListState>
             .eq('id', id);
         if (newCompleted) {
           NotificationService().sendPartnerNotification(
-            title: 'Bucket List Completed!',
-            body:
-                '🎉 Your partner completed a bucket list item:\n"${item.title}"',
-            feature: 'bucket_list',
+            PartnerNotice.bucketListCompleted,
             itemId: id,
           );
         }
@@ -419,9 +412,7 @@ class BucketListController extends Notifier<BucketListState>
             .delete()
             .eq('id', id);
         NotificationService().sendPartnerNotification(
-          title: 'Bucket List Item Deleted',
-          body: '🗑️ Your partner deleted a bucket list item.',
-          feature: 'bucket_list',
+          PartnerNotice.bucketListDeleted,
           itemId: id,
         );
 

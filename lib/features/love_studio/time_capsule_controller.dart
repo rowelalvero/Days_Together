@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:days_together/core/notifications/partner_notice.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -180,12 +181,8 @@ class TimeCapsuleController extends Notifier<TimeCapsuleState>
           'is_opened': capsule.isOpened,
           'created_at': DateTime.now().toIso8601String(),
         });
-        final openDateStr = openDate.toLocal().toString().substring(0, 10);
         NotificationService().sendPartnerNotification(
-          title: 'Time Capsule Created ⏳',
-          body:
-              'Your partner locked a new time capsule to be opened on $openDateStr!',
-          feature: 'time_capsule',
+          PartnerNotice.timeCapsuleCreated,
           itemId: capsule.id,
         );
       } catch (e) {
@@ -229,9 +226,7 @@ class TimeCapsuleController extends Notifier<TimeCapsuleState>
             .update({'is_opened': true})
             .eq('id', id);
         NotificationService().sendPartnerNotification(
-          title: 'Time Capsule Opened 🔓',
-          body: 'Your partner opened a time capsule!',
-          feature: 'time_capsule',
+          PartnerNotice.timeCapsuleOpened,
           itemId: id,
         );
       } catch (e) {

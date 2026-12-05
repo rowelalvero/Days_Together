@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:days_together/core/notifications/partner_notice.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -821,9 +822,7 @@ class TimelineController extends Notifier<TimelineState>
 
         try {
           await NotificationService().sendPartnerNotification(
-            title: 'New Memory Shared 📸',
-            body: 'A new memory was added: ${item.title}',
-            feature: 'timeline',
+            PartnerNotice.memoryAdded,
             itemId: item.id,
           );
         } catch (fcmError) {
@@ -1407,9 +1406,7 @@ class TimelineController extends Notifier<TimelineState>
 
     try {
       await NotificationService().sendPartnerNotification(
-        title: 'New Comment on Memory 💬',
-        body: '$authorName commented: "$content"',
-        feature: 'timeline',
+        PartnerNotice.memoryNote,
         itemId: itemId,
       );
     } catch (e) {

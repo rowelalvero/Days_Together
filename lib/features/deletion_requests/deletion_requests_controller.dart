@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:days_together/core/notifications/partner_notice.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,11 +91,7 @@ class DeletionRequestsController extends Notifier<DeletionRequestsState>
       // Generic on purpose: no item title on the lock screen.
       unawaited(
         NotificationService()
-            .sendPartnerNotification(
-              title: 'Deletion request',
-              body: 'Your partner asked to delete one of your ${kind.noun}s',
-              feature: 'deletion_requests',
-            )
+            .sendPartnerNotification(PartnerNotice.deletionRequested)
             .catchError((Object e) {
               debugPrint('DeletionRequestsController push failed: $e');
             }),
@@ -121,11 +118,9 @@ class DeletionRequestsController extends Notifier<DeletionRequestsState>
       unawaited(
         NotificationService()
             .sendPartnerNotification(
-              title: approve ? 'Request approved' : 'Request declined',
-              body: approve
-                  ? 'Your partner deleted the ${request.kind.noun} you asked about'
-                  : 'Your partner kept the ${request.kind.noun} you asked about',
-              feature: 'deletion_requests',
+              approve
+                  ? PartnerNotice.deletionApproved
+                  : PartnerNotice.deletionDeclined,
             )
             .catchError((Object e) {
               debugPrint('DeletionRequestsController push failed: $e');

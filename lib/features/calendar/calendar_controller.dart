@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:days_together/core/notifications/partner_notice.dart';
 
 import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -202,9 +203,7 @@ class CalendarController extends Notifier<CalendarState>
           'is_recurring_yearly': event.isRecurringYearly,
         });
         NotificationService().sendPartnerNotification(
-          title: 'New Calendar Event 📅',
-          body: 'Your partner added an event: "${event.title}"',
-          feature: 'calendar',
+          PartnerNotice.calendarEventAdded,
           itemId: event.id,
         );
         // No local apply on success, matching the original: relies on the
@@ -254,9 +253,7 @@ class CalendarController extends Notifier<CalendarState>
             })
             .eq('id', updatedEvent.id);
         NotificationService().sendPartnerNotification(
-          title: 'Calendar Event Updated 📅',
-          body: 'Your partner updated the event: "${updatedEvent.title}"',
-          feature: 'calendar',
+          PartnerNotice.calendarEventUpdated,
           itemId: updatedEvent.id,
         );
       } catch (e) {
@@ -309,9 +306,7 @@ class CalendarController extends Notifier<CalendarState>
             .delete()
             .eq('id', id);
         NotificationService().sendPartnerNotification(
-          title: 'Calendar Event Deleted 📅',
-          body: 'Your partner removed a calendar event.',
-          feature: 'calendar',
+          PartnerNotice.calendarEventDeleted,
           itemId: id,
         );
       } catch (e) {

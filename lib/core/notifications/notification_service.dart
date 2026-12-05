@@ -9,6 +9,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:days_together/core/constants/tables.dart';
+import 'package:days_together/core/notifications/partner_notice.dart';
 
 /// What the session needs from push-token plumbing (invariant S12), as an
 /// interface so the account-isolation test can observe which account the
@@ -192,10 +193,10 @@ class NotificationService implements PushTokenRegistry {
     }
   }
 
-  Future<void> sendPartnerNotification({
-    required String title,
-    required String body,
-    required String feature,
+  /// Tells the partner something happened. Only a [PartnerNotice] can be
+  /// sent, so no notification carries what anyone wrote (audit F-09).
+  Future<void> sendPartnerNotification(
+    PartnerNotice notice, {
     String? itemId,
     Map<String, String>? extraData,
   }) async {
@@ -208,9 +209,9 @@ class NotificationService implements PushTokenRegistry {
         'send-push-notification',
         body: {
           'sender_id': userId,
-          'title': title,
-          'body': body,
-          'feature': feature,
+          'title': notice.title,
+          'body': notice.body,
+          'feature': notice.feature,
           'item_id': itemId,
           'data': extraData ?? {},
         },
@@ -269,7 +270,7 @@ class NotificationService implements PushTokenRegistry {
       _handleNotificationPayload(data);
 
   void _handleNotificationPayload(Map<String, dynamic> data) {
-    final target = _targetForPayload(data);
+    final target = targetForPayload(data);
     if (target == null) return;
 
     if (!appRouterIsReady) {
@@ -289,7 +290,8 @@ class NotificationService implements PushTokenRegistry {
   /// `replace` distinguishes the one target that is a *tab of the home shell*
   /// rather than a screen pushed on top of it -- pushing that would stack a
   /// second home over the first.
-  ({String location, bool replace})? _targetForPayload(
+  @visibleForTesting
+  ({String location, bool replace})? targetForPayload(
     Map<String, dynamic> data,
   ) {
     final feature = data['feature'] as String?;
@@ -301,7 +303,8 @@ class NotificationService implements PushTokenRegistry {
       'bucket_list' => (location: Routes.bucketList, replace: false),
       'love_meter' ||
       'daily_prompt' => (location: Routes.loveMeter, replace: false),
-      'doodle_notes' => (location: Routes.notes, replace: false),
+      'doodle_notes' ||
+      'love_notes' => (location: Routes.notes, replace: false),
       'timeline' || 'memories' =>
         itemId != null
             ? (location: Routes.memory(itemId), replace: false)

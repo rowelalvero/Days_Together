@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:days_together/core/notifications/partner_notice.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -438,9 +439,7 @@ class LoveChatController extends Notifier<LoveChatState>
         // itself is stored above; a failed push is non-fatal and is swallowed
         // inside sendPartnerNotification.
         await NotificationService().sendPartnerNotification(
-          title: 'New Love Note 💖',
-          body: 'Your partner sent you a message.',
-          feature: 'chat',
+          PartnerNotice.chatMessage,
         );
       } catch (e) {
         // Rethrown rather than swallowed: the local optimistic write above has

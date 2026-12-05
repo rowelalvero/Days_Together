@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:days_together/core/notifications/partner_notice.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:days_together/core/ui/material.dart';
@@ -411,26 +412,11 @@ class NoteitSyncManager {
         'background_color': task.backgroundColor?.toARGB32().toSigned(32),
       });
 
-      final feature = task.type == NoteitType.drawing
-          ? 'doodle_notes'
-          : 'love_notes';
-      final title = task.type == NoteitType.drawing
-          ? 'New Doodle 🎨'
-          : task.type == NoteitType.photo
-          ? 'New Photo Note 📷'
-          : 'New Love Note ✍️';
-      final body = task.type == NoteitType.drawing
-          ? 'Your partner sent you a new doodle!'
-          : task.type == NoteitType.photo
-          ? 'Your partner shared a new photo note!'
-          : 'Your partner sent you a new love note!';
-
-      NotificationService().sendPartnerNotification(
-        title: title,
-        body: body,
-        feature: feature,
-        itemId: task.id,
-      );
+      NotificationService().sendPartnerNotification(switch (task.type) {
+        NoteitType.drawing => PartnerNotice.doodle,
+        NoteitType.photo => PartnerNotice.photoNote,
+        _ => PartnerNotice.loveNote,
+      }, itemId: task.id);
 
       return true;
     } on PostgrestException catch (e) {

@@ -168,6 +168,14 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Severity:** 🟡 Moderate · **Status:** CONFIRMED (STATIC)
 - **Evidence:** chat deliberately sends a generic body (`love_chat_controller.dart:441-442`), but other features send content: memory comments `'$authorName commented: "$content"'` (`timeline_controller.dart:1291`), memory titles (`:823`), calendar event titles (`calendar_controller.dart:205,251`), bucket list titles (`bucket_list_controller.dart:215`), custom topic card text (`topic_cards_controller.dart:399`). No `visibility`/`publicVersion` is set, so these show on the lock screen by default and pass through Google's FCM servers.
 - **Fix:** apply the chat rule everywhere — a generic body, with content loaded after the tap — or let users opt in to previews.
+- **Status (2026-12-06): fixed in the app.**
+  - **Catalog.** `sendPartnerNotification` now takes only a `PartnerNotice` (`lib/core/notifications/partner_notice.dart`), an enum of constant title/body/feature texts. A call site has nowhere to put a title, note, message, question or date. The six content-bearing notifications now say only what happened.
+  - **Routing.** Note-it notifications (`love_notes`) also open the notes screen now; before, tapping one went nowhere.
+  - **Tests.** `test/partner_notice_test.dart` checks that every notice has text without quotes, routes to a screen, and that no call site builds its own text.
+  - **Policy.** The privacy policy now promises no content in notifications.
+  - **Residual:**
+    - Installed builds older than this one still send previews until updated.
+    - The `send-push-notification` function still relays whatever text a client sends. Having it look up the text by notice name would also cover old and modified clients; that ties into F-10.
 
 ### F-10 — The push function has no rate or size limits
 - **Severity:** 🟡 Moderate · **Status:** CONFIRMED (STATIC)

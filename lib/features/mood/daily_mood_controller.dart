@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:days_together/core/notifications/partner_notice.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -403,9 +404,7 @@ class DailyMoodController extends Notifier<DailyMoodState>
         });
         try {
           await NotificationService().sendPartnerNotification(
-            title: 'Mood Shared 💖',
-            body: 'Your partner shared their mood today.',
-            feature: 'love_meter',
+            PartnerNotice.moodShared,
           );
         } catch (fcmError) {
           debugPrint(
@@ -476,15 +475,11 @@ class DailyMoodController extends Notifier<DailyMoodState>
 
           if (partnerAnswered) {
             await NotificationService().sendPartnerNotification(
-              title: 'Connection Prompt Completed 💬',
-              body: "Both of you have completed today's connection prompt!",
-              feature: 'daily_prompt',
+              PartnerNotice.promptCompleted,
             );
           } else {
             await NotificationService().sendPartnerNotification(
-              title: 'Connection Prompt Answered 💬',
-              body: "Your partner answered today's connection prompt.",
-              feature: 'daily_prompt',
+              PartnerNotice.promptAnswered,
             );
           }
         } catch (fcmError) {

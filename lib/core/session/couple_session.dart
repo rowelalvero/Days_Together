@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:days_together/core/notifications/partner_notice.dart';
 import 'dart:io';
 import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1507,9 +1508,7 @@ class CoupleSession extends ChangeNotifier {
 
       try {
         NotificationService().sendPartnerNotification(
-          title: 'Profile Photo Updated 📸',
-          body: 'Your partner updated their profile photo.',
-          feature: 'relationship',
+          PartnerNotice.profilePhotoUpdated,
         );
       } catch (e) {
         debugPrint(
@@ -1685,9 +1684,7 @@ class CoupleSession extends ChangeNotifier {
 
         try {
           await NotificationService().sendPartnerNotification(
-            title: 'Connected! 💞',
-            body: 'You and your partner are now paired!',
-            feature: 'relationship',
+            PartnerNotice.paired,
           );
         } catch (e) {
           debugPrint('CoupleSession: pairing partner notification failed: $e');
@@ -1889,9 +1886,7 @@ class CoupleSession extends ChangeNotifier {
       if (isSupabaseAvailable && _userId != null) {
         try {
           await NotificationService().sendPartnerNotification(
-            title: 'Relationship Unlinked 💔',
-            body: 'Your partner has unlinked from the relationship.',
-            feature: 'relationship',
+            PartnerNotice.unlinked,
           );
         } catch (e) {
           debugPrint('CoupleSession: unlink partner notification failed: $e');

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:days_together/core/notifications/partner_notice.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -397,9 +398,7 @@ class TopicCardsController extends Notifier<TopicCardsState>
           'liked_by_user_ids': [],
         });
         NotificationService().sendPartnerNotification(
-          title: 'New Topic Card Added 🃏',
-          body: 'Your partner added a custom topic card: "$question"',
-          feature: 'topic_cards',
+          PartnerNotice.topicCardAdded,
           itemId: newCard.id,
         );
       } catch (e) {
@@ -486,9 +485,7 @@ class TopicCardsController extends Notifier<TopicCardsState>
       likedCardIds.add(id);
       if (coupleId != null) {
         NotificationService().sendPartnerNotification(
-          title: 'Topic Card Favorited 💖',
-          body: 'Your partner favorited a topic card!',
-          feature: 'topic_cards',
+          PartnerNotice.topicCardFavorited,
           itemId: id,
         );
       }
