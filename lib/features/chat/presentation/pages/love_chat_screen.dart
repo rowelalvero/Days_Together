@@ -44,10 +44,9 @@ class _LoveChatScreenState extends ConsumerState<LoveChatScreen> {
   void _sendMessage(LoveChatController notifier, String senderName) {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
-    // The local, optimistic part of sendMessage has already completed by the
-    // time this can throw, so the message stays on screen either way -- this
-    // only surfaces that it did not reach the partner (sendMessage now
-    // rethrows its Supabase error instead of swallowing it).
+    // The message is on screen before this can throw. If it didn't reach
+    // the partner, its bubble says "Not sent" and the outbox keeps it
+    // (audit F-07); this only explains that once.
     final send = notifier.sendMessage(text, senderName);
     _messageController.clear();
     send.catchError((Object _) {
@@ -55,7 +54,7 @@ class _LoveChatScreenState extends ConsumerState<LoveChatScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            "Couldn't send that to your partner — check your connection.",
+            "Not sent yet. It'll go when you're back online, or tap it to retry.",
           ),
         ),
       );

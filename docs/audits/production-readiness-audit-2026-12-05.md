@@ -158,6 +158,13 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Evidence:** `sendMessage` writes the message to local state and cache first, then upserts (`love_chat_controller.dart:410-453`). On failure the screen shows a snackbar (`love_chat_screen.dart:53-58`), but the message stays in the list as if sent, with no failed state and no retry. `deleteMessage` deletes locally and swallows a server error (`:455-472`), so a delete can silently not happen.
 - **Impact:** a partner never receives a message the sender believes they sent; the two devices' histories diverge until a reload.
 - **Fix:** a pending/failed status per message, with an outbox retried on reconnect. The upsert is already idempotent by client-generated id, so retries are safe.
+- **Status (2026-12-06): fixed in the app** (no server change).
+  - **Status per message.** Each chat message is `sent`, `sending` or `failed` (`ChatSendStatus`). Your own message shows "Sending…" until the server has it, and "Not sent · Tap to retry" if it didn't get there.
+  - **Outbox.** Unsent messages are kept in memory and in the cache. The cap never trims them, and one cached mid-send reads back as not sent. After every (re)sync (launch, pairing, reconnect) they are sent oldest first, stopping at the first failure. A tap retries one.
+  - **Idempotent.** A message is never sent twice at once, and a retry reuses the message's id and original time, so repeats are harmless. The partner push goes only after the server has the message.
+  - **Delete.** A delete that the server didn't take puts the message back and says so. Deleting a message that never arrived just drops it locally.
+  - **Tests.** `test/chat_outbox_test.dart` has 15 tests.
+  - **Residual:** the order of messages still follows the sender's clock (F-13).
 
 ### F-08 — Auth hardening settings
 - **Severity:** 🟡 Moderate · **Status:** partly CONFIRMED

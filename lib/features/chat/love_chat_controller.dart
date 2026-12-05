@@ -339,12 +339,19 @@ class LoveChatController extends Notifier<LoveChatState>
       if (isStale(generation)) return;
       _cursor = _cursorAfter(res);
       _pagedCount = res.length;
+      // The server's page replaces the list, except the outbox: your
+      // messages that haven't reached it yet stay, and are sent now.
+      final onServer = {for (final m in parsed) m.id};
+      final unsent = state.messages.where(
+        (m) => m.isUnsent && !onServer.contains(m.id),
+      );
       state = state.copyWith(
-        messages: parsed,
+        messages: _sortedNewestFirst([...unsent, ...parsed]),
         isLoading: false,
         paging: PagingStatus(hasMore: res.length == limit),
       );
       await _persistLocalOnly();
+      await _flushOutbox();
     } catch (e) {
       debugPrint('LoveChatController.syncInitialData error: $e');
       if (isStale(generation) || !ref.mounted) return;
@@ -408,11 +415,17 @@ class LoveChatController extends Notifier<LoveChatState>
     _loadFromCache();
   }
 
+  /// Shows the message at once and sends it. Paired, it is marked
+  /// [ChatSendStatus.sending] until the server has it, and
+  /// [ChatSendStatus.failed] if it doesn't get there (audit F-07): then it
+  /// stays in the outbox and this rethrows, so callers can say so.
   Future<void> sendMessage(String content, String senderName) async {
+    final paired = coupleId != null && sessionUserId != null;
     final newMessage = LoveChatMessage(
       senderId: 'you',
       senderName: senderName,
       content: content,
+      status: paired ? ChatSendStatus.sending : ChatSendStatus.sent,
     );
 
     final messages = _bounded(
@@ -421,58 +434,117 @@ class LoveChatController extends Notifier<LoveChatState>
     state = state.copyWith(messages: messages);
     await _persist();
 
-    if (coupleId != null && sessionUserId != null) {
-      try {
-        await Supabase.instance.client.from(Tables.loveNotes).upsert({
-          'id': newMessage.id,
-          'couple_id': coupleId,
-          'type': 'chat',
-          'content': content,
-          'sender_id': sessionUserId,
-          'created_at': DateTime.now().toUtc().toIso8601String(),
-        });
+    if (paired) await _deliver(newMessage);
+  }
 
-        // Through the canonical pathway with feature 'chat', so the partner's
-        // chat_enabled preference applies and a tap opens the chat (audit
-        // F-19). The body deliberately carries no message text: it is shown
-        // on the lock screen and transits Google's push servers. The message
-        // itself is stored above; a failed push is non-fatal and is swallowed
-        // inside sendPartnerNotification.
-        await NotificationService().sendPartnerNotification(
-          PartnerNotice.chatMessage,
-        );
-      } catch (e) {
-        // Rethrown rather than swallowed: the local optimistic write above has
-        // already happened and is persisted, so the caller's UI stays correct,
-        // but the message did *not* reach the partner. Callers that care --
-        // ScrapbookShareUseCase, whose ScrapbookShareChatMirrorFailed result
-        // was unreachable while this was a debugPrint -- need to be able to
-        // tell.
-        debugPrint('LoveChatController.sendMessage Supabase error: $e');
-        rethrow;
+  /// Sends a message that didn't arrive again; rethrows if it still can't.
+  Future<void> retryMessage(String messageId) async {
+    final message = state.messages
+        .where((m) => m.id == messageId && m.senderId == 'you' && m.isUnsent)
+        .firstOrNull;
+    if (message == null || coupleId == null) return;
+    await _deliver(message);
+  }
+
+  /// Ids being sent right now, so a retry and the outbox flush never send
+  /// one message twice at once.
+  final Set<String> _delivering = {};
+
+  /// Writes [message] to the server. Safe to repeat: the row's id is the
+  /// message's own, so a retry after a lost response changes nothing.
+  Future<void> _deliver(LoveChatMessage message) async {
+    if (!_delivering.add(message.id)) return;
+    _setStatus(message.id, ChatSendStatus.sending);
+    try {
+      await sendRow({
+        'id': message.id,
+        'couple_id': coupleId,
+        'type': 'chat',
+        'content': message.content,
+        'sender_id': sessionUserId,
+        'created_at': message.createdAt.toUtc().toIso8601String(),
+      });
+    } catch (e) {
+      debugPrint('LoveChatController: message not sent: $e');
+      _setStatus(message.id, ChatSendStatus.failed);
+      await _persist();
+      rethrow;
+    } finally {
+      _delivering.remove(message.id);
+    }
+    _setStatus(message.id, ChatSendStatus.sent);
+    await _persist();
+    // The body carries no message text (audit F-09); a failed push is
+    // non-fatal and is swallowed inside sendPartnerNotification.
+    await notifyPartner();
+  }
+
+  /// Sends every message still in the outbox, oldest first, stopping at
+  /// the first that fails (the rest would fail the same way, and order is
+  /// kept). Runs after each (re)sync -- launch, pairing, reconnect.
+  Future<void> _flushOutbox() async {
+    final outbox =
+        state.messages.where((m) => m.senderId == 'you' && m.isUnsent).toList()
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    for (final message in outbox) {
+      if (!ref.mounted || coupleId == null) return;
+      try {
+        await _deliver(message);
+      } catch (_) {
+        return;
       }
     }
   }
 
+  void _setStatus(String id, ChatSendStatus status) {
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      messages: [
+        for (final m in state.messages)
+          m.id == id ? m.copyWith(status: status) : m,
+      ],
+    );
+  }
+
+  /// The server write, overridden in tests.
+  @visibleForTesting
+  Future<void> sendRow(Map<String, dynamic> row) =>
+      Supabase.instance.client.from(Tables.loveNotes).upsert(row);
+
+  /// The partner push, overridden in tests.
+  @visibleForTesting
+  Future<void> notifyPartner() =>
+      NotificationService().sendPartnerNotification(PartnerNotice.chatMessage);
+
+  /// The server delete, overridden in tests.
+  @visibleForTesting
+  Future<void> deleteRow(String id) =>
+      Supabase.instance.client.from(Tables.loveNotes).delete().eq('id', id);
+
+  /// Deletes one of your messages. If the server delete fails, the message
+  /// comes back and this rethrows: it is not gone for your partner (audit
+  /// F-07). A message that never reached the server is just dropped.
   Future<void> deleteMessage(String messageId) async {
+    final message = state.messages.where((m) => m.id == messageId).firstOrNull;
     // Only its author deletes a message (the server refuses too, silently).
-    if (state.messages.any((m) => m.id == messageId && m.senderId != 'you')) {
-      return;
-    }
+    if (message == null || message.senderId != 'you') return;
     state = state.copyWith(
       messages: state.messages.where((m) => m.id != messageId).toList(),
     );
     await _persist();
 
-    if (coupleId != null) {
-      try {
-        await Supabase.instance.client
-            .from(Tables.loveNotes)
-            .delete()
-            .eq('id', messageId);
-      } catch (e) {
-        debugPrint('LoveChatController.deleteMessage Supabase error: $e');
+    if (coupleId == null || message.isUnsent) return;
+    try {
+      await deleteRow(messageId);
+    } catch (e) {
+      debugPrint('LoveChatController.deleteMessage Supabase error: $e');
+      if (ref.mounted && !state.messages.any((m) => m.id == messageId)) {
+        state = state.copyWith(
+          messages: _sortedNewestFirst([message, ...state.messages]),
+        );
+        await _persist();
       }
+      rethrow;
     }
   }
 
@@ -482,6 +554,8 @@ class LoveChatController extends Notifier<LoveChatState>
     try {
       final sorted = _sortedNewestFirst(state.messages);
       final bounded = sorted.take(maxLocalMessages).toList();
+      // The outbox is never trimmed away.
+      bounded.addAll(sorted.skip(maxLocalMessages).where((m) => m.isUnsent));
       final jsonList = bounded.map((m) => m.toJson()).toList();
       await _cache.write(jsonEncode(jsonList));
     } catch (e, st) {

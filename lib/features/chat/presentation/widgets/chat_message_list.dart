@@ -45,9 +45,22 @@ class ChatMessageList extends StatelessWidget {
     showAppBottomSheet<void>(
       context: context,
       builder: (ctx) => ChatMessageActionsSheet(
-        onDelete: () => notifier.deleteMessage(message.id),
+        onDelete: () => _run(
+          context,
+          notifier.deleteMessage(message.id),
+          "Couldn't delete that message — it's still there for your "
+          'partner. Check your connection and try again.',
+        ),
       ),
     );
+  }
+
+  /// Shows [failure] if [action] throws.
+  void _run(BuildContext context, Future<void> action, String failure) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    action.catchError((Object _) {
+      messenger?.showSnackBar(SnackBar(content: Text(failure)));
+    });
   }
 
   @override
@@ -129,6 +142,11 @@ class ChatMessageList extends StatelessWidget {
           onToggleReveal: () => onToggleReveal(message.id),
           // Only a message's author deletes it.
           onLongPress: isMe ? () => _showActions(context, message) : null,
+          onRetry: () => _run(
+            context,
+            notifier.retryMessage(message.id),
+            "Still couldn't send it. It'll be sent when you're back online.",
+          ),
         );
       },
     );

@@ -35,6 +35,7 @@ class ChatBubble extends StatelessWidget {
     required this.visibleNotes,
     required this.onToggleReveal,
     this.onLongPress,
+    this.onRetry,
   });
 
   final LoveChatMessage message;
@@ -49,6 +50,9 @@ class ChatBubble extends StatelessWidget {
   /// Opens the message's options; null for the partner's messages, which
   /// only their author can delete.
   final VoidCallback? onLongPress;
+
+  /// Sends a message that didn't arrive again (audit F-07).
+  final VoidCallback? onRetry;
 
   BorderRadius _borderRadius() {
     if (isMe) {
@@ -387,6 +391,52 @@ class ChatBubble extends StatelessWidget {
               ),
             ),
           ),
+
+          if (isMe && message.status == ChatSendStatus.sending)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, right: 6),
+              child: Text(
+                'Sending…',
+                style: AppTypography.caption(
+                  fontSize: 11,
+                  color: theme.secondaryTextColor,
+                ),
+              ),
+            ),
+          if (isMe && message.status == ChatSendStatus.failed)
+            Semantics(
+              button: true,
+              label: 'Not sent. Tap to retry',
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: onRetry,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.error_outline_rounded,
+                        size: 14,
+                        color: theme.errorTextColor,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Not sent · Tap to retry',
+                        style: AppTypography.caption(
+                          fontSize: 11,
+                          color: theme.errorTextColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
 
           // Tapped revealed timestamp
           AnimatedSize(
