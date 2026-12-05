@@ -23,7 +23,7 @@ class MemoryDetailSliverAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasImage = item.imagePath != null || item.networkImageUrl != null;
+    final hasImage = item.photoRefs.isNotEmpty;
     return SliverAppBar(
       expandedHeight: hasImage ? 350 : 120,
       pinned: true,
@@ -58,8 +58,8 @@ class MemoryDetailSliverAppBar extends StatelessWidget {
         background: hasImage
             ? MemoryHeroImage(
                 theme: theme,
-                networkImageUrl: item.networkImageUrl,
-                imagePath: item.imagePath,
+                photoRefs: item.photoRefs,
+                coverLocalPath: item.imagePath,
               )
             : null,
       ),

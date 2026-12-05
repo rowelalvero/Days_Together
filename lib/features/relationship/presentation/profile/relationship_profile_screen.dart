@@ -1,4 +1,5 @@
 import 'package:days_together/core/ui/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:days_together/features/relationship/presentation/profile/components/auth_debug_footer.dart';
@@ -83,7 +84,12 @@ class RelationshipProfileScreen extends ConsumerWidget {
                         theme: theme,
                       ),
                       const SizedBox(height: 24),
-                      AuthDebugFooter(sessionState: sessionState, theme: theme),
+                      // Internal ids: debug builds only.
+                      if (kDebugMode)
+                        AuthDebugFooter(
+                          sessionState: sessionState,
+                          theme: theme,
+                        ),
                       const SizedBox(height: 40),
                     ],
                   ),

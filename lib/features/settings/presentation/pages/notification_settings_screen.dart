@@ -8,6 +8,7 @@ import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 
 /// The notification preferences screen: global toggles, quiet hours, and
 /// per-feature notification switches.
@@ -30,7 +31,7 @@ class NotificationSettingsScreen extends ConsumerWidget {
     final initialHour = parts.isNotEmpty ? int.tryParse(parts[0]) ?? 0 : 0;
     final initialMin = parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0;
 
-    final picked = await showTimePicker(
+    final picked = await showWheelTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: initialHour, minute: initialMin),
     );

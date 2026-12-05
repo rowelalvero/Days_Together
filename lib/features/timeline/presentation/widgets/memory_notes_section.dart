@@ -511,6 +511,7 @@ class _MemoryNotesSectionState extends ConsumerState<MemoryNotesSection> {
       backgroundColor: Colors.transparent,
       barrierColor: Colors.transparent,
       builder: (ctx) => GlassContainer(
+        sheet: true,
         borderRadius: 16,
         opacity: 0.15,
         blur: 20,

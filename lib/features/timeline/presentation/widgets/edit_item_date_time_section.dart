@@ -8,7 +8,7 @@ import 'package:days_together/shared/widgets/pressable_opacity.dart';
 
 /// The date/time picker row in [EditItemDialog]. Extracted from its
 /// `_buildDateTimeSection` (Migration audit item 6) -- [onDateTap]/
-/// [onTimeTap] own the actual `showDatePicker`/`showTimePicker` calls and
+/// [onTimeTap] own the actual `showWheelDatePicker`/`showWheelTimePicker` calls and
 /// resulting `setState`, matching how the dialog's other extracted pieces
 /// keep their state on the dialog's State.
 class EditItemDateTimeSection extends StatelessWidget {

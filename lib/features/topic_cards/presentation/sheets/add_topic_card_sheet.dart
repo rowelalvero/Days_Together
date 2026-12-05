@@ -69,6 +69,7 @@ class _AddTopicCardSheetState extends State<AddTopicCardSheet> {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: GlassContainer(
+        sheet: true,
         borderRadius: 16,
         opacity: 0.15,
         margin: const EdgeInsets.all(16),

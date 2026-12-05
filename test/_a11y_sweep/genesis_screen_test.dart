@@ -12,6 +12,7 @@ library;
 // unpaired session), it calls context.push, and this suite -- like this
 // app's other screen tests -- never mounts a real GoRouter.
 
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart' hide testWidgets;
@@ -65,7 +66,10 @@ void main() {
       await tester.tap(find.text('Date'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(DatePickerDialog), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => w is WheelPickerSheet),
+        findsOneWidget,
+      );
     });
 
     testWidgets('tapping the time tile opens the time picker', (tester) async {
@@ -74,7 +78,10 @@ void main() {
       await tester.tap(find.text('Time'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(TimePickerDialog), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => w is WheelPickerSheet),
+        findsOneWidget,
+      );
     });
   });
 }

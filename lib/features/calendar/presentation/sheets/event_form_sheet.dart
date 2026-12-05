@@ -7,6 +7,7 @@ import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/calendar/calendar_controller.dart';
 import 'package:days_together/features/calendar/domain/entities/calendar_event_model.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 
 /// The bottom sheet for creating or editing a calendar event -- date, title,
 /// description, type, and an optional time. Extracted from
@@ -104,52 +105,11 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   }
 
   Future<void> _pickDate(LoveStoryTheme theme) async {
-    final picked = await showDatePicker(
+    final picked = await showWheelDatePicker(
       context: context,
       initialDate: _eventDate,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      builder: (context, child) {
-        final isDark = theme.isDark;
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: isDark
-                ? ColorScheme.dark(
-                    primary: theme.accentColor,
-                    onPrimary: Colors.white,
-                    surface: theme.secondaryColor,
-                    onSurface: theme.textColor,
-                  )
-                : ColorScheme.light(
-                    primary: theme.accentColor,
-                    onPrimary: Colors.white,
-                    surface: theme.primaryColor,
-                    onSurface: theme.textColor,
-                  ),
-            dialogTheme: DialogThemeData(
-              backgroundColor: isDark
-                  ? theme.secondaryColor
-                  : theme.primaryColor,
-            ),
-            datePickerTheme: DatePickerThemeData(
-              backgroundColor: isDark
-                  ? theme.secondaryColor
-                  : theme.primaryColor,
-              headerForegroundColor: theme.textColor,
-              weekdayStyle: TextStyle(
-                color: theme.textColor.withValues(alpha: 0.7),
-              ),
-              dayForegroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected)) {
-                  return Colors.white;
-                }
-                return theme.textColor;
-              }),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() => _eventDate = picked);
@@ -157,51 +117,9 @@ class _EventFormSheetState extends ConsumerState<EventFormSheet> {
   }
 
   Future<void> _pickTime(LoveStoryTheme theme) async {
-    final picked = await showTimePicker(
+    final picked = await showWheelTimePicker(
       context: context,
       initialTime: _selectedTime ?? TimeOfDay.now(),
-      builder: (context, child) {
-        final isDark = theme.isDark;
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: isDark
-                ? ColorScheme.dark(
-                    primary: theme.accentColor,
-                    onPrimary: Colors.white,
-                    surface: theme.secondaryColor,
-                    onSurface: theme.textColor,
-                  )
-                : ColorScheme.light(
-                    primary: theme.accentColor,
-                    onPrimary: Colors.white,
-                    surface: theme.primaryColor,
-                    onSurface: theme.textColor,
-                  ),
-            dialogTheme: DialogThemeData(
-              backgroundColor: isDark
-                  ? theme.secondaryColor
-                  : theme.primaryColor,
-            ),
-            timePickerTheme: TimePickerThemeData(
-              backgroundColor: isDark
-                  ? theme.secondaryColor
-                  : theme.primaryColor,
-              hourMinuteTextColor: theme.textColor,
-              hourMinuteColor: theme.textColor.withValues(alpha: 0.08),
-              dayPeriodTextColor: theme.textColor,
-              dayPeriodColor: theme.textColor.withValues(alpha: 0.08),
-              dialTextColor: theme.textColor,
-              dialBackgroundColor: theme.textColor.withValues(alpha: 0.08),
-              dialHandColor: theme.accentColor,
-              entryModeIconColor: theme.accentColor,
-              helpTextStyle: TextStyle(
-                color: theme.textColor.withValues(alpha: 0.7),
-              ),
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() => _selectedTime = picked);

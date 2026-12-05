@@ -111,7 +111,8 @@ void main() {
       expect(find.text('Wrapped 2024'), findsOneWidget);
       expect(find.text('365 Days'), findsOneWidget);
       expect(find.text('42 Memories'), findsOneWidget);
-      expect(find.text('7 Notes'), findsOneWidget);
+      // The share card is the year's story: this year's notes, not all-time.
+      expect(find.text('3 Notes'), findsOneWidget);
       expect(find.text('4 Goals'), findsOneWidget);
       expect(
         find.text(

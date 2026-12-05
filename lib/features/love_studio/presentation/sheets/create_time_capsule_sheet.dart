@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/love_studio/time_capsule_controller.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 
 /// The bottom sheet for sealing a new time capsule -- a message and an
 /// unlock date. Extracted from [TimeCapsuleScreen]'s
@@ -38,24 +39,12 @@ class _CreateTimeCapsuleSheetState
   }
 
   Future<void> _pickDate(BuildContext context) async {
-    final theme = widget.theme;
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showWheelDatePicker(
       context: context,
       initialDate: now.add(const Duration(days: 7)),
       firstDate: now.add(const Duration(days: 1)),
       lastDate: DateTime(now.year + 50),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: theme.accentColor,
-              brightness: theme.isDark ? Brightness.dark : Brightness.light,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() => _selectedDate = picked);

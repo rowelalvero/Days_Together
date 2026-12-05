@@ -84,7 +84,10 @@ class WrappedShareCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              WrappedShareChip(text: '${data.totalNotes} Notes', emoji: '💌'),
+              WrappedShareChip(
+                text: '${data.notesThisYear} Notes',
+                emoji: '💌',
+              ),
               const SizedBox(width: 10),
               WrappedShareChip(
                 text: '${data.bucketCompleted} Goals',

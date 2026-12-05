@@ -6,6 +6,8 @@ import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/core/storage/storage_url_service.dart';
 import 'package:days_together/shared/widgets/storage_image.dart';
 import 'package:days_together/core/ui/material.dart';
+import 'package:days_together/features/timeline/presentation/widgets/memory_photo.dart';
+import 'package:days_together/shared/widgets/photo_folder.dart';
 import 'package:animations/animations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:days_together/app/theme/app_typography.dart';
@@ -258,26 +260,41 @@ class _TimelineItemWidgetState extends ConsumerState<TimelineItemWidget>
           borderRadius: BorderRadius.circular(18),
           child: Stack(
             children: [
-              StorageImageBuilder(
-                bucket: StorageBuckets.timeline,
-                storageRef: widget.item.networkImageUrl,
-                localPath: widget.item.imagePath,
-                builder: (context, image, _, _) => Image(
-                  image: image ?? _kTimelineFallbackImage,
-                  height: 120,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
+              if (widget.item.photoRefs.length > 1)
+                Padding(
+                  // Room for the prints fanned out behind the cover.
+                  padding: const EdgeInsets.only(right: 6, top: 2),
+                  child: PhotoFolder(
+                    count: widget.item.photoRefs.length,
+                    height: 120,
+                    photoBuilder: (context, i) => MemoryPhoto(
+                      photoRef: widget.item.photoRefs[i],
+                      theme: theme,
+                      coverLocalPath: i == 0 ? widget.item.imagePath : null,
+                    ),
+                  ),
+                )
+              else
+                StorageImageBuilder(
+                  bucket: StorageBuckets.timeline,
+                  storageRef: widget.item.networkImageUrl,
+                  localPath: widget.item.imagePath,
+                  builder: (context, image, _, _) => Image(
+                    image: image ?? _kTimelineFallbackImage,
                     height: 120,
                     width: double.infinity,
-                    color: theme.textColor.withValues(alpha: 0.1),
-                    child: Icon(
-                      Icons.broken_image_rounded,
-                      color: theme.textColor.withValues(alpha: 0.2),
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      height: 120,
+                      width: double.infinity,
+                      color: theme.textColor.withValues(alpha: 0.1),
+                      child: Icon(
+                        Icons.broken_image_rounded,
+                        color: theme.textColor.withValues(alpha: 0.2),
+                      ),
                     ),
                   ),
                 ),
-              ),
               Positioned(
                 top: 8,
                 right: 8,

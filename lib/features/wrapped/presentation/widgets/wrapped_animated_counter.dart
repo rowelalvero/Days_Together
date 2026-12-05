@@ -1,4 +1,5 @@
 import 'package:days_together/core/ui/material.dart';
+import 'package:intl/intl.dart';
 
 /// Reusable count-up animated number display for Wrapped pages.
 class WrappedAnimatedCounter extends StatelessWidget {
@@ -24,7 +25,8 @@ class WrappedAnimatedCounter extends StatelessWidget {
       builder: (context, value, _) {
         final display = formatter != null
             ? formatter!(value.toInt())
-            : value.toInt().toString();
+            // 1,385 -- the same grouping as the counters elsewhere.
+            : NumberFormat('#,###').format(value.toInt());
         return Text(display, style: style);
       },
     );

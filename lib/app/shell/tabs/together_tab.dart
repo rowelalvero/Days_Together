@@ -9,6 +9,7 @@ import 'package:days_together/app/router/route_names.dart';
 import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/shared/widgets/pressable_opacity.dart';
+import 'package:days_together/shared/widgets/scroll_reveal.dart';
 
 class TogetherTab extends ConsumerWidget {
   const TogetherTab({super.key});
@@ -65,57 +66,64 @@ class TogetherTab extends ConsumerWidget {
                 mainAxisSpacing: 12,
                 childAspectRatio: 1.05,
                 children: [
-                  card(
-                    icon: Icons.checklist_rounded,
-                    title: 'Bucket List',
-                    subtitle:
-                        '${bucketList.completedItems} of ${bucketList.totalItems} done',
-                    onTap: () => context.push(Routes.bucketList),
-                  ),
-                  card(
-                    icon: Icons.monitor_heart_outlined,
-                    title: 'Love Meter',
-                    subtitle: dailyMood.hasLoggedToday
-                        ? 'Today ${dailyMood.todayMood?.moodScore}/10'
-                        : 'Log how today feels',
-                    onTap: () => context.push(Routes.loveMeter),
-                  ),
-                  card(
-                    icon: Icons.card_giftcard_outlined,
-                    title: 'Gift Ideas',
-                    subtitle: 'Reminders before the day',
-                    onTap: () => context.push(Routes.gifts),
-                  ),
-                  card(
-                    icon: Icons.calendar_today_outlined,
-                    title: 'Calendar',
-                    subtitle: 'Anniversaries and plans',
-                    onTap: () => context.push(Routes.calendar),
-                  ),
-                  card(
-                    icon: Icons.badge_outlined,
-                    title: 'Love License',
-                    subtitle: 'Your relationship license',
-                    onTap: () => context.push(Routes.license),
-                  ),
-                  card(
-                    icon: Icons.style_outlined,
-                    title: 'Topic Cards',
-                    subtitle: 'Questions to talk through',
-                    onTap: () => context.push(Routes.topicCards),
-                  ),
-                  card(
-                    icon: Icons.sticky_note_2_outlined,
-                    title: 'Scrapbook',
-                    subtitle: 'Notes, doodles and photos',
-                    onTap: () => context.push(Routes.notes),
-                  ),
-                  card(
-                    icon: Icons.chat_bubble_outline_rounded,
-                    title: 'Love Chat',
-                    subtitle: 'Messages between you two',
-                    onTap: () => context.push(Routes.chat),
-                  ),
+                  // Tiles rise in, a beat apart (instant under reduced motion).
+                  for (final (i, tile) in <Widget>[
+                    card(
+                      icon: Icons.checklist_rounded,
+                      title: 'Bucket List',
+                      subtitle:
+                          '${bucketList.completedItems} of ${bucketList.totalItems} done',
+                      onTap: () => context.push(Routes.bucketList),
+                    ),
+                    card(
+                      icon: Icons.monitor_heart_outlined,
+                      title: 'Love Meter',
+                      subtitle: dailyMood.hasLoggedToday
+                          ? 'Today ${dailyMood.todayMood?.moodScore}/10'
+                          : 'Log how today feels',
+                      onTap: () => context.push(Routes.loveMeter),
+                    ),
+                    card(
+                      icon: Icons.card_giftcard_outlined,
+                      title: 'Gift Ideas',
+                      subtitle: 'Reminders before the day',
+                      onTap: () => context.push(Routes.gifts),
+                    ),
+                    card(
+                      icon: Icons.calendar_today_outlined,
+                      title: 'Calendar',
+                      subtitle: 'Anniversaries and plans',
+                      onTap: () => context.push(Routes.calendar),
+                    ),
+                    card(
+                      icon: Icons.badge_outlined,
+                      title: 'Love License',
+                      subtitle: 'Your relationship license',
+                      onTap: () => context.push(Routes.license),
+                    ),
+                    card(
+                      icon: Icons.style_outlined,
+                      title: 'Topic Cards',
+                      subtitle: 'Questions to talk through',
+                      onTap: () => context.push(Routes.topicCards),
+                    ),
+                    card(
+                      icon: Icons.sticky_note_2_outlined,
+                      title: 'Scrapbook',
+                      subtitle: 'Notes, doodles and photos',
+                      onTap: () => context.push(Routes.notes),
+                    ),
+                    card(
+                      icon: Icons.chat_bubble_outline_rounded,
+                      title: 'Love Chat',
+                      subtitle: 'Messages between you two',
+                      onTap: () => context.push(Routes.chat),
+                    ),
+                  ].indexed)
+                    ScrollReveal(
+                      delay: Duration(milliseconds: 45 * i),
+                      child: tile,
+                    ),
                 ],
               ),
             ),

@@ -11,6 +11,7 @@ import 'package:days_together/features/relationship/profile_controller.dart';
 import 'package:days_together/features/relationship/workspace_controller.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 
 /// The bottom sheet for editing every field on the relationship license
 /// (both partners' vitals, emergency contact, and signature). Extracted
@@ -213,30 +214,11 @@ class _EditLicenseSheetState extends ConsumerState<EditLicenseSheet> {
     final initialDate =
         (isYou ? _yourBirthdate : _partnerBirthdate) ?? DateTime(2000, 1, 1);
 
-    final picked = await showDatePicker(
+    final picked = await showWheelDatePicker(
       context: context,
-
       initialDate: initialDate,
-
       firstDate: DateTime(1900),
-
       lastDate: DateTime.now(),
-
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: widget.theme.accentColor,
-
-              brightness: widget.theme.isDark
-                  ? Brightness.dark
-                  : Brightness.light,
-            ),
-          ),
-
-          child: child!,
-        );
-      },
     );
 
     if (picked != null) {
@@ -256,30 +238,11 @@ class _EditLicenseSheetState extends ConsumerState<EditLicenseSheet> {
         ref.read(workspaceControllerProvider).startDate ??
         DateTime.now();
 
-    final picked = await showDatePicker(
+    final picked = await showWheelDatePicker(
       context: context,
-
       initialDate: initialDate,
-
       firstDate: DateTime(1900),
-
       lastDate: DateTime.now(),
-
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: widget.theme.accentColor,
-
-              brightness: widget.theme.isDark
-                  ? Brightness.dark
-                  : Brightness.light,
-            ),
-          ),
-
-          child: child!,
-        );
-      },
     );
 
     if (picked != null) {

@@ -8,6 +8,7 @@ import 'package:days_together/app/router/route_names.dart';
 import 'package:days_together/features/authentication/presentation/widgets/continue_button.dart';
 import 'package:days_together/features/authentication/presentation/widgets/date_time_picker_tile.dart';
 import 'package:intl/intl.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 
 /// Onboarding screen where a couple's creator sets when their story
 /// began.
@@ -85,24 +86,11 @@ class _GenesisScreenState extends ConsumerState<GenesisScreen> {
                   value: DateFormat('MMMM dd, yyyy').format(_selectedDate),
                   theme: theme,
                   onTap: () async {
-                    final date = await showDatePicker(
+                    final date = await showWheelDatePicker(
                       context: context,
                       initialDate: _selectedDate,
                       firstDate: DateTime(1900),
                       lastDate: DateTime.now(),
-                      builder: (context, child) {
-                        return Theme(
-                          data: Theme.of(context).copyWith(
-                            colorScheme: ColorScheme.fromSeed(
-                              seedColor: theme.accentColor,
-                              brightness: theme.isDark
-                                  ? Brightness.dark
-                                  : Brightness.light,
-                            ),
-                          ),
-                          child: child!,
-                        );
-                      },
                     );
                     if (date != null) {
                       setState(() => _selectedDate = date);
@@ -117,22 +105,9 @@ class _GenesisScreenState extends ConsumerState<GenesisScreen> {
                   value: _selectedTime.format(context),
                   theme: theme,
                   onTap: () async {
-                    final time = await showTimePicker(
+                    final time = await showWheelTimePicker(
                       context: context,
                       initialTime: _selectedTime,
-                      builder: (context, child) {
-                        return Theme(
-                          data: Theme.of(context).copyWith(
-                            colorScheme: ColorScheme.fromSeed(
-                              seedColor: theme.accentColor,
-                              brightness: theme.isDark
-                                  ? Brightness.dark
-                                  : Brightness.light,
-                            ),
-                          ),
-                          child: child!,
-                        );
-                      },
                     );
                     if (time != null) {
                       setState(() => _selectedTime = time);

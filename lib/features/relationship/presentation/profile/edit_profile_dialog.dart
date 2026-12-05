@@ -69,6 +69,7 @@ class _EditProfileDialogState extends ConsumerState<EditProfileDialog> {
         ref.watch(sessionControllerProvider).partnerId != null;
 
     return GlassContainer(
+      sheet: true,
       borderRadius: 16,
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom + 30,

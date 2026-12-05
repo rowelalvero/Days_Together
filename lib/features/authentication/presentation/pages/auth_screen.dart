@@ -26,7 +26,9 @@ class AuthScreen extends ConsumerStatefulWidget {
 }
 
 class _AuthScreenState extends ConsumerState<AuthScreen> {
-  final _formKey = GlobalKey<FormState>();
+  // Replaced on every Log In / Sign Up switch so the other mode's
+  // validation errors don't carry over; the controllers keep what was typed.
+  var _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -161,7 +163,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           AuthModeToggle(
                             isSignUp: _isSignUp,
                             theme: theme,
-                            onChanged: (val) => setState(() => _isSignUp = val),
+                            onChanged: (val) => setState(() {
+                              _isSignUp = val;
+                              _formKey = GlobalKey<FormState>();
+                            }),
                           ),
                           const SizedBox(height: 24),
                           AuthFormFields(

@@ -14,6 +14,7 @@ import 'package:days_together/features/relationship/workspace_controller.dart';
 import 'package:days_together/features/relationship/profile_controller.dart';
 import 'package:days_together/features/timeline/timeline_controller.dart';
 import 'package:days_together/features/scrapbook/noteit_controller.dart';
+import 'package:days_together/features/chat/love_chat_controller.dart';
 import 'package:days_together/features/bucket_list/bucket_list_controller.dart';
 import 'package:days_together/features/mood/daily_mood_controller.dart';
 import 'package:days_together/features/calendar/calendar_controller.dart';
@@ -39,13 +40,17 @@ class SettingsTab extends ConsumerWidget {
     final to = DateTime(year + 1);
     final timeline = ref.read(timelineControllerProvider.notifier);
     final noteit = ref.read(noteitControllerProvider.notifier);
+    final chat = ref.read(loveChatControllerProvider.notifier);
+    var chatMessagesThisYear = 0;
     final loaded = await SafeLoadingDialog.run<bool>(
       context: context,
       future: () async {
-        final (memories, notes) = await (
+        final (memories, notes, messages) = await (
           timeline.ensureRangeLoaded(from, to),
           noteit.ensureRangeLoaded(from, to),
+          chat.countInRange(from, to),
         ).wait;
+        chatMessagesThisYear = messages;
         return memories && notes;
       },
       loadingMessage: 'Gathering your year...',
@@ -79,6 +84,7 @@ class SettingsTab extends ConsumerWidget {
       mp: mp,
       cp: cp,
       cap: cap,
+      chatMessagesThisYear: chatMessagesThisYear,
     );
 
     if (!context.mounted) return;

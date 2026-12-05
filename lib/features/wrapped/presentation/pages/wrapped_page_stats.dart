@@ -13,7 +13,7 @@ class WrappedPageStats extends StatelessWidget {
     final stats = [
       _Stat('❤️', 'Days Together', data.totalDays.toDouble()),
       _Stat('📸', 'Memories', data.totalMemories.toDouble()),
-      _Stat('💌', 'Love Notes', data.totalNotes.toDouble()),
+      _Stat('💌', 'Love Notes', data.notesThisYear.toDouble()),
       _Stat('🪣', 'Bucket Goals', data.bucketCompleted.toDouble()),
       _Stat('🖼️', 'Photos', data.totalPhotos.toDouble()),
       _Stat('🎁', 'Time Capsules', data.totalCapsules.toDouble()),

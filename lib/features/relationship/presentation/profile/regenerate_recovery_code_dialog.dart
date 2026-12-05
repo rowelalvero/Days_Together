@@ -42,6 +42,7 @@ class RegenerateRecoveryCodeDialog extends ConsumerWidget {
     return Dialog(
       backgroundColor: Colors.transparent,
       child: GlassContainer(
+        sheet: true,
         borderRadius: 16,
         padding: const EdgeInsets.all(28),
         opacity: theme.isDark ? 0.1 : 0.85,

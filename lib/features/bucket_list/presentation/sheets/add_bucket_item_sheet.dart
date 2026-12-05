@@ -9,6 +9,7 @@ import 'package:days_together/features/bucket_list/domain/entities/bucket_list_m
 import 'package:days_together/features/theme/theme_controller.dart';
 
 import 'package:days_together/shared/widgets/semantic_tap.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 
 /// The bottom sheet for adding or editing a bucket-list adventure --
 /// title, optional scheduled date/time. Extracted from
@@ -51,22 +52,11 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
 
   Future<void> _pickDate(BuildContext context, LoveStoryTheme theme) async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showWheelDatePicker(
       context: context,
       initialDate: _selectedDate ?? now,
       firstDate: now,
       lastDate: DateTime(now.year + 50),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: theme.accentColor,
-              brightness: theme.isDark ? Brightness.dark : Brightness.light,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() => _selectedDate = picked);
@@ -74,20 +64,9 @@ class _AddBucketItemSheetState extends ConsumerState<AddBucketItemSheet> {
   }
 
   Future<void> _pickTime(BuildContext context, LoveStoryTheme theme) async {
-    final picked = await showTimePicker(
+    final picked = await showWheelTimePicker(
       context: context,
       initialTime: _selectedTime ?? TimeOfDay.now(),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: theme.accentColor,
-              brightness: theme.isDark ? Brightness.dark : Brightness.light,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() => _selectedTime = picked);

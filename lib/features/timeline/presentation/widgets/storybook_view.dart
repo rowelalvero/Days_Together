@@ -285,6 +285,7 @@ class _StorybookViewState extends ConsumerState<StorybookView> {
                                         maxChildSize: 0.95,
                                         builder: (_, controller) =>
                                             GlassContainer(
+                                              sheet: true,
                                               borderRadius: 16,
                                               opacity: 0.22,
                                               blur: 25,

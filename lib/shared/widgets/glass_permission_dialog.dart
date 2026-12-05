@@ -26,6 +26,7 @@ class GlassPermissionDialog extends StatelessWidget {
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
       child: GlassContainer(
+        sheet: true,
         borderRadius: 30,
         opacity: 0.08,
         padding: const EdgeInsets.all(24),

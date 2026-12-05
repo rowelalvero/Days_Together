@@ -66,7 +66,12 @@ class TimelineItemData {
   final bool isImageCard;
   final int position;
   final String mood;
-  final List<String> photoUrls; // Up to 3 photos
+
+  /// The memory's photos in order, cover first, at most [maxPhotos]. Each
+  /// entry is an encrypted Storage path (`couples/<id>/timeline/...`, what
+  /// syncs) or, before upload, an absolute local file path. Read through
+  /// [photoRefs], which also covers memories saved before multi-photo.
+  final List<String> photoUrls;
   final bool isPinned; // Featured on widget
   final List<CommentData> comments;
 
@@ -85,6 +90,27 @@ class TimelineItemData {
     this.isPinned = false,
     this.comments = const [],
   }) : id = id ?? const Uuid().v4();
+
+  /// How many photos one memory can hold.
+  static const int maxPhotos = 3;
+
+  /// True for a not-yet-uploaded photo (an absolute local file path), false
+  /// for a Storage path or URL.
+  static bool isLocalRef(String ref) =>
+      ref.startsWith('/') || RegExp(r'^[A-Za-z]:[\\/]').hasMatch(ref);
+
+  /// This memory's photos, cover first. Memories saved before multi-photo
+  /// have only [networkImageUrl] (Storage) and/or [imagePath] (local file):
+  /// they read as a single photo.
+  List<String> get photoRefs {
+    if (photoUrls.isNotEmpty) return photoUrls;
+    final cover = (networkImageUrl?.isNotEmpty ?? false)
+        ? networkImageUrl!
+        : (imagePath?.isNotEmpty ?? false)
+        ? imagePath!
+        : null;
+    return cover == null ? const [] : [cover];
+  }
 
   /// Returns a copy with the given fields replaced.
   ///

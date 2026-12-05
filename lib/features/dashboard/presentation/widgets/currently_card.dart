@@ -18,6 +18,7 @@ import 'package:days_together/core/storage/storage_url_service.dart';
 import 'package:days_together/shared/widgets/storage_image.dart';
 import 'package:days_together/shared/widgets/reduced_motion.dart';
 import 'package:days_together/shared/widgets/pressable_opacity.dart';
+import 'package:days_together/shared/widgets/action_swap_button.dart';
 
 class CurrentlyCard extends ConsumerStatefulWidget {
   const CurrentlyCard({super.key});
@@ -134,6 +135,7 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
             bottom: MediaQuery.of(ctx).viewInsets.bottom,
           ),
           child: GlassContainer(
+            sheet: true,
             borderRadius: 16,
             padding: const EdgeInsets.all(24),
             child: Column(
@@ -569,7 +571,6 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
     final pulseVal = _pulseController.value;
 
     Border? buttonBorder;
-    List<BoxShadow>? buttonShadows;
 
     if (currently.state == LoveTapState.mutual) {
       final pulseColor = theme.accentColor.withValues(
@@ -580,33 +581,8 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
       buttonBorder = Border.all(color: theme.textColor.withValues(alpha: 0.04));
     }
 
-    Widget buttonContent = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: buttonColor,
-        borderRadius: BorderRadius.circular(16),
-        border: buttonBorder,
-        boxShadow: buttonShadows,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: iconColor),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: AppTypography.body(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: active
-                  ? theme.textColor.withValues(alpha: 0.9)
-                  : theme.secondaryTextColor,
-            ),
-          ),
-        ],
-      ),
-    );
-
+    // The action swaps in a small cascade as the tap state moves on
+    // (Love Tap → Tapped → Tap Back → Connected).
     Widget animatedButton = ScaleTransition(
       scale: Tween<double>(begin: 1.0, end: 1.06).animate(
         CurvedAnimation(
@@ -614,15 +590,14 @@ class _CurrentlyCardState extends ConsumerState<CurrentlyCard>
           curve: LoveStoryMotion.easeOut,
         ),
       ),
-      child: MergeSemantics(
-        child: Semantics(
-          button: true,
-          enabled: active,
-          child: PressableOpacity(
-            onTap: active ? () => _triggerTap(currently, notifier) : null,
-            child: buttonContent,
-          ),
-        ),
+      child: ActionSwapButton(
+        icon: icon,
+        label: label,
+        onPressed: active ? () => _triggerTap(currently, notifier) : null,
+        background: buttonColor,
+        foreground: active ? theme.textColor : theme.secondaryTextColor,
+        iconColor: iconColor,
+        border: buttonBorder,
       ),
     );
 

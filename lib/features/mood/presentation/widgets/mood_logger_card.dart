@@ -3,6 +3,8 @@ import 'package:days_together/core/ui/material.dart';
 import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/features/mood/domain/mood_presentation.dart';
+import 'package:days_together/shared/widgets/inline_range_slider.dart';
+import 'package:days_together/shared/widgets/stateful_button.dart';
 
 /// The mood-score slider and note field on [LoveMeterScreen], shown when
 /// today's mood hasn't been logged yet (or is being edited). Extracted
@@ -21,7 +23,9 @@ class MoodLoggerCard extends StatelessWidget {
   final double currentScore;
   final TextEditingController noteController;
   final ValueChanged<double> onScoreChanged;
-  final VoidCallback onSave;
+
+  /// Awaited, so the button can show saving / saved / failed.
+  final Future<void> Function() onSave;
 
   @override
   Widget build(BuildContext context) {
@@ -59,43 +63,11 @@ class MoodLoggerCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              activeTrackColor: theme.accentColor,
-              inactiveTrackColor: theme.textColor.withValues(alpha: 0.1),
-              thumbColor: theme.accentColor,
-              overlayColor: theme.accentColor.withValues(alpha: 0.2),
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 12),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 24),
-            ),
-            child: Slider(
-              value: currentScore,
-              min: 1.0,
-              max: 10.0,
-              divisions: 9,
-              label: currentScore.toInt().toString(),
-              onChanged: onScoreChanged,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: List.generate(
-                10,
-                (i) => Text(
-                  '${i + 1}',
-                  style: AppTypography.caption(
-                    color: (currentScore.toInt() == i + 1)
-                        ? theme.textColor
-                        : theme.secondaryTextColor,
-                    fontWeight: (currentScore.toInt() == i + 1)
-                        ? FontWeight.w600
-                        : FontWeight.normal,
-                  ),
-                ),
-              ),
-            ),
+          InlineRangeSlider(
+            value: currentScore.round(),
+            theme: theme,
+            onChanged: (v) => onScoreChanged(v.toDouble()),
+            semanticFormatter: (v) => '$v, ${moodLabelFor(v.toDouble())}',
           ),
           const SizedBox(height: 24),
           TextField(
@@ -120,27 +92,12 @@ class MoodLoggerCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
+          StatefulButton(
+            label: "Save Today's Mood",
+            doneLabel: 'Mood saved',
+            theme: theme,
             height: 50,
-            child: ElevatedButton(
-              onPressed: onSave,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: theme.accentColor,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              child: Text(
-                'Save Today\'s Mood',
-                style: AppTypography.button(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 16,
-                  color: Colors.white,
-                ),
-              ),
-            ),
+            onPressed: onSave,
           ),
         ],
       ),

@@ -30,6 +30,7 @@ import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/app/theme/theme_manager.dart';
 
 import 'package:image_picker/image_picker.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 
 class RelationshipLicenseScreen extends ConsumerStatefulWidget {
   const RelationshipLicenseScreen({super.key});
@@ -505,38 +506,11 @@ class _RelationshipLicenseScreenState
   }
 
   Future<void> _selectCreateDate(BuildContext context, bool isYou) async {
-    final DateTime? picked = await showDatePicker(
+    final DateTime? picked = await showWheelDatePicker(
       context: context,
       initialDate: DateTime.now().subtract(const Duration(days: 365 * 20)),
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
-      builder: (context, child) {
-        final theme = ref.read(themeControllerProvider).currentLoveTheme;
-        final isDark = theme.isDark;
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: isDark
-                ? ColorScheme.dark(
-                    primary: theme.accentColor,
-                    onPrimary: Colors.white,
-                    surface: theme.secondaryColor,
-                    onSurface: theme.textColor,
-                  )
-                : ColorScheme.light(
-                    primary: theme.accentColor,
-                    onPrimary: Colors.white,
-                    surface: theme.primaryColor,
-                    onSurface: theme.textColor,
-                  ),
-            dialogTheme: DialogThemeData(
-              backgroundColor: isDark
-                  ? theme.secondaryColor
-                  : theme.primaryColor,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() {

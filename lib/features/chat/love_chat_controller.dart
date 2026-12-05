@@ -187,6 +187,38 @@ class LoveChatController extends Notifier<LoveChatState>
   /// Chat messages newest first, strictly older than [before] in
   /// (created_at, id) order. Static so the e2e test runs this exact query
   /// against a real server.
+  /// How many chat messages the couple sent in [from, to) -- counted on the
+  /// server, so it doesn't depend on how much history is paged in.
+  static Future<int> queryCountInRange(
+    SupabaseClient client, {
+    required String coupleId,
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final res = await client
+        .from(Tables.loveNotes)
+        .select('id')
+        .eq('couple_id', coupleId)
+        .eq('type', 'chat')
+        .gte('created_at', from.toUtc().toIso8601String())
+        .lt('created_at', to.toUtc().toIso8601String())
+        .limit(1)
+        .count(CountOption.exact);
+    return res.count;
+  }
+
+  /// [queryCountInRange] for this couple; 0 when unpaired.
+  Future<int> countInRange(DateTime from, DateTime to) {
+    final id = coupleId;
+    if (id == null) return Future.value(0);
+    return queryCountInRange(
+      Supabase.instance.client,
+      coupleId: id,
+      from: from,
+      to: to,
+    );
+  }
+
   static Future<List<Map<String, dynamic>>> queryPage(
     SupabaseClient client, {
     required String coupleId,

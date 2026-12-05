@@ -6,6 +6,11 @@ import 'package:days_together/app/theme/app_typography.dart';
 import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/app/router/route_names.dart';
 import 'package:days_together/shared/widgets/date_stamp.dart';
+import 'package:days_together/core/utils/date_helper.dart';
+import 'package:intl/intl.dart';
+
+/// The illustrative couple on the welcome card.
+final DateTime _sampleStart = DateTime(2023, 2, 14);
 
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
@@ -155,7 +160,11 @@ class _CounterPreview extends StatelessWidget {
               DateStamp(label: 'Since 14 Feb 2023', theme: theme),
               const SizedBox(height: 12),
               Text(
-                '1,384',
+                // A sample couple, counted live like the real counter so the
+                // number always matches the date above it.
+                NumberFormat(
+                  '#,###',
+                ).format(DateHelper.relationshipTotalDays(_sampleStart)),
                 style: AppTypography.display(
                   fontSize: 56,
                   fontWeight: FontWeight.w400,

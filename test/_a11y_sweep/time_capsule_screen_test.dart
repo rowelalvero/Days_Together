@@ -131,7 +131,7 @@ void main() {
       );
       await tester.tap(find.text('Select Unlock Date'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Seal Time Capsule'));

@@ -1,3 +1,4 @@
+import 'package:days_together/app/theme/theme_manager.dart';
 import 'package:days_together/core/ui/material.dart';
 
 /// The app's card surface.
@@ -12,6 +13,12 @@ import 'package:days_together/core/ui/material.dart';
 /// every card in the app shares one fill, so equal things look equal.
 /// A caller-supplied [gradient] is still honored, for the few places where
 /// a card *is* the content (a rendered object), not chrome.
+///
+/// The card fill is translucent (white at 72% on light themes, 5% on dark
+/// ones) because it is meant to sit on the page. A GlassContainer that is
+/// the root of a bottom sheet or dialog -- one shown with a transparent
+/// background -- must pass [sheet] so it paints the theme's solid sheet
+/// surface instead; otherwise whatever is behind it shows through.
 class GlassContainer extends StatelessWidget {
   final Widget child;
   final double blur;
@@ -23,6 +30,11 @@ class GlassContainer extends StatelessWidget {
   final EdgeInsetsGeometry? margin;
   final BoxBorder? border;
   final Gradient? gradient;
+
+  /// Paint the theme's opaque sheet surface ([LoveStoryTheme.primaryColor])
+  /// instead of the translucent card fill. For the root of a sheet or
+  /// dialog.
+  final bool sheet;
 
   const GlassContainer({
     super.key,
@@ -36,6 +48,7 @@ class GlassContainer extends StatelessWidget {
     this.margin,
     this.border,
     this.gradient,
+    this.sheet = false,
   });
 
   /// The shared card fill for [brightness]: a lighter step over the page on
@@ -50,6 +63,17 @@ class GlassContainer extends StatelessWidget {
       ? Colors.black.withValues(alpha: 0.08)
       : Colors.white.withValues(alpha: 0.08);
 
+  /// The opaque sheet surface: the active theme's
+  /// [LoveStoryTheme.primaryColor], or a solid neutral when no LoveStoryTheme
+  /// is installed (bare test harnesses).
+  static Color sheetFillFor(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<LoveStoryTheme>()?.primaryColor ??
+        (theme.brightness == Brightness.light
+            ? const Color(0xFFFDFBF7)
+            : const Color(0xFF1A1E28));
+  }
+
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
@@ -60,7 +84,11 @@ class GlassContainer extends StatelessWidget {
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: gradient == null ? fillFor(brightness) : null,
+        color: gradient != null
+            ? null
+            : sheet
+            ? sheetFillFor(context)
+            : fillFor(brightness),
         gradient: gradient,
         borderRadius: BorderRadius.circular(borderRadius),
         border: border ?? Border.all(color: hairlineFor(brightness)),

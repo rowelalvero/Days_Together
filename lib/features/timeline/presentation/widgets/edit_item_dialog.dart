@@ -5,11 +5,14 @@ import 'package:days_together/features/theme/theme_controller.dart';
 import 'package:days_together/features/timeline/presentation/widgets/edit_item_app_bar.dart';
 import 'package:days_together/features/timeline/presentation/widgets/edit_item_date_time_section.dart';
 import 'package:days_together/features/timeline/presentation/widgets/edit_item_delete_button.dart';
-import 'package:days_together/features/timeline/presentation/widgets/edit_item_image_section.dart';
+import 'package:days_together/app/theme/app_typography.dart';
+import 'package:days_together/features/timeline/presentation/widgets/memory_photo.dart';
+import 'package:days_together/shared/widgets/attachment_upload.dart';
 import 'package:days_together/features/timeline/presentation/widgets/edit_item_mood_selector.dart';
 import 'package:days_together/features/timeline/presentation/widgets/edit_item_text_field.dart';
 import 'package:days_together/features/timeline/timeline_controller.dart';
 import 'package:days_together/shared/models/timeline_model.dart';
+import 'package:days_together/shared/widgets/wheel_picker.dart';
 
 /// The full-screen "edit this memory" dialog opened from
 /// [MemoryDetailScreen]. Its `_buildX` methods were extracted into
@@ -34,7 +37,10 @@ class _EditItemDialogState extends ConsumerState<EditItemDialog> {
   String? _titleError;
   late TextEditingController _descriptionController;
   late TextEditingController _locationController;
-  String? _newImagePath;
+
+  /// The memory's photos, cover first: Storage paths it already has plus
+  /// any newly picked local files. Seeded in initState.
+  late final List<String> _photos = List.of(widget.item.photoRefs);
   bool _isSaving = false;
   late String _selectedMood;
   late DateTime _selectedDate;
@@ -87,11 +93,31 @@ class _EditItemDialogState extends ConsumerState<EditItemDialog> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      EditItemImageSection(
+                      Text(
+                        'PHOTOS',
+                        style: AppTypography.caption(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: theme.secondaryTextColor,
+                        ).copyWith(letterSpacing: 1.2),
+                      ),
+                      const SizedBox(height: 10),
+                      AttachmentUpload(
+                        items: _photos,
+                        max: TimelineItemData.maxPhotos,
                         theme: theme,
-                        networkImageUrl: widget.item.networkImageUrl,
-                        localPath: _newImagePath ?? widget.item.imagePath,
-                        onTap: _changeImage,
+                        enabled: !_isSaving,
+                        onAdd: _addPhotos,
+                        onRemove: (i) => setState(() => _photos.removeAt(i)),
+                        thumbnailBuilder: (context, photo, i) => MemoryPhoto(
+                          photoRef: photo,
+                          theme: theme,
+                          // The device's own copy of the original cover.
+                          coverLocalPath:
+                              photo == widget.item.photoRefs.firstOrNull
+                              ? widget.item.imagePath
+                              : null,
+                        ),
                       ),
                       const SizedBox(height: 32),
                       EditItemDateTimeSection(
@@ -154,7 +180,7 @@ class _EditItemDialogState extends ConsumerState<EditItemDialog> {
   }
 
   Future<void> _pickDate(BuildContext context) async {
-    final picked = await showDatePicker(
+    final picked = await showWheelDatePicker(
       context: context,
       initialDate: _selectedDate,
       firstDate: DateTime(2000),
@@ -164,7 +190,7 @@ class _EditItemDialogState extends ConsumerState<EditItemDialog> {
   }
 
   Future<void> _pickTime(BuildContext context) async {
-    final picked = await showTimePicker(
+    final picked = await showWheelTimePicker(
       context: context,
       initialTime: _selectedTime,
     );
@@ -181,11 +207,15 @@ class _EditItemDialogState extends ConsumerState<EditItemDialog> {
     }
   }
 
-  Future<void> _changeImage() async {
-    final path = await ref
+  /// Fills the remaining photo slots from the gallery (multi-select).
+  Future<void> _addPhotos() async {
+    final room = TimelineItemData.maxPhotos - _photos.length;
+    if (room <= 0) return;
+    final picked = await ref
         .read(timelineControllerProvider.notifier)
-        .pickImage(context);
-    if (path != null) setState(() => _newImagePath = path);
+        .pickImages(context, max: room);
+    if (!mounted || picked.isEmpty) return;
+    setState(() => _photos.addAll(picked.take(room)));
   }
 
   Future<void> _saveChanges() async {
@@ -208,7 +238,15 @@ class _EditItemDialogState extends ConsumerState<EditItemDialog> {
       location: _locationController.text.trim().isEmpty
           ? null
           : _locationController.text.trim(),
-      imagePath: _newImagePath,
+      photoUrls: List.of(_photos),
+      // The local copy only while it still is the cover.
+      imagePath: _photos.isEmpty
+          ? null
+          : TimelineItemData.isLocalRef(_photos.first)
+          ? _photos.first
+          : _photos.first == widget.item.photoRefs.firstOrNull
+          ? widget.item.imagePath
+          : null,
       mood: _selectedMood,
       date: combinedDate,
     );

@@ -12,6 +12,9 @@ import 'package:days_together/shared/widgets/glass_container.dart';
 import 'package:days_together/features/dashboard/presentation/pages/home_dashboard.dart';
 import 'package:days_together/features/timeline/presentation/pages/timeline_tab.dart';
 import 'package:days_together/core/ui/material.dart';
+import 'package:days_together/app/router/route_names.dart';
+import 'package:days_together/shared/widgets/bloom_menu.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Consumer, Provider;
 import 'package:days_together/app/theme/app_typography.dart';
@@ -201,6 +204,16 @@ class LoveStoryScreenState extends ConsumerState<LoveStoryScreen> {
     }
   }
 
+  // AddItemDialog is pushed via Navigator, not context.push, deliberately:
+  // despite using Navigator.push rather than showDialog, it's conceptually a
+  // dialog (full-screen overlay, no deep link or back-button target of its
+  // own) -- out of ADR-007's scope the same way showDialog sites are.
+  void _openAddMemory() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const AddItemDialog()));
+  }
+
   @override
   Widget build(BuildContext context) {
     final themeProvider = ref.watch(themeControllerProvider);
@@ -251,20 +264,38 @@ class LoveStoryScreenState extends ConsumerState<LoveStoryScreen> {
             ],
           ),
         ),
-        floatingActionButton: (_currentIndex == 0 || _currentIndex == 1)
+        // Home: a bloom menu of quick actions. Timeline: straight to a new
+        // memory, the only thing to add there.
+        floatingActionButton: _currentIndex == 0
+            ? BloomMenu(
+                theme: theme,
+                actions: [
+                  BloomMenuAction(
+                    icon: Icons.add_photo_alternate_outlined,
+                    label: 'Add memory',
+                    onPressed: _openAddMemory,
+                  ),
+                  BloomMenuAction(
+                    icon: Icons.event_outlined,
+                    label: 'Calendar',
+                    onPressed: () => context.push(Routes.calendar),
+                  ),
+                  BloomMenuAction(
+                    icon: Icons.checklist_rounded,
+                    label: 'Bucket list',
+                    onPressed: () => context.push(Routes.bucketList),
+                  ),
+                  BloomMenuAction(
+                    icon: Icons.chat_bubble_outline_rounded,
+                    label: 'Love Chat',
+                    onPressed: () => context.push(Routes.chat),
+                  ),
+                ],
+              )
+            : _currentIndex == 1
             ? FloatingActionButton(
                 tooltip: 'Add memory',
-                onPressed: () {
-                  // AddItemDialog is pushed via Navigator, not
-                  // context.push, deliberately: despite using
-                  // Navigator.push rather than showDialog, it's
-                  // conceptually a dialog (full-screen overlay, no deep
-                  // link or back-button target of its own) -- out of
-                  // ADR-007's scope the same way showDialog sites are.
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const AddItemDialog()),
-                  );
-                },
+                onPressed: _openAddMemory,
                 backgroundColor: theme.accentColor,
                 elevation: 2,
                 highlightElevation: 2,

@@ -92,6 +92,26 @@ void main() {
       expect(find.text('Please enter a password'), findsOneWidget);
     });
 
+    testWidgets('switching modes clears errors but keeps what was typed', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email Address'),
+        'alex@example.com',
+      );
+      await tester.tap(find.text('Sign In'));
+      await tester.pumpAndSettle();
+      expect(find.text('Please enter a password'), findsOneWidget);
+
+      await tester.tap(find.text('Sign Up'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Please enter a password'), findsNothing);
+      expect(find.text('alex@example.com'), findsOneWidget);
+      expect(find.text('Create Account'), findsOneWidget);
+    });
+
     testWidgets('an invalid email shows its validation error', (tester) async {
       await _pump(tester);
 
