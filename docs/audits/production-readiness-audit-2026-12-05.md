@@ -271,6 +271,11 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Evidence:** `lib/core/session/couple_session.dart` holds auth state, both profiles, pairing and recovery, key exchange, avatar upload, presence, the activity log and notifications. The next largest files are `timeline_controller.dart` (1,339) and `noteit_screen.dart` (1,007).
 - **Note:** its lifecycle is careful — every identity exit wipes data, there's a stale-result guard, and the bridge is now test-enforced (`4ab2127`). The risk is in changing it, not in how it behaves today.
 - **Fix:** extract pairing/recovery and the avatar/profile writes into services behind the existing interface, one at a time, each step under the current tests.
+- **Status (2026-12-06): in progress. Step 1 of 2 (pairing and recovery) is done.**
+  - `PairingService` (`lib/core/session/pairing_service.dart`) now holds the work: minting and storing the couple key, the five pairing RPCs, reading the joined couple, and the error messages. It has no state and reaches Supabase only through `CoupleService`, which gained `fetchCouple`.
+  - `CoupleSession` keeps its public methods unchanged. They now only apply the results to its fields and preferences. The file is 1,999 lines, down from 2,115.
+  - **Newly tested.** A successful or refused join could not be tested before, because it sat behind the session's private `_userId`. `test/pairing_service_test.dart` (12 tests) now covers it, along with create, recover (including the lockout message), code refresh and the session's `applyJoinedCouple`.
+  - **Still to do:** step 2, the avatar and profile writes.
 
 ### F-17 — Release logging
 - **Severity:** 🔵 Minor · **Status:** CONFIRMED (STATIC)

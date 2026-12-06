@@ -81,6 +81,12 @@ class FakeCoupleService implements CoupleService {
         {'success': false, 'error': 'not configured'};
   }
 
+  /// The `couples` row [fetchCouple] returns for any id.
+  Map<String, dynamic>? coupleRow;
+
+  @override
+  Future<Map<String, dynamic>?> fetchCouple(String coupleId) async => coupleRow;
+
   @override
   Future<void> disconnectRelationshipWorkspace() async {}
 }

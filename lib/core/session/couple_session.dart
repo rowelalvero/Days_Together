@@ -17,6 +17,11 @@ import 'package:days_together/core/network/realtime_subscription_manager.dart';
 import 'package:days_together/core/activity/recent_activity_service.dart';
 import 'package:days_together/core/session/session_data_wiper.dart';
 import 'package:days_together/core/session/couple_key_exchange.dart';
+import 'package:days_together/core/session/pairing_service.dart';
+
+// The pairing helpers lived here; callers keep importing this file.
+export 'package:days_together/core/session/pairing_service.dart'
+    show isPlausiblePairingCode, pairingFailureMessage, JoinedCouple;
 import 'package:days_together/core/security/key_management_service.dart';
 import 'package:days_together/core/session/partner_presence.dart';
 import 'package:days_together/core/storage/storage_url_service.dart';
@@ -84,45 +89,6 @@ bool shouldResubscribePartner({
 }) {
   if (oldPartnerId != newPartnerId) return true;
   return newPartnerId != null && !hasLiveSubscription;
-}
-
-/// Whether [code] (already trimmed and upper-cased) is worth sending to
-/// `join_relationship_with_code`. Codes are 8 characters since
-/// 20261003000200_harden_pairing.sql; a 6-character code issued before that
-/// stays valid until it expires (at most 20 minutes), so both are accepted.
-/// The server re-validates -- this only spares an obviously malformed round
-/// trip.
-bool isPlausiblePairingCode(String code) =>
-    RegExp(r'^[A-Z0-9]{6,8}$').hasMatch(code);
-
-/// Maps a failed `join_relationship_with_code` result to the message shown to
-/// the user, keyed on the RPC's stable `error_code` -- never on Postgres
-/// exception text. Pure and top-level for the same reason
-/// [computeSessionStage] is: the join itself needs a live session, so this is
-/// the part a unit test can reach.
-String pairingFailureMessage(Map<String, dynamic> result, {DateTime? now}) {
-  switch (result['error_code']) {
-    case 'INVALID_CODE':
-      return 'Hmm, we couldn\'t find that connection code. Please check it with your partner.';
-    case 'CODE_EXPIRED':
-      return 'That code has expired. Ask your partner for their new code.';
-    case 'ALREADY_PAIRED':
-      return 'You\'re already connected to a partner.';
-    case 'INVALID_SESSION':
-      return 'Your session has expired. Please sign in again.';
-    case 'RATE_LIMITED':
-      final retryAfter = DateTime.tryParse(
-        result['retry_after'] as String? ?? '',
-      );
-      final minutes = retryAfter == null
-          ? 15
-          : (retryAfter.difference(now ?? DateTime.now()).inSeconds / 60)
-                .ceil()
-                .clamp(1, 15);
-      return 'Too many attempts. Please try again in $minutes minute${minutes == 1 ? '' : 's'}.';
-    default:
-      return 'Pairing failed. Please try again.';
-  }
 }
 
 /// Whether a `users` row says this user finished onboarding for the couple
@@ -436,6 +402,7 @@ class CoupleSession extends ChangeNotifier {
   final PushTokenRegistry _pushTokens;
   final SessionDataWiper _dataWiper;
   final Future<void> Function()? _signOutOverride;
+  late final PairingService _pairing;
 
   /// [coupleService] defaults to the real [CoupleService.instance], and
   /// [keyManagementService] to the real [KeyManagementService.instance] --
@@ -458,6 +425,12 @@ class CoupleSession extends ChangeNotifier {
        _pushTokens = pushTokens ?? NotificationService(),
        _dataWiper = dataWiper ?? SessionDataWiper(),
        _signOutOverride = signOut {
+    _pairing = PairingService(
+      coupleService: _coupleService,
+      keyManagementService: _keyManagementService,
+      notifyPartnerPaired: () =>
+          NotificationService().sendPartnerNotification(PartnerNotice.paired),
+    );
     _keyExchange = CoupleKeyExchange(
       // Read through a closure rather than captured: all three fields
       // resolve asynchronously and at different times, and the ordering
@@ -1552,40 +1525,17 @@ class CoupleSession extends ChangeNotifier {
     _isGeneratingCode = true;
     notifyListeners();
     try {
-      // E2EE photo encryption: this device mints the couple's photo key --
-      // it never leaves this device except AES-GCM-wrapped for a partner's
-      // public key (see CoupleKeyExchange.wrapForPartnerIfHeld) -- and posts its own
-      // public key so the joining partner can eventually be wrapped for.
-      // Keyed by _userId (falling back to a fixed slot only when genuinely
-      // offline/unauthenticated, e.g. this app's own no-network test/dev
-      // path) so two different real accounts never share one keypair --
-      // see KeyManagementService's class doc for the bug this fixes.
-      final keyOwnerId = _userId ?? 'offline';
-      final publicKey = await _keyManagementService.getOrCreatePublicKeyBase64(
-        keyOwnerId,
+      // This device mints the couple's photo key (PairingService). Keyed by
+      // _userId, falling back to a fixed slot only when genuinely offline or
+      // unauthenticated (this app's no-network test/dev path).
+      final created = await _pairing.createWorkspace(
+        keyOwnerId: _userId ?? 'offline',
       );
-      final coupleKeyBytes = await _keyManagementService.generateCoupleKey();
-
-      final result = await _coupleService.createRelationshipWorkspace(
-        publicKey: publicKey,
-      );
-      _coupleId = result['couple_id'] as String;
-
-      // Stored only once the workspace exists, so the key is tagged with the
-      // couple id it actually belongs to (see
-      // KeyManagementService.purgeCoupleKeyIfForDifferentCouple). Storing it
-      // before the RPC tagged it with whatever _coupleId happened to hold --
-      // null on a first pairing, the *previous* relationship's id on a
-      // re-pair.
-      await _keyManagementService.storeCoupleKey(
-        keyOwnerId,
-        coupleKeyBytes,
-        coupleId: _coupleId,
-      );
+      _coupleId = created.coupleId;
       _keyExchange.completeWaiter();
 
-      _coupleCode = result['pairing_code'] as String;
-      _recoveryCode = result['recovery_code'] as String;
+      _coupleCode = created.pairingCode;
+      _recoveryCode = created.recoveryCode;
       _status = RelationshipStatus.waiting;
       _isPaired = false;
       _isCreator = true;
@@ -1618,21 +1568,12 @@ class CoupleSession extends ChangeNotifier {
   /// Refreshes or rotates the 20-minute pairing code for the relationship workspace.
   Future<String?> refreshPairingCode({bool forceRotate = false}) async {
     if (!isSupabaseAvailable || _coupleId == null) return _coupleCode;
-    try {
-      final result = await _coupleService.getOrRotatePairingCode(
-        forceRotate: forceRotate,
-      );
-      if (result['success'] == true) {
-        final newCode = result['pairing_code'] as String?;
-        if (newCode != null && newCode.isNotEmpty) {
-          _coupleCode = newCode;
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setString(PrefsKeys.coupleCode, newCode);
-          notifyListeners();
-        }
-      }
-    } catch (e) {
-      debugPrint('Error in refreshPairingCode: $e');
+    final newCode = await _pairing.refreshPairingCode(forceRotate: forceRotate);
+    if (newCode != null) {
+      _coupleCode = newCode;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(PrefsKeys.coupleCode, newCode);
+      notifyListeners();
     }
     return _coupleCode;
   }
@@ -1650,73 +1591,10 @@ class CoupleSession extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(PrefsKeys.coupleCode, cleanCode);
 
-      if (isSupabaseAvailable && _userId != null) {
-        // E2EE photo encryption: post this device's public key so the
-        // creator can wrap the couple photo key for it (see
-        // CoupleKeyExchange.wrapForPartnerIfHeld, triggered on their end once their
-        // couples-stream observes this partner_id).
-        final publicKey = await _keyManagementService
-            .getOrCreatePublicKeyBase64(_userId!);
-        final result = await _coupleService.joinWithCode(
-          cleanCode,
-          publicKey: publicKey,
-        );
-        final bool success = result['success'] as bool? ?? false;
-
-        if (!success) {
-          debugPrint(
-            'join_relationship_with_code failed: ${result['error_code']}',
-          );
-          throw Exception(pairingFailureMessage(result));
-        }
-
-        final joinedCoupleId = result['couple_id'] as String;
-        final creatorId = result['partner_id'] as String;
-
-        _coupleId = joinedCoupleId;
-        _partnerId = creatorId;
-        _isPaired = true;
-        _status = RelationshipStatus.active;
-        _onboardingCompleted = false;
-
-        await prefs.setString(PrefsKeys.coupleId, _coupleId!);
-        await prefs.setString(PrefsKeys.partnerId, _partnerId!);
-        await prefs.setBool(PrefsKeys.isPaired, true);
-        await prefs.setBool(PrefsKeys.onboardingCompleted, false);
-
-        try {
-          await NotificationService().sendPartnerNotification(
-            PartnerNotice.paired,
-          );
-        } catch (e) {
-          debugPrint('CoupleSession: pairing partner notification failed: $e');
-        }
-
-        final coupleData = await Supabase.instance.client
-            .from(Tables.couples)
-            .select()
-            .eq('id', _coupleId!)
-            .maybeSingle();
-
-        if (coupleData != null) {
-          final startStr = coupleData['start_date'] as String?;
-          if (startStr != null) {
-            _startDate = DateTime.parse(startStr);
-            await prefs.setString(PrefsKeys.relationshipStartDate, startStr);
-          }
-          final hour = coupleData['start_time_hour'] as int?;
-          final minute = coupleData['start_time_minute'] as int?;
-          if (hour != null && minute != null) {
-            _startTime = TimeOfDay(hour: hour, minute: minute);
-            await prefs.setInt(PrefsKeys.relationshipStartHour, hour);
-            await prefs.setInt(PrefsKeys.relationshipStartMinute, minute);
-          }
-          _storyTitle = coupleData['story_title'] as String? ?? 'Our Story';
-          await prefs.setString(PrefsKeys.storyTitle, _storyTitle!);
-        }
-        return true;
-      }
-      return false;
+      if (!isSupabaseAvailable || _userId == null) return false;
+      final joined = await _pairing.join(cleanCode, userId: _userId!);
+      await applyJoinedCouple(joined);
+      return true;
     } catch (e) {
       debugPrint('Error in joinWithCode: $e');
       rethrow;
@@ -1724,6 +1602,43 @@ class CoupleSession extends ChangeNotifier {
       _isJoining = false;
       notifyListeners();
     }
+  }
+
+  /// Takes on the couple [PairingService.join] joined: its ids, then its
+  /// start date, time and title, each mirrored to SharedPreferences.
+  @visibleForTesting
+  Future<void> applyJoinedCouple(JoinedCouple joined) async {
+    final prefs = await SharedPreferences.getInstance();
+    _coupleId = joined.coupleId;
+    _partnerId = joined.partnerId;
+    _isPaired = true;
+    _status = RelationshipStatus.active;
+    _onboardingCompleted = false;
+
+    // Written from [joined], not re-read from the fields: those can change
+    // across these awaits.
+    await prefs.setString(PrefsKeys.coupleId, joined.coupleId);
+    await prefs.setString(PrefsKeys.partnerId, joined.partnerId);
+    await prefs.setBool(PrefsKeys.isPaired, true);
+    await prefs.setBool(PrefsKeys.onboardingCompleted, false);
+
+    final couple = joined.couple;
+    if (couple == null) return;
+    final startStr = couple['start_date'] as String?;
+    if (startStr != null) {
+      _startDate = DateTime.parse(startStr);
+      await prefs.setString(PrefsKeys.relationshipStartDate, startStr);
+    }
+    final hour = couple['start_time_hour'] as int?;
+    final minute = couple['start_time_minute'] as int?;
+    if (hour != null && minute != null) {
+      _startTime = TimeOfDay(hour: hour, minute: minute);
+      await prefs.setInt(PrefsKeys.relationshipStartHour, hour);
+      await prefs.setInt(PrefsKeys.relationshipStartMinute, minute);
+    }
+    final title = couple['story_title'] as String? ?? 'Our Story';
+    _storyTitle = title;
+    await prefs.setString(PrefsKeys.storyTitle, title);
   }
 
   /// Marks this user's onboarding finished for the couple they are in --
@@ -1783,45 +1698,18 @@ class CoupleSession extends ChangeNotifier {
     _isJoining = true;
     notifyListeners();
     try {
-      // E2EE photo encryption: a recovering device lost whatever keypair it
-      // had (that's the premise of recovery), so this always mints a fresh
-      // one and posts it -- the surviving partner re-wraps the couple photo
-      // key for it once their app next observes this new partner identity
-      // (CoupleKeyExchange.wrapForPartnerIfHeld).
-      final publicKey = await _keyManagementService.getOrCreatePublicKeyBase64(
-        _userId ?? 'offline',
-      );
-      final result = await _coupleService.recoverWithCode(
+      final coupleId = await _pairing.recover(
         code,
-        publicKey: publicKey,
+        keyOwnerId: _userId ?? 'offline',
       );
-      final bool success = result['success'] as bool? ?? false;
-      final errorCode = result['error_code'] as String?;
-      if (!success &&
-          (errorCode == 'USER_LOCKED' || errorCode == 'COUPLE_LOCKED')) {
-        final retryAfter = DateTime.tryParse(
-          result['retry_after'] as String? ?? '',
-        );
-        final minutes = retryAfter == null
-            ? 15
-            : (retryAfter.difference(DateTime.now()).inSeconds / 60)
-                  .ceil()
-                  .clamp(1, 15);
-        throw Exception(
-          'Too many recovery attempts. Please try again in $minutes minute${minutes == 1 ? '' : 's'}.',
-        );
-      }
-      if (success) {
-        _coupleId = result['couple_id'] as String;
+      if (coupleId == null) return false;
+      _coupleId = coupleId;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(PrefsKeys.coupleId, coupleId);
 
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(PrefsKeys.coupleId, _coupleId!);
-
-        // Triggers active sync streams
-        _initSupabaseSync();
-        return true;
-      }
-      return false;
+      // Triggers active sync streams
+      _initSupabaseSync();
+      return true;
     } catch (e) {
       debugPrint('Error in recoverRelationship: $e');
       rethrow;
@@ -1838,8 +1726,7 @@ class CoupleSession extends ChangeNotifier {
   /// already built.
   Future<String> regenerateRecoveryCode() async {
     try {
-      final result = await _coupleService.regenerateRecoveryCode();
-      final code = result['recovery_code'] as String;
+      final code = await _pairing.regenerateRecoveryCode();
       _recoveryCode = code;
       notifyListeners();
       return code;

@@ -1,0 +1,223 @@
+// PairingService (audit F-16): pairing and recovery as steps, out of
+// CoupleSession. Everything here was unreachable before -- a successful or
+// rejected join sat behind CoupleSession's private `_userId`, set only by the
+// real Supabase auth listener (see the scope note in pairing_flow_test.dart).
+
+import 'package:cryptography/cryptography.dart';
+import 'package:days_together/core/constants/prefs_keys.dart';
+import 'package:days_together/core/security/key_management_service.dart';
+import 'package:days_together/core/session/couple_session.dart';
+import 'package:days_together/core/session/pairing_service.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fake_couple_service.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late FakeCoupleService server;
+  late KeyManagementService keys;
+  late int partnerTold;
+  late PairingService pairing;
+
+  PairingService build({Future<void> Function()? notify}) => PairingService(
+    coupleService: server,
+    keyManagementService: keys,
+    notifyPartnerPaired: notify ?? () async => partnerTold++,
+  );
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (MethodCall methodCall) async => '.',
+        );
+    server = FakeCoupleService();
+    keys = KeyManagementService.withKeyPair(await X25519().newKeyPair());
+    partnerTold = 0;
+    pairing = build();
+  });
+
+  group('createWorkspace', () {
+    test('returns the codes and keeps the couple key, tagged with the new '
+        'couple', () async {
+      server.createWorkspaceResponse = {
+        'couple_id': 'couple-new',
+        'pairing_code': 'AB12CD34',
+        'recovery_code': 'REC-1',
+      };
+
+      final created = await pairing.createWorkspace(keyOwnerId: 'me');
+
+      expect(created.coupleId, 'couple-new');
+      expect(created.pairingCode, 'AB12CD34');
+      expect(created.recoveryCode, 'REC-1');
+      expect(server.lastCreateWorkspacePublicKey, isNotEmpty);
+      expect(await keys.loadCoupleKey('me'), hasLength(32));
+      // Tagged with this couple: a check for it keeps the key...
+      await keys.purgeCoupleKeyIfForDifferentCouple('me', 'couple-new');
+      expect(await keys.loadCoupleKey('me'), isNotNull);
+      // ...and one for any other couple drops it.
+      await keys.purgeCoupleKeyIfForDifferentCouple('me', 'couple-old');
+      expect(await keys.loadCoupleKey('me'), isNull);
+    });
+
+    test('stores no key when the server refuses', () async {
+      server.createWorkspaceError = Exception('offline');
+
+      await expectLater(
+        pairing.createWorkspace(keyOwnerId: 'me'),
+        throwsException,
+      );
+      expect(await keys.loadCoupleKey('me'), isNull);
+    });
+  });
+
+  group('join', () {
+    test(
+      'a valid code joins, tells the partner and reads the couple',
+      () async {
+        server.joinWithCodeResponse = {
+          'success': true,
+          'couple_id': 'couple-1',
+          'partner_id': 'creator-1',
+        };
+        server.coupleRow = {'start_date': '2024-02-14', 'story_title': 'Us'};
+
+        final joined = await pairing.join('AB12CD34', userId: 'me');
+
+        expect(joined.coupleId, 'couple-1');
+        expect(joined.partnerId, 'creator-1');
+        expect(joined.couple?['story_title'], 'Us');
+        expect(server.lastJoinCode, 'AB12CD34');
+        expect(server.lastJoinPublicKey, isNotEmpty);
+        expect(partnerTold, 1);
+      },
+    );
+
+    test('a refused code throws the reason and tells nobody', () async {
+      server.joinWithCodeResponse = {
+        'success': false,
+        'error_code': 'CODE_EXPIRED',
+      };
+
+      await expectLater(
+        pairing.join('AB12CD34', userId: 'me'),
+        throwsA(
+          predicate((e) => e.toString().contains('That code has expired')),
+        ),
+      );
+      expect(partnerTold, 0);
+    });
+
+    test('a failed notification does not undo the join', () async {
+      server.joinWithCodeResponse = {
+        'success': true,
+        'couple_id': 'couple-1',
+        'partner_id': 'creator-1',
+      };
+      pairing = build(notify: () async => throw Exception('push down'));
+
+      final joined = await pairing.join('AB12CD34', userId: 'me');
+      expect(joined.coupleId, 'couple-1');
+    });
+  });
+
+  group('recover', () {
+    test('an accepted code returns the couple', () async {
+      server.recoverWithCodeResponse = {
+        'success': true,
+        'couple_id': 'couple-9',
+      };
+      expect(await pairing.recover('REC-1', keyOwnerId: 'me'), 'couple-9');
+      expect(server.lastRecoverPublicKey, isNotEmpty);
+    });
+
+    test('a wrong code returns null', () async {
+      server.recoverWithCodeResponse = {
+        'success': false,
+        'error_code': 'INVALID_CODE',
+      };
+      expect(await pairing.recover('WRONG', keyOwnerId: 'me'), isNull);
+    });
+
+    test('a locked account says how long to wait', () async {
+      final now = DateTime.utc(2026, 12, 6, 12);
+      server.recoverWithCodeResponse = {
+        'success': false,
+        'error_code': 'COUPLE_LOCKED',
+        'retry_after': now.add(const Duration(minutes: 4)).toIso8601String(),
+      };
+      await expectLater(
+        pairing.recover('REC-1', keyOwnerId: 'me', now: now),
+        throwsA(predicate((e) => e.toString().contains('in 4 minutes'))),
+      );
+    });
+  });
+
+  group('refreshPairingCode', () {
+    test('returns a new code', () async {
+      server.getOrRotatePairingCodeResponse = {
+        'success': true,
+        'pairing_code': 'NEW12345',
+      };
+      expect(await pairing.refreshPairingCode(forceRotate: true), 'NEW12345');
+    });
+
+    test('returns null, not a blank code, when none came back', () async {
+      server.getOrRotatePairingCodeResponse = {
+        'success': true,
+        'pairing_code': '',
+      };
+      expect(await pairing.refreshPairingCode(), isNull);
+      server.getOrRotatePairingCodeResponse = {'success': false};
+      expect(await pairing.refreshPairingCode(), isNull);
+    });
+  });
+
+  test('regenerateRecoveryCode returns the new code', () async {
+    server.regenerateRecoveryCodeResponse = {
+      'success': true,
+      'recovery_code': 'REC-2',
+    };
+    expect(await pairing.regenerateRecoveryCode(), 'REC-2');
+  });
+
+  test('CoupleSession takes on a joined couple and mirrors it', () async {
+    final session = CoupleSession(
+      coupleService: server,
+      keyManagementService: keys,
+    );
+    // Let the constructor's load of saved state finish, as it has long
+    // before anyone joins in the app.
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    await session.applyJoinedCouple(
+      const JoinedCouple(
+        coupleId: 'couple-1',
+        partnerId: 'creator-1',
+        couple: {
+          'start_date': '2024-02-14T00:00:00.000Z',
+          'start_time_hour': 19,
+          'start_time_minute': 30,
+          'story_title': 'Kyoto',
+        },
+      ),
+    );
+
+    expect(session.coupleId, 'couple-1');
+    expect(session.partnerId, 'creator-1');
+    expect(session.isPaired, isTrue);
+    expect(session.startDate, DateTime.utc(2024, 2, 14));
+    expect(session.storyTitle, 'Kyoto');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(PrefsKeys.coupleId), 'couple-1');
+    expect(prefs.getString(PrefsKeys.partnerId), 'creator-1');
+    expect(prefs.getBool(PrefsKeys.isPaired), isTrue);
+    expect(prefs.getInt(PrefsKeys.relationshipStartHour), 19);
+    expect(prefs.getString(PrefsKeys.storyTitle), 'Kyoto');
+  });
+}

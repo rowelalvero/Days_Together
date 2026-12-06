@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:days_together/core/constants/tables.dart';
+
 /// A service to encapsulate all relationship pairing, unlinking, and recovery transactions.
 class CoupleService {
   CoupleService._();
@@ -74,6 +76,16 @@ class CoupleService {
       'regenerate_recovery_code',
     );
     return Map<String, dynamic>.from(response);
+  }
+
+  /// The couple's `couples` row, or null when it can't be read (RLS lets
+  /// only its two partners see it).
+  Future<Map<String, dynamic>?> fetchCouple(String coupleId) {
+    return Supabase.instance.client
+        .from(Tables.couples)
+        .select()
+        .eq('id', coupleId)
+        .maybeSingle();
   }
 
   /// Unlinks the current user, clearing workspace links in the database.
