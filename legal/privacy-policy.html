@@ -40,7 +40,7 @@
 <h2>The short version</h2>
 <ul>
   <li>What you add is shared with one person: the partner you pair with. No one else using the app can see it.</li>
-  <li><strong>Photos are end-to-end encrypted.</strong> They are encrypted on your phone, and only your and your partner’s devices hold the key. We cannot see them.</li>
+  <li><strong>Photos are end-to-end encrypted.</strong> They are encrypted on your phone, and only your and your partner’s devices hold the key. A backup copy of the key is locked with your recovery code, which we don’t keep. We cannot see your photos.</li>
   <li><strong>Everything else is not end-to-end encrypted.</strong> Chat messages, memories, notes, moods, calendar events, profile details and the rest are stored on our servers in a form we could technically read. We do not read, sell or share them, and we do not use them for advertising or to train AI.</li>
   <li>There are no ads and no advertising or analytics trackers.</li>
   <li>You can delete your account from inside the app at any time.</li>
@@ -57,12 +57,14 @@
   <tr><td>A push notification token for your device, and your notification settings</td><td>To notify you when your partner does something</td></tr>
   <tr><td>Whether you are currently online in the app</td><td>Shown to your partner only; not stored after you leave</td></tr>
   <tr><td>Security records: failed pairing and recovery attempts, and rate-limit counters</td><td>To stop people guessing pairing codes and to limit abuse</td></tr>
+  <tr><td>A backup of your photo key, locked with your recovery code</td><td>So your recovery code can unlock your photos on a new phone</td></tr>
   <tr><td>Crash reports (see below)</td><td>To find and fix bugs</td></tr>
 </table>
 <p>Your theme, a recent-activity list and cached copies of your data are also kept on your phone so the app opens quickly and works offline. They are removed from the phone when you sign out.</p>
 
 <h2>Encryption</h2>
-<p>Photos are encrypted on your device (AES-256-GCM) before they are uploaded. The key is shared between your and your partner’s devices using X25519 key agreement and never reaches our servers in a usable form. Neither we nor our hosting provider can view your photos. If both of you lose every device that holds the key, the photos cannot be recovered.</p>
+<p>Photos are encrypted on your device (AES-256-GCM) before they are uploaded. The key is shared between your and your partner’s devices using X25519 key agreement and never reaches our servers in a usable form. Neither we nor our hosting provider can view your photos.</p>
+<p>So that losing your phones doesn’t lose your photos, the app also stores a copy of the key on our servers, locked with your couple’s recovery code (Argon2id and AES-256-GCM). We keep only a scrambled form of that code that can’t be turned back into it, so we can’t unlock the copy. Entering the recovery code in the app unlocks your photos on a new phone. Two things to know: anyone who has your recovery code can unlock your photos, so keep it private; and when you use the code to rejoin your relationship, it is sent to our server to be checked. The copy is deleted whenever you get a new recovery code or leave the relationship. If you lose both your phones and your recovery code, the photos cannot be recovered.</p>
 <p>Everything else is protected in transit (HTTPS) and at rest by our hosting provider, and is accessible only to you and your partner through the app. It is not end-to-end encrypted: someone with administrative access to the database, which means us and our hosting provider, could technically read it. We access it only when needed to run, secure or repair the service, or when the law requires it.</p>
 
 <h2>Who else processes your data</h2>

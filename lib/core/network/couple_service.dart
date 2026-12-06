@@ -97,6 +97,26 @@ class CoupleService {
         .eq('id', coupleId);
   }
 
+  /// Stores the couple photo key's backup, sealed under the recovery code
+  /// whose public lookup half is [lookupKey]. False when the server refuses:
+  /// the caller isn't a member, or that is no longer the couple's code.
+  Future<bool> storeCoupleKeyBackup(String lookupKey, String backup) async {
+    final response = await Supabase.instance.client.rpc(
+      'store_couple_key_backup',
+      params: {'p_lookup_key': lookupKey, 'p_backup': backup},
+    );
+    return response == true;
+  }
+
+  /// The couple photo key's backup for the current recovery code, or null
+  /// when there is none.
+  Future<String?> fetchCoupleKeyBackup() async {
+    final response = await Supabase.instance.client.rpc(
+      'get_couple_key_backup',
+    );
+    return response as String?;
+  }
+
   /// Unlinks the current user, clearing workspace links in the database.
   Future<void> disconnectRelationshipWorkspace() async {
     await Supabase.instance.client.rpc('disconnect_relationship_workspace');

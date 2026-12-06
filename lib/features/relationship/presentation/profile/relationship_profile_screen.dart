@@ -9,6 +9,7 @@ import 'package:days_together/features/relationship/presentation/profile/compone
 import 'package:days_together/features/relationship/presentation/profile/components/profile_app_bar.dart';
 import 'package:days_together/features/relationship/presentation/profile/components/profile_header_section.dart';
 import 'package:days_together/features/relationship/presentation/profile/components/profile_info_card.dart';
+import 'package:days_together/features/relationship/presentation/profile/components/photo_key_backup_card.dart';
 import 'package:days_together/features/relationship/presentation/profile/components/regenerate_recovery_code_button.dart';
 import 'package:days_together/features/relationship/profile_controller.dart';
 import 'package:days_together/features/relationship/session_controller.dart';
@@ -67,6 +68,8 @@ class RelationshipProfileScreen extends ConsumerWidget {
                       const SizedBox(height: 32),
                       if (partnerJoined) ...[
                         PartnerKeySecurityCard(theme: theme),
+                        const SizedBox(height: 16),
+                        PhotoKeyBackupCard(theme: theme),
                         const SizedBox(height: 32),
                       ],
                       // Also without a code: after the partner unlinks there

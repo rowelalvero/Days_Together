@@ -21,7 +21,11 @@ import 'package:days_together/core/session/profile_writer.dart';
 
 // The pairing helpers lived here; callers keep importing this file.
 export 'package:days_together/core/session/pairing_service.dart'
-    show isPlausiblePairingCode, pairingFailureMessage, JoinedCouple;
+    show
+        isPlausiblePairingCode,
+        pairingFailureMessage,
+        JoinedCouple,
+        PhotoKeyRestore;
 import 'package:days_together/core/security/key_management_service.dart';
 import 'package:days_together/core/session/partner_presence.dart';
 import 'package:days_together/core/storage/storage_url_service.dart';
@@ -370,6 +374,38 @@ class CoupleSession extends ChangeNotifier {
       userId,
     );
     return KeyManagementService.safetyNumber(ownKey, partnerKey);
+  }
+
+  /// Unlocks the couple photo key on this device from its backup, with the
+  /// recovery code the user typed (audit F-05). See
+  /// [PairingService.restoreKey].
+  Future<PhotoKeyRestore> restorePhotoKey(String recoveryCode) async {
+    final userId = _userId;
+    final coupleId = _coupleId;
+    if (userId == null || coupleId == null) {
+      return PhotoKeyRestore.unavailable;
+    }
+    final result = await _pairing.restoreKey(
+      recoveryCode,
+      keyOwnerId: userId,
+      coupleId: coupleId,
+    );
+    if (result == PhotoKeyRestore.restored) {
+      _keyExchange.completeWaiter();
+      notifyListeners();
+    }
+    return result;
+  }
+
+  /// Whether this device holds the couple photo key, and whether the couple
+  /// has a backup of it ([backedUp] is null when that can't be checked).
+  Future<({bool held, bool? backedUp})> loadPhotoKeyStatus() async {
+    final userId = _userId;
+    if (userId == null || _coupleId == null) {
+      return (held: false, backedUp: null);
+    }
+    final held = await _keyManagementService.loadCoupleKey(userId) != null;
+    return (held: held, backedUp: await _pairing.hasKeyBackup());
   }
 
   /// The user verified the partner's new key: pin it and resume the photo
@@ -1631,6 +1667,8 @@ class CoupleSession extends ChangeNotifier {
       );
       if (coupleId == null) return false;
       _coupleId = coupleId;
+      // PairingService.recover restored the photo key if a backup opened.
+      _keyExchange.completeWaiter();
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(PrefsKeys.coupleId, coupleId);
 
@@ -1653,7 +1691,10 @@ class CoupleSession extends ChangeNotifier {
   /// already built.
   Future<String> regenerateRecoveryCode() async {
     try {
-      final code = await _pairing.regenerateRecoveryCode();
+      final code = await _pairing.regenerateRecoveryCode(
+        keyOwnerId: _userId,
+        coupleId: _coupleId,
+      );
       _recoveryCode = code;
       notifyListeners();
       return code;

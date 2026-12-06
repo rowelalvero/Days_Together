@@ -53,6 +53,14 @@ class SessionController extends Notifier<SessionState> {
   Future<void> acceptPartnerKeyChange() =>
       ref.read(coupleSessionProvider).acceptPartnerKeyChange();
 
+  /// Unlocks the photo key on this device with the recovery code.
+  Future<PhotoKeyRestore> restorePhotoKey(String recoveryCode) =>
+      ref.read(coupleSessionProvider).restorePhotoKey(recoveryCode);
+
+  /// Whether this device holds the photo key and whether it is backed up.
+  Future<({bool held, bool? backedUp})> loadPhotoKeyStatus() =>
+      ref.read(coupleSessionProvider).loadPhotoKeyStatus();
+
   Future<bool> joinWithCode(String code) =>
       ref.read(coupleSessionProvider).joinWithCode(code);
 

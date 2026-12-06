@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:days_together/core/network/couple_service.dart';
+import 'package:days_together/core/security/couple_key_backup.dart';
 import 'package:days_together/core/security/key_management_service.dart';
 
 /// Pairing and recovery, as steps rather than session state (audit F-16).
@@ -44,11 +45,13 @@ class PairingService {
     );
     final coupleId = result['couple_id'] as String;
     await _keys.storeCoupleKey(keyOwnerId, coupleKeyBytes, coupleId: coupleId);
+    final recoveryCode = result['recovery_code'] as String;
+    await _backUpKey(coupleKeyBytes, recoveryCode, coupleId);
 
     return CreatedWorkspace(
       coupleId: coupleId,
       pairingCode: result['pairing_code'] as String,
-      recoveryCode: result['recovery_code'] as String,
+      recoveryCode: recoveryCode,
     );
   }
 
@@ -118,7 +121,17 @@ class PairingService {
       publicKey: publicKey,
     );
     if (result['success'] as bool? ?? false) {
-      return result['couple_id'] as String;
+      final coupleId = result['couple_id'] as String;
+      // This device has just made a fresh keypair, so it holds no photo key.
+      // The backup opens with the code just entered; without one, the
+      // partner's device re-wraps the key for this one as before.
+      final restored = await restoreKey(
+        code,
+        keyOwnerId: keyOwnerId,
+        coupleId: coupleId,
+      );
+      debugPrint('PairingService: photo key after recovery: ${restored.name}');
+      return coupleId;
     }
     final errorCode = result['error_code'] as String?;
     if (errorCode == 'USER_LOCKED' || errorCode == 'COUPLE_LOCKED') {
@@ -131,10 +144,116 @@ class PairingService {
   }
 
   /// Rotates the recovery code server-side and returns the new plaintext.
-  Future<String> regenerateRecoveryCode() async {
+  ///
+  /// The server drops the photo key's backup with the old code. When this
+  /// device holds the key for [coupleId], it backs it up again under the
+  /// new one.
+  Future<String> regenerateRecoveryCode({
+    String? keyOwnerId,
+    String? coupleId,
+  }) async {
     final result = await _coupleService.regenerateRecoveryCode();
-    return result['recovery_code'] as String;
+    final code = result['recovery_code'] as String;
+    if (keyOwnerId != null && coupleId != null) {
+      final key = await _keys.loadCoupleKey(keyOwnerId);
+      if (key != null) await _backUpKey(key, code, coupleId);
+    }
+    return code;
   }
+
+  /// Unlocks the couple photo key on this device from its backup, using the
+  /// recovery code the user entered (audit F-05).
+  ///
+  /// Never replaces a key the device already holds: a backup can be older
+  /// than that key, and swapping keys would hide every photo shared since.
+  Future<PhotoKeyRestore> restoreKey(
+    String recoveryCode, {
+    required String keyOwnerId,
+    required String coupleId,
+  }) async {
+    if (await _keys.loadCoupleKey(keyOwnerId) != null) {
+      return PhotoKeyRestore.alreadyHeld;
+    }
+    final String? backup;
+    try {
+      backup = await _coupleService.fetchCoupleKeyBackup();
+    } catch (e) {
+      debugPrint('PairingService: fetching the photo key backup failed: $e');
+      return PhotoKeyRestore.unavailable;
+    }
+    if (backup == null) return PhotoKeyRestore.noBackup;
+
+    final key = await CoupleKeyBackup.open(
+      backup: backup,
+      recoveryCode: recoveryCode,
+      coupleId: coupleId,
+    );
+    if (key == null) return PhotoKeyRestore.wrongCode;
+    await _keys.storeCoupleKey(keyOwnerId, key, coupleId: coupleId);
+    return PhotoKeyRestore.restored;
+  }
+
+  /// Whether the couple has a photo key backup for its current recovery
+  /// code. Null when that can't be checked (offline).
+  Future<bool?> hasKeyBackup() async {
+    try {
+      return await _coupleService.fetchCoupleKeyBackup() != null;
+    } catch (e) {
+      debugPrint('PairingService: checking the photo key backup failed: $e');
+      return null;
+    }
+  }
+
+  /// Seals [coupleKey] under [recoveryCode] and stores it. Best-effort: a
+  /// failure leaves the couple without a backup, which they can make again
+  /// by getting a new recovery code, so it is logged rather than thrown.
+  Future<void> _backUpKey(
+    Uint8List coupleKey,
+    String recoveryCode,
+    String coupleId,
+  ) async {
+    final lookupKey = CoupleKeyBackup.lookupKeyOf(recoveryCode);
+    if (lookupKey == null) {
+      debugPrint(
+        'PairingService: not a recovery code; photo key not backed up',
+      );
+      return;
+    }
+    try {
+      final sealed = await CoupleKeyBackup.seal(
+        coupleKey: coupleKey,
+        recoveryCode: recoveryCode,
+        coupleId: coupleId,
+      );
+      final stored = await _coupleService.storeCoupleKeyBackup(
+        lookupKey,
+        sealed,
+      );
+      if (!stored) {
+        debugPrint('PairingService: the server refused the photo key backup');
+      }
+    } catch (e) {
+      debugPrint('PairingService: backing up the photo key failed: $e');
+    }
+  }
+}
+
+/// What [PairingService.restoreKey] did.
+enum PhotoKeyRestore {
+  /// The key is now on this device.
+  restored,
+
+  /// This device already had a key; nothing changed.
+  alreadyHeld,
+
+  /// The couple has no backup for its current recovery code.
+  noBackup,
+
+  /// The code doesn't open the backup.
+  wrongCode,
+
+  /// The backup couldn't be fetched (offline).
+  unavailable,
 }
 
 /// What [PairingService.createWorkspace] made.

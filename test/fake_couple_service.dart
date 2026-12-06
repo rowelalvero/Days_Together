@@ -97,6 +97,30 @@ class FakeCoupleService implements CoupleService {
     coupleUpdates.add((coupleId, data));
   }
 
+  /// The stored key backup and the lookup key it was stored for. A test
+  /// sets [currentLookupKey] to make a store for any other code fail.
+  String? keyBackup;
+  String? keyBackupLookupKey;
+  String? currentLookupKey;
+  Object? keyBackupError;
+
+  @override
+  Future<bool> storeCoupleKeyBackup(String lookupKey, String backup) async {
+    if (keyBackupError != null) throw keyBackupError!;
+    if (currentLookupKey != null && lookupKey != currentLookupKey) {
+      return false;
+    }
+    keyBackup = backup;
+    keyBackupLookupKey = lookupKey;
+    return true;
+  }
+
+  @override
+  Future<String?> fetchCoupleKeyBackup() async {
+    if (keyBackupError != null) throw keyBackupError!;
+    return keyBackup;
+  }
+
   @override
   Future<void> disconnectRelationshipWorkspace() async {}
 }

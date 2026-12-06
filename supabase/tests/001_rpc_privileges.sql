@@ -63,6 +63,10 @@ select set_eq(
     -- (20261205130000).
     'request_deletion(text,uuid)',
     'resolve_deletion_request(uuid,boolean)',
+    -- The couple photo key's backup under the recovery code; members only
+    -- (20261206160000, audit F-05).
+    'store_couple_key_backup(text,text)',
+    'get_couple_key_backup()',
     -- RLS predicate used by every couple-scoped policy; policies run as the
     -- querying role, so it must stay executable. Side-effect free.
     'is_member_of_couple(uuid)',

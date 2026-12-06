@@ -5,6 +5,7 @@
 
 import 'package:cryptography/cryptography.dart';
 import 'package:days_together/core/constants/prefs_keys.dart';
+import 'package:days_together/core/security/couple_key_backup.dart';
 import 'package:days_together/core/security/key_management_service.dart';
 import 'package:days_together/core/session/couple_session.dart';
 import 'package:days_together/core/session/pairing_service.dart';
@@ -184,6 +185,142 @@ void main() {
       'recovery_code': 'REC-2',
     };
     expect(await pairing.regenerateRecoveryCode(), 'REC-2');
+  });
+
+  group('photo key backup (audit F-05)', () {
+    const code = 'ABC123-K7M2-Q9XP-4HTR-W8ZN';
+
+    test(
+      'creating a workspace backs the key up under its recovery code',
+      () async {
+        server.createWorkspaceResponse = {
+          'couple_id': 'couple-1',
+          'pairing_code': 'AB12CD34',
+          'recovery_code': code,
+        };
+        await pairing.createWorkspace(keyOwnerId: 'me');
+
+        expect(server.keyBackupLookupKey, 'ABC123');
+        final key = await keys.loadCoupleKey('me');
+        expect(
+          await CoupleKeyBackup.open(
+            backup: server.keyBackup!,
+            recoveryCode: code,
+            coupleId: 'couple-1',
+          ),
+          key,
+        );
+      },
+    );
+
+    test('a failed backup does not fail the workspace', () async {
+      server.createWorkspaceResponse = {
+        'couple_id': 'couple-1',
+        'pairing_code': 'AB12CD34',
+        'recovery_code': code,
+      };
+      server.keyBackupError = Exception('offline');
+      final created = await pairing.createWorkspace(keyOwnerId: 'me');
+      expect(created.coupleId, 'couple-1');
+      expect(await keys.loadCoupleKey('me'), isNotNull);
+    });
+
+    test(
+      'a new recovery code makes a new backup when this phone has the key',
+      () async {
+        await keys.storeCoupleKey(
+          'me',
+          Uint8List.fromList(List.filled(32, 9)),
+          coupleId: 'couple-1',
+        );
+        server.regenerateRecoveryCodeResponse = {'recovery_code': code};
+
+        await pairing.regenerateRecoveryCode(
+          keyOwnerId: 'me',
+          coupleId: 'couple-1',
+        );
+        expect(server.keyBackupLookupKey, 'ABC123');
+      },
+    );
+
+    test('...and none when it does not', () async {
+      server.regenerateRecoveryCodeResponse = {'recovery_code': code};
+      await pairing.regenerateRecoveryCode(
+        keyOwnerId: 'me',
+        coupleId: 'couple-1',
+      );
+      expect(server.keyBackup, isNull);
+    });
+
+    Future<Uint8List> backUp() async {
+      final key = Uint8List.fromList(List.generate(32, (i) => i));
+      server.keyBackup = await CoupleKeyBackup.seal(
+        coupleKey: key,
+        recoveryCode: code,
+        coupleId: 'couple-1',
+      );
+      return key;
+    }
+
+    test('a new phone unlocks the key with the recovery code', () async {
+      final key = await backUp();
+      expect(
+        await pairing.restoreKey(code, keyOwnerId: 'me', coupleId: 'couple-1'),
+        PhotoKeyRestore.restored,
+      );
+      expect(await keys.loadCoupleKey('me'), key);
+      // Tagged with the couple, like every other stored key.
+      await keys.purgeCoupleKeyIfForDifferentCouple('me', 'couple-1');
+      expect(await keys.loadCoupleKey('me'), key);
+    });
+
+    test('a wrong code unlocks nothing', () async {
+      await backUp();
+      expect(
+        await pairing.restoreKey(
+          'ABC123-AAAA-BBBB-CCCC-DDDD',
+          keyOwnerId: 'me',
+          coupleId: 'couple-1',
+        ),
+        PhotoKeyRestore.wrongCode,
+      );
+      expect(await keys.loadCoupleKey('me'), isNull);
+    });
+
+    test('a key already on the phone is never replaced', () async {
+      await backUp();
+      final mine = Uint8List.fromList(List.filled(32, 1));
+      await keys.storeCoupleKey('me', mine, coupleId: 'couple-1');
+      expect(
+        await pairing.restoreKey(code, keyOwnerId: 'me', coupleId: 'couple-1'),
+        PhotoKeyRestore.alreadyHeld,
+      );
+      expect(await keys.loadCoupleKey('me'), mine);
+    });
+
+    test('no backup, or no connection, says so', () async {
+      expect(
+        await pairing.restoreKey(code, keyOwnerId: 'me', coupleId: 'couple-1'),
+        PhotoKeyRestore.noBackup,
+      );
+      expect(await pairing.hasKeyBackup(), isFalse);
+      server.keyBackupError = Exception('offline');
+      expect(
+        await pairing.restoreKey(code, keyOwnerId: 'me', coupleId: 'couple-1'),
+        PhotoKeyRestore.unavailable,
+      );
+      expect(await pairing.hasKeyBackup(), isNull);
+    });
+
+    test('recovering with the code restores the key too', () async {
+      final key = await backUp();
+      server.recoverWithCodeResponse = {
+        'success': true,
+        'couple_id': 'couple-1',
+      };
+      expect(await pairing.recover(code, keyOwnerId: 'me'), 'couple-1');
+      expect(await keys.loadCoupleKey('me'), key);
+    });
   });
 
   test('CoupleSession takes on a joined couple and mirrors it', () async {
