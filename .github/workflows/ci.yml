@@ -113,7 +113,7 @@ jobs:
       - uses: actions/checkout@v4
 
       # The JDK Gradle 9.5 / AGP 9.3 is verified with locally.
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
