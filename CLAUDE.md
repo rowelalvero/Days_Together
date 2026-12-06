@@ -51,6 +51,42 @@ Never put a Supabase `service_role` key in the client. See [BUILD_AND_RUN.md](BU
 - RLS is the actual security boundary: every table's policies key off `couple_id` so only the two paired partners can read or write a couple's rows -- except `gift_reminders`, which are private to their creator (`created_by`; invariant S17). When adding a feature/table, a migration with correct RLS is not optional.
 - Supabase blocks direct SQL DML against the `storage` schema. Deleting stored objects is a Storage API operation (`supabase storage rm ss:///bucket/prefix -r --experimental --yes`), not something a migration can express.
 
+## Required workflow: Graphify first
+
+Every code change and every question about how code connects starts here. Skip it only for a small, isolated question that one file answers.
+
+The graph is `graphify-out/graph.json` (gitignored). It covers `lib/` only. `.github/`, `android/`, `ios/`, `supabase/`, `test/` and `docs/` are not in it, so read those directly, and say that you did.
+
+1. **Before investigating.** If the graph exists, query it (`graphify query "..."`, `graphify path "A" "B"`, `graphify explain "X"`) before searching the repo. Don't rebuild it unnecessarily. If it is missing and the task is more than a lookup, build it with `/graphify`.
+2. **Before changing code**, use the graph to find:
+   - the entry points and execution paths;
+   - the classes, functions and providers involved;
+   - their callers and what depends on them;
+   - shared components, where a change can cause regressions elsewhere;
+   - the tests that cover them.
+3. **Verify in source.** Read the files the graph points to. An `INFERRED` or `AMBIGUOUS` edge is a lead to check, not a fact: only what you read in the code counts as behavior.
+4. **While implementing**, keep these rules:
+   - Follow the architecture in this file.
+   - Make focused changes rather than broad refactors.
+   - Check every consumer of a shared module you touch.
+   - Don't duplicate logic that already exists.
+   - Keep business logic in the controller or service layer, or behind RLS and RPCs on the server.
+   - Don't change an API contract unless asked.
+5. **After implementing:**
+   - Run the relevant tests and `flutter analyze`.
+   - If the change added, moved or removed files or symbols, refresh the graph with `/graphify --update`.
+   - Review any unexpected new dependency, and confirm that every consumer you found still works.
+   - Record any new architectural constraint here.
+6. **Report** every substantial task in six parts:
+   1. What the graph showed.
+   2. What the source confirmed.
+   3. Which modules and dependencies are affected.
+   4. What changed.
+   5. Which tests ran, and their results.
+   6. Remaining risks and open questions.
+
+The graph is an aid, not proof. A clean graph never makes a change safe, complete or production-ready. Tests, analysis, running the app and security review do.
+
 ## Architecture
 
 `lib/` is feature-first with four top-level directories. **Do not add global `screens/`, `models/`, `services/`, or `providers/` folders** — those were dissolved and the architecture test guards against their return in spirit.
