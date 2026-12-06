@@ -87,6 +87,16 @@ class FakeCoupleService implements CoupleService {
   @override
   Future<Map<String, dynamic>?> fetchCouple(String coupleId) async => coupleRow;
 
+  /// Every [updateCouple] call, in order.
+  final List<(String, Map<String, dynamic>)> coupleUpdates = [];
+  Object? updateCoupleError;
+
+  @override
+  Future<void> updateCouple(String coupleId, Map<String, dynamic> data) async {
+    if (updateCoupleError != null) throw updateCoupleError!;
+    coupleUpdates.add((coupleId, data));
+  }
+
   @override
   Future<void> disconnectRelationshipWorkspace() async {}
 }

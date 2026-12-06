@@ -116,7 +116,7 @@ lib/
 
 The entire app hangs off one couple relationship. [lib/core/session/couple_session.dart](lib/core/session/couple_session.dart) (`CoupleSession`, a `ChangeNotifier`) owns auth state, both partners' profile data, pairing/recovery codes, and the `users`/`couples` realtime streams. It mirrors state to `SharedPreferences` for instant offline resume.
 
-It is being split up gradually (audit F-16). Pairing and recovery already live in `PairingService` ([lib/core/session/pairing_service.dart](lib/core/session/pairing_service.dart)). That class holds no state and reaches Supabase only through `CoupleService`. It returns what happened, and `CoupleSession` applies the result to its fields and preferences. Follow the same pattern for the next extraction.
+It was split up in audit F-16. Two pieces have moved out: pairing and recovery to `PairingService` ([lib/core/session/pairing_service.dart](lib/core/session/pairing_service.dart)), and profile, avatar and couple-detail writes to `ProfileWriter` ([lib/core/session/profile_writer.dart](lib/core/session/profile_writer.dart)). Neither holds state, and both reach Supabase only through `CoupleService` and `ProfileService`. They do the work and `CoupleSession` applies the result to its fields and preferences. Add new pairing or profile writes there, not to `CoupleSession`.
 
 It lives in `core/`, not in a feature, because `core/riverpod/supabase_lifecycle_notifier.dart` depends on it and most feature controllers read it — a feature home would invert the "core must not import features" rule.
 

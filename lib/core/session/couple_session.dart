@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:days_together/core/notifications/partner_notice.dart';
-import 'dart:io';
 import 'package:days_together/core/ui/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,6 +17,7 @@ import 'package:days_together/core/activity/recent_activity_service.dart';
 import 'package:days_together/core/session/session_data_wiper.dart';
 import 'package:days_together/core/session/couple_key_exchange.dart';
 import 'package:days_together/core/session/pairing_service.dart';
+import 'package:days_together/core/session/profile_writer.dart';
 
 // The pairing helpers lived here; callers keep importing this file.
 export 'package:days_together/core/session/pairing_service.dart'
@@ -398,11 +398,13 @@ class CoupleSession extends ChangeNotifier {
   }
 
   final CoupleService _coupleService;
+  final ProfileService _profileService;
   final KeyManagementService _keyManagementService;
   final PushTokenRegistry _pushTokens;
   final SessionDataWiper _dataWiper;
   final Future<void> Function()? _signOutOverride;
   late final PairingService _pairing;
+  late final ProfileWriter _profileWriter;
 
   /// [coupleService] defaults to the real [CoupleService.instance], and
   /// [keyManagementService] to the real [KeyManagementService.instance] --
@@ -415,11 +417,13 @@ class CoupleSession extends ChangeNotifier {
   /// Supabase + Google sign-out.
   CoupleSession({
     CoupleService? coupleService,
+    ProfileService? profileService,
     KeyManagementService? keyManagementService,
     PushTokenRegistry? pushTokens,
     SessionDataWiper? dataWiper,
     Future<void> Function()? signOut,
   }) : _coupleService = coupleService ?? CoupleService.instance,
+       _profileService = profileService ?? ProfileService.instance,
        _keyManagementService =
            keyManagementService ?? KeyManagementService.instance,
        _pushTokens = pushTokens ?? NotificationService(),
@@ -430,6 +434,12 @@ class CoupleSession extends ChangeNotifier {
       keyManagementService: _keyManagementService,
       notifyPartnerPaired: () =>
           NotificationService().sendPartnerNotification(PartnerNotice.paired),
+    );
+    _profileWriter = ProfileWriter(
+      profileService: _profileService,
+      coupleService: _coupleService,
+      notifyPartner: (notice) =>
+          NotificationService().sendPartnerNotification(notice),
     );
     _keyExchange = CoupleKeyExchange(
       // Read through a closure rather than captured: all three fields
@@ -1203,14 +1213,9 @@ class CoupleSession extends ChangeNotifier {
     _yourActivity = activity;
     notifyListeners();
     if (_userId != null) {
-      try {
-        await Supabase.instance.client
-            .from(Tables.users)
-            .update({'current_activity': activity})
-            .eq('id', _userId!);
-      } catch (e) {
-        debugPrint('Error updating current activity: $e');
-      }
+      await _profileWriter.saveOwnDetails(_userId!, {
+        'current_activity': activity,
+      });
     }
   }
 
@@ -1220,13 +1225,7 @@ class CoupleSession extends ChangeNotifier {
     await prefs.setString(PrefsKeys.yourName, name);
 
     if (isSupabaseAvailable && _userId != null) {
-      try {
-        await ProfileService.instance.updateUserDetails(_userId!, {
-          'display_name': name,
-        });
-      } catch (e) {
-        debugPrint('Supabase setYourName display_name update failed: $e');
-      }
+      await _profileWriter.saveOwnDetails(_userId!, {'display_name': name});
     }
     notifyListeners();
   }
@@ -1234,56 +1233,26 @@ class CoupleSession extends ChangeNotifier {
   Future<void> _syncLocalDetailsToCloud() async {
     if (!isSupabaseAvailable || _coupleId == null) return;
 
-    // 1. Sync self profile details to public.users
+    // 1. This user's name and avatar. (The 12 license fields used to get a
+    // second push here; LicenseController.updateFields owns them now, and a
+    // license field set offline whose push failed is a known, accepted gap.)
     if (_userId != null) {
-      try {
-        final userUpdates = <String, dynamic>{};
-        if (_yourName != null) userUpdates['display_name'] = _yourName;
-        if (_yourAvatarPath != null) {
-          userUpdates['avatar_url'] = _yourAvatarPath;
-        }
-        // The 12 license fields (gender..signature) used to get a second
-        // sync attempt here on newly pairing, in case their write-time push
-        // (now LicenseController.updateFields, still try/catch-silent on
-        // failure exactly like the code this replaced) had failed earlier.
-        // Neither RelationshipProvider nor CoupleSession holds those fields
-        // to re-push -- narrower resync coverage than before for this one
-        // edge case (offline-set license fields whose original push failed,
-        // never edited again), acknowledged and left as a known gap rather
-        // than building new Riverpod-from-non-widget plumbing to close it
-        // (see migration-roadmap.md's Phase 5 corrections).
-
-        if (userUpdates.isNotEmpty) {
-          await ProfileService.instance.updateUserDetails(
-            _userId!,
-            userUpdates,
-          );
-        }
-      } catch (e) {
-        debugPrint('_syncLocalDetailsToCloud users update failed: $e');
-      }
+      await _profileWriter.saveOwnDetails(_userId!, {
+        'display_name': ?_yourName,
+        'avatar_url': ?_yourAvatarPath,
+      });
     }
 
-    // 2. Sync couples table details
-    try {
-      final coupleUpdates = <String, dynamic>{};
-      if (_storyTitle != null) coupleUpdates['story_title'] = _storyTitle;
-      if (_startDate != null) {
-        coupleUpdates['start_date'] = _startDate!.toIso8601String();
-      }
-      if (_startTime != null) {
-        coupleUpdates['start_time_hour'] = _startTime!.hour;
-        coupleUpdates['start_time_minute'] = _startTime!.minute;
-      }
-      if (coupleUpdates.isNotEmpty) {
-        await Supabase.instance.client
-            .from(Tables.couples)
-            .update(coupleUpdates)
-            .eq('id', _coupleId!);
-      }
-    } catch (e) {
-      debugPrint('CoupleSession: persisting couple start date/time failed: $e');
-    }
+    // 2. The couple's title, start date and time.
+    await _profileWriter.saveCoupleDetails(
+      _coupleId!,
+      ProfileWriter.coupleDetails(
+        storyTitle: _storyTitle,
+        startDate: _startDate,
+        startHour: _startTime?.hour,
+        startMinute: _startTime?.minute,
+      ),
+    );
 
     // 3. Upload the avatar if it is still only a local file.
     // Must test for a real device path, NOT `!startsWith('http')`: avatar refs
@@ -1296,17 +1265,20 @@ class CoupleSession extends ChangeNotifier {
     }
   }
 
+  /// Saves [details] to the couple's row without holding up the caller.
+  void _saveCoupleDetailsInBackground(Map<String, dynamic> details) {
+    final coupleId = _coupleId;
+    if (coupleId == null) return;
+    unawaited(_profileWriter.saveCoupleDetails(coupleId, details));
+  }
+
   Future<void> setStoryTitle(String title) async {
     _storyTitle = title;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(PrefsKeys.storyTitle, title);
-    if (_coupleId != null) {
-      Supabase.instance.client
-          .from(Tables.couples)
-          .update({'story_title': title})
-          .eq('id', _coupleId!)
-          .then((_) {});
-    }
+    _saveCoupleDetailsInBackground(
+      ProfileWriter.coupleDetails(storyTitle: title),
+    );
     notifyListeners();
   }
 
@@ -1317,13 +1289,9 @@ class CoupleSession extends ChangeNotifier {
       PrefsKeys.relationshipStartDate,
       date.toIso8601String(),
     );
-    if (_coupleId != null) {
-      Supabase.instance.client
-          .from(Tables.couples)
-          .update({'start_date': date.toIso8601String()})
-          .eq('id', _coupleId!)
-          .then((_) {});
-    }
+    _saveCoupleDetailsInBackground(
+      ProfileWriter.coupleDetails(startDate: date),
+    );
     notifyListeners();
 
     await RecentActivityService.instance.logActivity(
@@ -1341,16 +1309,12 @@ class CoupleSession extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(PrefsKeys.relationshipStartHour, time.hour);
     await prefs.setInt(PrefsKeys.relationshipStartMinute, time.minute);
-    if (_coupleId != null) {
-      Supabase.instance.client
-          .from(Tables.couples)
-          .update({
-            'start_time_hour': time.hour,
-            'start_time_minute': time.minute,
-          })
-          .eq('id', _coupleId!)
-          .then((_) {});
-    }
+    _saveCoupleDetailsInBackground(
+      ProfileWriter.coupleDetails(
+        startHour: time.hour,
+        startMinute: time.minute,
+      ),
+    );
     notifyListeners();
   }
 
@@ -1363,22 +1327,12 @@ class CoupleSession extends ChangeNotifier {
 
     if (isSupabaseAvailable) {
       if (_userId != null) {
-        try {
-          await ProfileService.instance.updateUserDetails(_userId!, {
-            'display_name': yours,
-          });
-        } catch (e) {
-          debugPrint('Supabase setNames self update failed: $e');
-        }
+        await _profileWriter.saveOwnDetails(_userId!, {'display_name': yours});
       }
       if (_partnerId != null) {
-        try {
-          await ProfileService.instance.updatePartnerProfile(_partnerId!, {
-            'display_name': partner,
-          });
-        } catch (e) {
-          debugPrint('Supabase setNames partner update failed: $e');
-        }
+        await _profileWriter.savePartnerDetails(_partnerId!, {
+          'display_name': partner,
+        });
       }
     }
     notifyListeners();
@@ -1402,10 +1356,6 @@ class CoupleSession extends ChangeNotifier {
 
   /// Applies one partner's avatar change, uploading first when [path] is a
   /// real device file, and returns the ref to store on the session.
-  ///
-  /// The "your" and "partner" halves of [setAvatars] were near-identical
-  /// 35-line blocks differing only in which field, prefs key, and owner id
-  /// they used. This is that block, parameterised once.
   Future<String> _applyAvatarChange({
     required SharedPreferences prefs,
     required String path,
@@ -1420,21 +1370,14 @@ class CoupleSession extends ChangeNotifier {
       return _persistAvatarRef(prefs, prefsKey, path);
     }
 
-    if (!await File(path).exists()) {
-      throw Exception(missingFileMessage);
-    }
-
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    // Returns the storage path, not a URL.
-    final ref = await ProfileService.instance.uploadAvatar(
-      bucketName: StorageBuckets.avatars,
-      filePath: path,
-      storagePath: 'couples/$_coupleId/avatars/${ownerId}_$timestamp.jpg',
+    final ref = await _profileWriter.uploadAvatar(
+      localPath: path,
+      coupleId: _coupleId!,
+      ownerId: ownerId,
+      missingFileMessage: missingFileMessage,
     );
 
-    // Reclaim the disk cache held by the superseded object. No cache busting
-    // is needed on the new ref: the path embeds a timestamp, so it is already
-    // a distinct cache key.
+    // Reclaim the disk cache held by the superseded object.
     await _clearStaleAvatarCache(prefsKey, supersededRef);
 
     await prefs.setString(prefsKey, ref);
@@ -1468,28 +1411,12 @@ class CoupleSession extends ChangeNotifier {
         );
       }
 
-      if (yourPath != null && _yourAvatarPath != null && _userId != null) {
-        await ProfileService.instance.updateUserDetails(_userId!, {
-          'avatar_url': _yourAvatarPath,
-        });
-      }
-      if (partnerPath != null &&
-          _partnerAvatarPath != null &&
-          _partnerId != null) {
-        await ProfileService.instance.updatePartnerProfile(_partnerId!, {
-          'avatar_url': _partnerAvatarPath,
-        });
-      }
-
-      try {
-        NotificationService().sendPartnerNotification(
-          PartnerNotice.profilePhotoUpdated,
-        );
-      } catch (e) {
-        debugPrint(
-          'CoupleSession: profile-photo partner notification failed: $e',
-        );
-      }
+      await _profileWriter.publishAvatars(
+        userId: _userId,
+        yourRef: yourPath != null ? _yourAvatarPath : null,
+        partnerId: _partnerId,
+        partnerRef: partnerPath != null ? _partnerAvatarPath : null,
+      );
     } else {
       // Offline, or not yet in a couple: nothing to upload to, so both sides
       // are just stored locally.

@@ -88,6 +88,15 @@ class CoupleService {
         .maybeSingle();
   }
 
+  /// Updates columns of the couple's `couples` row (RLS lets only its two
+  /// partners write it).
+  Future<void> updateCouple(String coupleId, Map<String, dynamic> data) async {
+    await Supabase.instance.client
+        .from(Tables.couples)
+        .update(data)
+        .eq('id', coupleId);
+  }
+
   /// Unlinks the current user, clearing workspace links in the database.
   Future<void> disconnectRelationshipWorkspace() async {
     await Supabase.instance.client.rpc('disconnect_relationship_workspace');
