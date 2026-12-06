@@ -112,10 +112,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      # The JDK Gradle 9.5 / AGP 9.3 is verified with locally.
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - uses: subosito/flutter-action@v2
         with:
@@ -130,10 +131,18 @@ jobs:
       # plugin), with the AppConfig fallbacks -- no secrets needed. CI holds
       # no upload key, so the bundle is debug-signed: it is a build check,
       # deliberately not kept as an artifact, and can't be published.
+      # On failure, the end of the build output is also posted as an error
+      # annotation, which (unlike the job log) can be read without signing in.
       - name: Release app bundle
         env:
           ALLOW_DEBUG_SIGNED_RELEASE: "true"
-        run: flutter build appbundle --release
+        run: |
+          set -o pipefail
+          if ! flutter build appbundle --release 2>&1 | tee build.log; then
+            tail -n 60 build.log | sed -e 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' > tail.txt
+            echo "::error title=Release app bundle failed::$(cat tail.txt)"
+            exit 1
+          fi
 
   dependencies:
     runs-on: ubuntu-latest
