@@ -23,7 +23,7 @@ dependencies:
   fl_chart: ^0.70.2
   share_plus: ^10.1.4
   confetti: ^0.8.0
-  google_fonts: ^6.2.1
+  google_fonts: ^8.2.1
   flutter_local_notifications: ^18.0.1
   firebase_core: ^4.11.0
   firebase_messaging: ^16.4.0
