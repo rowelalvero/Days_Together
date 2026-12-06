@@ -149,7 +149,7 @@ Uncaught errors go to Firebase Crashlytics through `CrashReporter` ([lib/core/er
 
 ## Testing notes
 
-CI (`.github/workflows/ci.yml`) runs all of the above on every push and PR: format, analyze and `flutter test`; then a real Supabase stack with `supabase db reset`, `supabase test db` and the Realtime e2e tests.
+CI (`.github/workflows/ci.yml`) runs all of the above on every push and PR: format, analyze and `flutter test`; then a real Supabase stack with `supabase db reset`, `supabase test db` and the Realtime e2e tests; a debug-signed Android release build; and an OSV-Scanner check of `pubspec.lock` and `package-lock.json` (Dependabot proposes the updates). Its `FLUTTER_VERSION` must satisfy the `flutter:` minimum in `pubspec.lock`, or `flutter pub get` fails and nothing else runs.
 
 Tests live in [test/](test/). Conventions worth copying:
 

@@ -7,6 +7,9 @@
 #               the pgTAP security suite, then the e2e tests against the real
 #               server (things pgTAP cannot see -- see test/e2e/: Realtime
 #               routing, and two clients editing one memory at once).
+#   android-release -- the Android release build compiles (audit F-18).
+#   dependencies    -- no lockfile names a package with a known
+#                      vulnerability (OSV database; audit F-18).
 #
 # Versions are pinned to the ones these checks were verified with; bump them
 # deliberately, not implicitly.
@@ -25,7 +28,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FLUTTER_VERSION: "3.38.1"
+  # pubspec.lock needs Flutter >= 3.44 (`flutter pub get` fails on older).
+  FLUTTER_VERSION: "3.50.1"
   SUPABASE_CLI_VERSION: "2.107.0"
 
 jobs:
@@ -101,3 +105,47 @@ jobs:
           eval "$(supabase status -o env | grep -E '^(API_URL|ANON_KEY)=')"
           E2E_SUPABASE_URL="$API_URL" E2E_SUPABASE_ANON_KEY="$ANON_KEY" \
             flutter test test/e2e/
+
+  android-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Proves the release build compiles (Gradle, R8, the Crashlytics
+      # plugin), with the AppConfig fallbacks -- no secrets needed. CI holds
+      # no upload key, so the bundle is debug-signed: it is a build check,
+      # deliberately not kept as an artifact, and can't be published.
+      - name: Release app bundle
+        env:
+          ALLOW_DEBUG_SIGNED_RELEASE: "true"
+        run: flutter build appbundle --release
+
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Fails on any known vulnerability in the Dart packages or the npm
+      # tooling. Dependabot (.github/dependabot.yml) proposes the updates.
+      - name: OSV-Scanner
+        uses: google/osv-scanner-action/osv-scanner-action@v2.7.1
+        with:
+          scan-args: |-
+            --lockfile=pubspec.lock
+            --lockfile=package-lock.json

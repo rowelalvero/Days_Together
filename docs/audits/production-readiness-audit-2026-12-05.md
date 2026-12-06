@@ -285,6 +285,11 @@ Scoring: 9–10 verified with tests and no material gaps; 7–8 sound with minor
 - **Severity:** 🟡 Moderate · **Status:** CONFIRMED
 - **Evidence:** `.github/workflows/ci.yml` runs format, analyze, tests, pgTAP and realtime E2E (good), but has no release build, no migration or function deployment, and no dependency vulnerability scan. Migrations and functions go out by hand (`docs/security/manual-actions.md`), which is how F-02 and F-03 happened.
 - **Fix:** a deploy workflow (`supabase db push`, `supabase functions deploy`) gated on CI; `flutter build appbundle` in CI; Dependabot or OSV scanning.
+- **Status (2026-12-06): CI half done; the deploy workflow is still open.**
+  - **CI was not checking the app.** It pinned Flutter 3.38.1, but `pubspec.lock` needs 3.44 or newer, so `flutter pub get` failed. Format, analyze, the Dart tests, pgTAP and e2e had not run on recent pushes; only the edge-function tests passed. CI now uses 3.50.1, the version every local run was verified with.
+  - **Release build.** The new `android-release` job runs `flutter build appbundle --release`. It is debug-signed via `ALLOW_DEBUG_SIGNED_RELEASE`, because CI holds no upload key, and the bundle is not kept. It needs no secrets, thanks to the `AppConfig` fallbacks. Locally the bundle built; only the symbol-strip step needs the Android `cmdline-tools`, which GitHub's runners have.
+  - **Dependency scan.** The new `dependencies` job runs OSV-Scanner v2.7.1 on `pubspec.lock` and `package-lock.json`, and fails on any known vulnerability. A check of both lockfiles against the OSV database on 2026-12-06 found none (208 pub packages, 2 npm). `.github/dependabot.yml` proposes updates for pub, Gradle, GitHub Actions and npm.
+  - **Still open.** A deploy workflow for migrations and functions. It needs production secrets and decides who can change production, so it waits for the owner.
 
 ### F-19 — Store-release requirements
 - **Severity:** 🟠 Major (for a store release) · **Status:** CONFIRMED
