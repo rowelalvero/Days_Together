@@ -49,11 +49,12 @@ select set_eq(
       and has_function_privilege('authenticated', p.oid, 'EXECUTE')
   $$,
   array[
-    'create_relationship_workspace(text)',
+    -- The recovery verifier parameter: 20261206170000.
+    'create_relationship_workspace(text,text)',
     'join_relationship_with_code(text,text)',
     'get_or_rotate_pairing_code(boolean)',
-    'recover_relationship_with_code(text,text)',
-    'regenerate_recovery_code()',
+    'recover_relationship_with_code(text,text,text)',
+    'regenerate_recovery_code(text)',
     'disconnect_relationship_workspace()',
     'update_partner_profile(uuid,jsonb)',
     'store_wrapped_key(uuid,text)',

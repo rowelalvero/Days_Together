@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:days_together/core/network/couple_service.dart';
 import 'package:days_together/core/security/couple_key_backup.dart';
 import 'package:days_together/core/security/key_management_service.dart';
+import 'package:days_together/core/security/recovery_secret.dart';
 
 /// Pairing and recovery, as steps rather than session state (audit F-16).
 ///
@@ -39,13 +40,15 @@ class PairingService {
   Future<CreatedWorkspace> createWorkspace({required String keyOwnerId}) async {
     final publicKey = await _keys.getOrCreatePublicKeyBase64(keyOwnerId);
     final coupleKeyBytes = await _keys.generateCoupleKey();
+    final secret = RecoverySecret.generate();
 
     final result = await _coupleService.createRelationshipWorkspace(
       publicKey: publicKey,
+      recoveryVerifier: await RecoverySecret.verifierOf(secret),
     );
     final coupleId = result['couple_id'] as String;
     await _keys.storeCoupleKey(keyOwnerId, coupleKeyBytes, coupleId: coupleId);
-    final recoveryCode = result['recovery_code'] as String;
+    final recoveryCode = _recoveryCodeFrom(result, secret);
     await _backUpKey(coupleKeyBytes, recoveryCode, coupleId);
 
     return CreatedWorkspace(
@@ -116,10 +119,7 @@ class PairingService {
     DateTime? now,
   }) async {
     final publicKey = await _keys.getOrCreatePublicKeyBase64(keyOwnerId);
-    final result = await _coupleService.recoverWithCode(
-      code,
-      publicKey: publicKey,
-    );
+    final result = await _recoverWith(code, publicKey);
     if (result['success'] as bool? ?? false) {
       final coupleId = result['couple_id'] as String;
       // This device has just made a fresh keypair, so it holds no photo key.
@@ -143,6 +143,38 @@ class PairingService {
     return null;
   }
 
+  /// Sends the lookup half and the secret's verifier, so the secret stays on
+  /// this device. A code made before verifiers existed can only be checked
+  /// whole: the server says so (FULL_CODE_REQUIRED, not counted as a failed
+  /// attempt), and only then is the full code sent. The server generated
+  /// those codes, so it already knew them. Anything not shaped like a
+  /// recovery code is sent as typed, for the server to refuse.
+  Future<Map<String, dynamic>> _recoverWith(
+    String code,
+    String publicKey,
+  ) async {
+    final lookupKey = CoupleKeyBackup.lookupKeyOf(code);
+    final secret = CoupleKeyBackup.secretOf(code);
+    if (lookupKey != null && secret != null) {
+      final result = await _coupleService.recoverWithCode(
+        lookupKey,
+        publicKey: publicKey,
+        recoveryVerifier: await RecoverySecret.verifierOf(secret),
+      );
+      if (result['error_code'] != 'FULL_CODE_REQUIRED') return result;
+    }
+    return _coupleService.recoverWithCode(code, publicKey: publicKey);
+  }
+
+  /// The recovery code to show: assembled from the server's lookup half and
+  /// this device's [secret], or -- from a server that predates verifiers --
+  /// the code it generated itself.
+  static String _recoveryCodeFrom(Map<String, dynamic> result, String secret) {
+    final lookupKey = result['recovery_lookup_key'] as String?;
+    if (lookupKey != null) return RecoverySecret.format(lookupKey, secret);
+    return result['recovery_code'] as String;
+  }
+
   /// Rotates the recovery code server-side and returns the new plaintext.
   ///
   /// The server drops the photo key's backup with the old code. When this
@@ -152,8 +184,11 @@ class PairingService {
     String? keyOwnerId,
     String? coupleId,
   }) async {
-    final result = await _coupleService.regenerateRecoveryCode();
-    final code = result['recovery_code'] as String;
+    final secret = RecoverySecret.generate();
+    final result = await _coupleService.regenerateRecoveryCode(
+      recoveryVerifier: await RecoverySecret.verifierOf(secret),
+    );
+    final code = _recoveryCodeFrom(result, secret);
     if (keyOwnerId != null && coupleId != null) {
       final key = await _keys.loadCoupleKey(keyOwnerId);
       if (key != null) await _backUpKey(key, code, coupleId);

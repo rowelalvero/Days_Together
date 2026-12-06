@@ -16,10 +16,11 @@ import 'package:cryptography/cryptography.dart';
 ///   backup       = AES-256-GCM(couple key), fresh nonce, bound to the
 ///                  couple id as associated data
 ///
-/// The server keeps the result, so it never holds what opens it. One limit,
-/// inherent in reusing the recovery code: the code is sent to the server
-/// when someone recovers with it, so a compromised server that captured it
-/// then could open the backup.
+/// The server keeps the result, so it never holds what opens it. Since
+/// 20261206170000 it never sees the secret either: the app makes it
+/// ([RecoverySecret]) and sends only a verifier. Codes issued before that
+/// were made by the server, so it knew them; getting a new recovery code
+/// replaces such a code.
 class CoupleKeyBackup {
   CoupleKeyBackup._();
 

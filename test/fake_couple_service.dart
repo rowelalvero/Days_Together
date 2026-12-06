@@ -29,10 +29,20 @@ class FakeCoupleService implements CoupleService {
   String? lastJoinPublicKey;
   String? lastRecoverPublicKey;
 
+  /// The recovery verifiers each call sent.
+  String? lastCreateVerifier;
+  String? lastRegenerateVerifier;
+  final List<({String code, String? verifier})> recoverCalls = [];
+
+  /// Responses for successive recover calls; [recoverWithCodeResponse] after.
+  final List<Map<String, dynamic>> recoverResponses = [];
+
   @override
   Future<Map<String, dynamic>> createRelationshipWorkspace({
     String? publicKey,
+    String? recoveryVerifier,
   }) async {
+    lastCreateVerifier = recoveryVerifier;
     createWorkspaceCallCount++;
     lastCreateWorkspacePublicKey = publicKey;
     if (createWorkspaceError != null) throw createWorkspaceError!;
@@ -69,14 +79,20 @@ class FakeCoupleService implements CoupleService {
   Future<Map<String, dynamic>> recoverWithCode(
     String code, {
     String? publicKey,
+    String? recoveryVerifier,
   }) async {
     lastRecoverPublicKey = publicKey;
+    recoverCalls.add((code: code, verifier: recoveryVerifier));
+    if (recoverResponses.isNotEmpty) return recoverResponses.removeAt(0);
     return recoverWithCodeResponse ??
         {'success': false, 'error': 'not configured'};
   }
 
   @override
-  Future<Map<String, dynamic>> regenerateRecoveryCode() async {
+  Future<Map<String, dynamic>> regenerateRecoveryCode({
+    String? recoveryVerifier,
+  }) async {
+    lastRegenerateVerifier = recoveryVerifier;
     return regenerateRecoveryCodeResponse ??
         {'success': false, 'error': 'not configured'};
   }

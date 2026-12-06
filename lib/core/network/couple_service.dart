@@ -15,12 +15,20 @@ class CoupleService {
   /// [publicKey] is this device's base64 X25519 public key, posted for E2EE
   /// photo encryption's key exchange (see KeyManagementService). Optional so
   /// a not-yet-rebuilt client still works -- the RPC param defaults to NULL.
+  ///
+  /// [recoveryVerifier] is the verifier of a recovery secret this device
+  /// made (see RecoverySecret). With it, the result carries only
+  /// `recovery_lookup_key`, and the app assembles the code.
   Future<Map<String, dynamic>> createRelationshipWorkspace({
     String? publicKey,
+    String? recoveryVerifier,
   }) async {
     final response = await Supabase.instance.client.rpc(
       'create_relationship_workspace',
-      params: publicKey != null ? {'p_public_key': publicKey} : {},
+      params: {
+        'p_public_key': ?publicKey,
+        'p_recovery_verifier': ?recoveryVerifier,
+      },
     );
     return Map<String, dynamic>.from(response);
   }
@@ -57,12 +65,20 @@ class CoupleService {
   /// Reconnects a user to a workspace using a recovery code.
   ///
   /// [publicKey] -- see [createRelationshipWorkspace].
+  ///
+  /// With [recoveryVerifier], [code] is only the lookup half, and the secret
+  /// never leaves the device. An `error_code` of `FULL_CODE_REQUIRED` means
+  /// the code predates verifiers and must be sent whole.
   Future<Map<String, dynamic>> recoverWithCode(
     String code, {
     String? publicKey,
+    String? recoveryVerifier,
   }) async {
-    final params = <String, dynamic>{'p_recovery_code': code};
-    if (publicKey != null) params['p_public_key'] = publicKey;
+    final params = <String, dynamic>{
+      'p_recovery_code': code,
+      'p_public_key': ?publicKey,
+      'p_recovery_verifier': ?recoveryVerifier,
+    };
     final response = await Supabase.instance.client.rpc(
       'recover_relationship_with_code',
       params: params,
@@ -71,9 +87,14 @@ class CoupleService {
   }
 
   /// Regenerates a new recovery code for the workspace.
-  Future<Map<String, dynamic>> regenerateRecoveryCode() async {
+  ///
+  /// [recoveryVerifier] -- see [createRelationshipWorkspace].
+  Future<Map<String, dynamic>> regenerateRecoveryCode({
+    String? recoveryVerifier,
+  }) async {
     final response = await Supabase.instance.client.rpc(
       'regenerate_recovery_code',
+      params: {'p_recovery_verifier': ?recoveryVerifier},
     );
     return Map<String, dynamic>.from(response);
   }

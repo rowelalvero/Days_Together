@@ -6,6 +6,7 @@
 import 'package:cryptography/cryptography.dart';
 import 'package:days_together/core/constants/prefs_keys.dart';
 import 'package:days_together/core/security/couple_key_backup.dart';
+import 'package:days_together/core/security/recovery_secret.dart';
 import 'package:days_together/core/security/key_management_service.dart';
 import 'package:days_together/core/session/couple_session.dart';
 import 'package:days_together/core/session/pairing_service.dart';
@@ -320,6 +321,106 @@ void main() {
       };
       expect(await pairing.recover(code, keyOwnerId: 'me'), 'couple-1');
       expect(await keys.loadCoupleKey('me'), key);
+    });
+  });
+
+  group('the recovery secret stays on the device (20261206170000)', () {
+    test(
+      'creating sends a verifier and builds the code from the lookup half',
+      () async {
+        server.createWorkspaceResponse = {
+          'couple_id': 'couple-1',
+          'pairing_code': 'AB12CD34',
+          'recovery_lookup_key': 'XYZ789',
+        };
+        final created = await pairing.createWorkspace(keyOwnerId: 'me');
+
+        expect(
+          created.recoveryCode,
+          matches(RegExp(r'^XYZ789(-[A-Z0-9]{4}){4}$')),
+        );
+        final secret = CoupleKeyBackup.secretOf(created.recoveryCode)!;
+        expect(
+          server.lastCreateVerifier,
+          await RecoverySecret.verifierOf(secret),
+        );
+        expect(server.lastCreateVerifier, isNot(contains(secret)));
+        // The photo key's backup opens with the code shown to the user.
+        expect(server.keyBackupLookupKey, 'XYZ789');
+        expect(
+          await CoupleKeyBackup.open(
+            backup: server.keyBackup!,
+            recoveryCode: created.recoveryCode,
+            coupleId: 'couple-1',
+          ),
+          await keys.loadCoupleKey('me'),
+        );
+      },
+    );
+
+    test('regenerating does the same, with a fresh secret', () async {
+      server.regenerateRecoveryCodeResponse = {
+        'success': true,
+        'recovery_lookup_key': 'NEW456',
+      };
+      final first = await pairing.regenerateRecoveryCode();
+      final second = await pairing.regenerateRecoveryCode();
+      expect(first, startsWith('NEW456-'));
+      expect(
+        server.lastRegenerateVerifier,
+        await RecoverySecret.verifierOf(CoupleKeyBackup.secretOf(second)!),
+      );
+      expect(
+        CoupleKeyBackup.secretOf(first),
+        isNot(CoupleKeyBackup.secretOf(second)),
+      );
+    });
+
+    test('recovering sends only the lookup half and the verifier', () async {
+      const code = 'ABC123-K7M2-Q9XP-4HTR-W8ZN';
+      server.recoverWithCodeResponse = {'success': true, 'couple_id': 'c1'};
+
+      expect(await pairing.recover(code, keyOwnerId: 'me'), 'c1');
+      expect(server.recoverCalls, hasLength(1));
+      expect(server.recoverCalls.single.code, 'ABC123');
+      expect(
+        server.recoverCalls.single.verifier,
+        await RecoverySecret.verifierOf('K7M2Q9XP4HTRW8ZN'),
+      );
+    });
+
+    test('an old code is sent whole only when the server asks', () async {
+      const code = 'ABC123-K7M2-Q9XP-4HTR-W8ZN';
+      server.recoverResponses.add({
+        'success': false,
+        'error_code': 'FULL_CODE_REQUIRED',
+      });
+      server.recoverWithCodeResponse = {'success': true, 'couple_id': 'c1'};
+
+      expect(await pairing.recover(code, keyOwnerId: 'me'), 'c1');
+      expect(server.recoverCalls.map((c) => c.code), ['ABC123', code]);
+      expect(server.recoverCalls.last.verifier, isNull);
+    });
+
+    test('a wrong code is not retried whole', () async {
+      server.recoverWithCodeResponse = {
+        'success': false,
+        'error_code': 'INVALID_CODE',
+      };
+      expect(
+        await pairing.recover('ABC123-K7M2-Q9XP-4HTR-W8ZN', keyOwnerId: 'me'),
+        isNull,
+      );
+      expect(server.recoverCalls, hasLength(1));
+    });
+
+    test('something not shaped like a code is sent as typed', () async {
+      server.recoverWithCodeResponse = {
+        'success': false,
+        'error_code': 'INVALID_CODE',
+      };
+      await pairing.recover('nonsense', keyOwnerId: 'me');
+      expect(server.recoverCalls.single, (code: 'nonsense', verifier: null));
     });
   });
 
