@@ -3,7 +3,19 @@
 These steps cannot be done from the repository. None of them is recorded as
 done here until a person performs it and updates its status.
 
-## 1. Rotate the leaked Firebase service-account key (audit F-01) — NOT DONE
+## 1. Rotate the leaked Firebase service-account key (audit F-01) — DONE (2026-12-06; push check pending)
+
+Done on 2026-12-06:
+
+- A new JSON key was created for the Firebase service account.
+- It was stored as the `FIREBASE_SERVICE_ACCOUNT_JSON` Supabase secret.
+- The older keys were deleted in Google Cloud.
+
+Still to confirm: a successful partner push afterwards (step 5). The function logs showed no push call since the rotation when this was recorded.
+
+Use the pinned CLI (`npx -y supabase@2.107.0`). The latest CLI rejects `[inbucket]` in `config.toml`. In Windows PowerShell 5.1, set the secret from Git Bash or the dashboard instead, because PowerShell strips the JSON's inner quotes.
+
+The original procedure:
 
 A service-account private key for Firebase project `days-together-2f484` was
 committed in `4c7e2f7` and later rewritten out of branch history. The rewrite
@@ -27,7 +39,15 @@ determined from a clone.
 5. Send a test push (pair two test accounts, send a chat message) to confirm
    the function still authenticates.
 
-## 2. Purge the key from local git history (audit F-01) — NOT DONE
+## 2. Purge the key from local git history (audit F-01) — DONE (verified 2026-12-06)
+
+Verified on 2026-12-06:
+
+- **Local repository is clean.** `refs/original` is gone and commit `4c7e2f7` no longer exists locally. No ref, reflog entry or stash touches a key file, and `service-account.json` is not on disk (`.gitignore` blocks it).
+- **No key material in any object.** A scan of all 4,565 blobs, unreachable ones included, found no private-key line and no RSA key body. The 8 objects that mention the key format are the push function's code and two design docs.
+- **GitHub doesn't appear to serve it.** The repository is public, and GitHub's API answers "No commit found" for `4c7e2f7`. Only the abbreviated SHA was available to test, so this is good evidence but not proof. Rotation (step 1) is what makes any surviving copy useless.
+
+The commands below were the original procedure, kept for reference:
 
 `refs/original/refs/heads/master` (left by `git filter-branch`) still
 references commit `4c7e2f7`. After step 1:
