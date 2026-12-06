@@ -3,6 +3,24 @@
 These steps cannot be done from the repository. None of them is recorded as
 done here until a person performs it and updates its status.
 
+## Status (checked against production on 2026-12-06)
+
+| § | Step | Status |
+|---|---|---|
+| 1 | Rotate the Firebase key | Done; a successful push with the new key is still to be confirmed |
+| 2 | Purge the key from git history | Done |
+| 3 | Private storage buckets | Server side done; in-app check outstanding |
+| 4, 5, 7 | Phase 0, 1 and re-audit migrations | Done |
+| 6, 8 | Ship the app build | **Not done** (the server side of §8 is done) |
+| 9 | Phases 5–7 | Done, except release signing (step 5) |
+| 10 | Password reset settings | **Not done** |
+| 11 | Crashlytics | **Not done** |
+| 12 | Privacy policy | Published; Play Console **not done** |
+| 13 | Auth settings | **Not done** |
+
+Every migration is applied: 65 are recorded, the latest `20261206170000`. The
+schema fingerprint matches a database built from this repository.
+
 ## 1. Rotate the leaked Firebase service-account key (audit F-01) — DONE (2026-12-06; push check pending)
 
 Done on 2026-12-06:
@@ -63,7 +81,16 @@ If the commit was ever pushed, GitHub may still serve it by SHA. Rotation
 (step 1) is the actual fix; ask GitHub Support to purge cached views if the
 repository is or was public.
 
-## 3. Verify bucket privacy on the hosted project (audit F-02) — NOT DONE
+## 3. Verify bucket privacy on the hosted project (audit F-02) — SERVER SIDE DONE (2026-12-06)
+
+Verified on 2026-12-06:
+
+- Steps 2–3: all four buckets are private (`avatars`, `love-notes`, `timeline` and `vault-photos`).
+- Step 4: a public URL to an object in each of `timeline`, `avatars` and `love-notes` returns 400.
+- Not yet done: step 5, the in-app check that both partners still see photos and a third account doesn't.
+- `vault-photos` belongs to the removed Secret Vault feature. Nothing uses it, and it can be deleted.
+
+The original steps:
 
 Migration `20261003000000_enforce_private_storage_buckets.sql` sets
 `public = false` on every Days Together bucket when it is pushed. Before
@@ -86,7 +113,7 @@ pushing:
 
 Legacy media is not deleted or rewritten by any of this.
 
-## 4. Apply the Phase 0 database migrations to the hosted project — NOT DONE
+## 4. Apply the Phase 0 database migrations to the hosted project — DONE (applied; verified 2026-12-06)
 
 `20261003000000` … `20261003000300` have only been applied to the local stack
 (`supabase db reset`). Pushing them changes pairing for everyone:
@@ -97,7 +124,10 @@ Legacy media is not deleted or rewritten by any of this.
 - A `join` failure now returns `{success:false, error_code}` instead of
   raising. Older builds show the server's `error` text.
 
-## 5. Apply the Phase 1 database migrations to the hosted project — NOT DONE
+## 5. Apply the Phase 1 database migrations to the hosted project — DONE (applied; verified 2026-12-06)
+
+The optional clean-up below (clearing recovery codes on couples with an empty slot) was not run. On 2026-12-06 both production couples had an empty slot. Recovery fills an empty slot, so clearing their codes would also end their ability to recover.
+
 
 `20261003010000` … `20261003010400` have only been applied locally. Effects
 when pushed:
@@ -117,19 +147,22 @@ when pushed:
 
 ## 6. Ship the Phase 2 app build — NOT DONE
 
+Ship this together with every later client change. That includes §8 step 2, the recovery codes made on the phone (`20261206170000`, whose migration is already applied) and the photo-key backup.
+
+
 The Phase 2 changes are client-side and only protect devices running a build
 that contains them. On older builds, logout still leaves the previous
 account's data and notification token behind. Nothing server-side needs to
 change.
 
-## 7. Apply the re-audit fix to the hosted project — NOT DONE
+## 7. Apply the re-audit fix to the hosted project — DONE (applied; verified 2026-12-06)
 
 `20261003020000_pairing_throttle_survives_profile_churn.sql` (re-audit R-01)
 has only been applied locally. It removes the client's ability to delete its
 own `public.users` row; account deletion is unaffected (it goes through
 `delete_current_user()`).
 
-## 8. Phase 3 on the hosted project — NOT DONE
+## 8. Phase 3 on the hosted project — STEP 1 DONE; step 2 (app build) NOT DONE
 
 1. Push `20261003030000_private_couple_presence.sql` (the Realtime presence
    policies).
@@ -144,7 +177,18 @@ own `public.users` row; account deletion is unaffected (it goes through
    private presence. And every feature stream (`.stream()`) joins a public
    channel, so turning public access off risks breaking all live updates.
 
-## 9. Phases 5–7 on the hosted project — NOT DONE
+## 9. Phases 5–7 on the hosted project — DONE except step 5 (verified 2026-12-06)
+
+Verified on 2026-12-06:
+
+- Steps 1–3:
+  - the migrations are applied;
+  - both edge functions are deployed, with `storage-cleanup` set to `verify_jwt = false`;
+  - `storage_cleanup_url` is in Vault;
+  - the hourly job's recent runs all succeeded, and the queue is empty.
+- Step 4: no orphan `couples/<id>/` folders exist. The photo buckets hold only their placeholder objects.
+- Step 5 (release signing) is done on the build machine, together with §6.
+
 
 1. Push the remaining migrations: `20261003040000_query_matched_indexes.sql`,
    `20261003050000_drop_legacy_objects.sql`,
@@ -216,7 +260,10 @@ The app reports crashes to Firebase Crashlytics from release builds.
 Reports never carry who sent them or what they wrote: see "Crash reporting"
 in `CLAUDE.md`. Don't add `setUserIdentifier` or user-data custom keys.
 
-## 12. Privacy policy (audit F-19) — NOT DONE
+## 12. Privacy policy (audit F-19) — PUBLISHED; Play Console NOT DONE
+
+Step 1 is done. The policy is published from `gh-pages`, and the URL returned 200 on 2026-12-06. Steps 2 and 3 are not done yet.
+
 
 The app links to `https://rowelalvero.github.io/Days_Together/privacy-policy/`
 (`AppConfig.privacyPolicyUrl`). Until it is published that link is a 404.
