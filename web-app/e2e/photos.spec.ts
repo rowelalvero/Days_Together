@@ -119,7 +119,7 @@ test('a photo swapped for one that is not encrypted is not shown', async ({ page
   const path = `couples/${coupleId}/timeline/m_2_0.jpg`;
   await signIn(page, ana);
   await heading(page, 'Our Quiet Year');
-  must(await ben.phone.storage.from('timeline').upload(path, await page.screenshot()));
+  must(await ben.phone.storage.from('timeline').upload(path, await page.screenshot(), { contentType: 'image/png' }));
   must(await ben.phone.from('timeline_items').insert({ couple_id: coupleId, title: 'Swapped', date: '2026-03-01T08:30:00Z', network_image_url: path, photo_urls: [path] }));
   await page.getByRole('link', { name: 'Photos' }).click();
   await unlock(page, phone.code);
@@ -133,5 +133,7 @@ test('an outsider gets neither the backup nor the files', async () => {
   const cara = await signUp('Cara');
   expect(must(await cara.phone.rpc('get_couple_key_backup')).data).toBeNull();
   expect((await cara.phone.storage.from('timeline').download(path)).error).not.toBeNull();
-  expect((await cara.phone.storage.from('timeline').upload(`couples/${coupleId}/timeline/x.jpg`, Buffer.from('x'))).error).not.toBeNull();
+  // A type the bucket takes, so that it is the access rule that refuses.
+  const planted = await cara.phone.storage.from('timeline').upload(`couples/${coupleId}/timeline/x.jpg`, Buffer.from('x'), { contentType: 'image/png' });
+  expect(planted.error?.message).toContain('row-level security');
 });
