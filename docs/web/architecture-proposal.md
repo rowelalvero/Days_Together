@@ -130,6 +130,21 @@ Latest mutually compatible on npm, 2026-12-25. Installed ones are locked in `web
 | Security rules | Existing pgTAP suites, plus direct API attempts as each partner and as an outsider |
 | Journeys, two-partner Realtime, responsive layout | Playwright against a local Supabase stack |
 
+Each scenario the brief requires, and the browser test in `web-app/e2e/` that covers it:
+
+| Scenario | Test |
+|---|---|
+| Sign-in and sign-out; restored and expired sessions; no access without one | `auth` |
+| Two-person workspace; isolation from other accounts, also by direct calls | `auth`, and the outsider test in each feature |
+| Memories: adding, editing, conflicting edits | `memories` |
+| Deletion only with the author's approval, also by direct calls | `journeys`, `home` |
+| Chat ownership | `chat` |
+| Live updates, lost connections, unlinking | `live` |
+| Photo upload, encryption and access | `photos` |
+| Server errors, limits, a lost answer | `journeys`; offline messages in `chat` |
+| Every page at 320, 768 and 1440 pixels, with accessibility checks | `journeys`; components in `design` |
+| The phone app: its own Dart code against the open website | `phone` |
+
 **Environment blocker:** integration and end-to-end tests need a Supabase stack, which needs Docker or Podman. This PC has neither, and only 8 GB of RAM. Options: run them in GitHub Actions, where the existing CI already starts Supabase, or use a separate hosted test project. Never production.
 
 ## 8. Checklist
@@ -146,8 +161,17 @@ Latest mutually compatible on npm, 2026-12-25. Installed ones are locked in `web
 - [ ] Google sign-in on the web: undecided. It needs a web client and redirect address set up by the owner; until then those users set a password through the reset link
 - [ ] Production allows the web's reset address and sends real email, by the owner (`docs/security/manual-actions.md`, section 10)
 - [x] Phase 5: features (memories, photos, activities, anniversary, chat, deletion requests, settings, dashboard) (CI against a real local Supabase, 2026-12-26, commit `cb29723`)
-- [ ] Phase 6: Realtime and cross-client checks with Flutter. Built; tests pass against a stand-in database, and the phone's Dart sync code and the website saw each other's changes live (2026-12-26). CI against a real local Supabase passed every live test and found one bug in older pages, since fixed. Left: a run that passes in full
-- [ ] Phase 7: security, performance, accessibility and dependency audits ([report](phase-7-audit.md)). Done locally (2026-12-26). Left: the run in CI
-- [ ] Phase 8: end-to-end tests
+- [x] Phase 6: Realtime and cross-client checks with Flutter (CI against a real local Supabase, 2026-12-26, commit `04d9f56`)
+- [x] Phase 7: security, performance, accessibility and dependency audits ([report](phase-7-audit.md)) (same run)
+- [ ] Phase 8: end-to-end tests. Written; all pass against a stand-in database (2026-12-26). Left: the run in CI, and a run in Firefox and Safari's engine
 
-Each remaining deliverable (environment template, deployment configuration, security report, developer docs) belongs to the phase that produces it.
+### Where each deliverable is
+
+| Deliverable | Where |
+|---|---|
+| Audit report, inventory of tables, calls, functions and storage | [Phase 1 audit](phase-1-architecture-audit.md) |
+| System diagram, frontend structure, dependency injection, testing strategy, versions | Sections 1, 3, 4, 7 and 6 here |
+| Backend architecture, database and API integration | Section 1 here and section 6 of the audit: the existing Supabase backend, with no service added (D1) |
+| Security and performance report | [Phase 7 audit](phase-7-audit.md) |
+| Environment template, deployment | `web-app/.env.example`, `Dockerfile`, `compose.yaml`, `deploy/nginx.conf` |
+| Developer documentation | [web-app/README.md](../../web-app/README.md) |

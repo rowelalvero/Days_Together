@@ -1,6 +1,6 @@
 # Days Together for web
 
-A web companion to the phone app, on the same Supabase backend. [The plan](../docs/web/architecture-proposal.md) is done up to Phase 7. Partners can sign in, reset a password, see their day, keep memories, a bucket list and a calendar, chat, look at and add photos, set their start date, answer deletion requests, and change their name, photo and notification settings.
+A web companion to the phone app, on the same Supabase backend. [The plan](../docs/web/architecture-proposal.md) is built through Phase 8, its last. Partners can sign in, reset a password, see their day, keep memories, a bucket list and a calendar, chat, look at and add photos, set their start date, answer deletion requests, and change their name, photo and notification settings.
 
 Open pages update as either partner changes something, on any device, and show when the other is online. Signing up, pairing, recovering or leaving a space, deleting the account and drawing scrapbook notes stay on the phone.
 
@@ -19,7 +19,7 @@ npm run dev                  # http://localhost:3000
 | `npm run lint` | ESLint, including the layer and module rules |
 | `npm run typecheck` | Strict TypeScript |
 | `npm test` | Unit and component tests; no network |
-| `npm run build` then `npm run e2e` | Builds, then tests the built server in a browser. `PLAYWRIGHT_CHANNEL=chrome` uses the installed Chrome. The tests that sign in are skipped unless `E2E_SUPABASE_URL` and `E2E_SUPABASE_ANON_KEY` point at a local `supabase start`; CI always runs them |
+| `npm run build` then `npm run e2e` | Builds, then tests the built server in a browser. `PLAYWRIGHT_CHANNEL=chrome` uses the installed Chrome. The tests that sign in are skipped unless `E2E_SUPABASE_URL` and `E2E_SUPABASE_ANON_KEY` point at a local `supabase start`; CI always runs them. With Flutter installed, `E2E_FLUTTER=1` also runs the phone app's own code against the site |
 | `docker compose up --build` | The container behind nginx, on http://localhost:8080 |
 
 ## Configuration

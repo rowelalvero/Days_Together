@@ -10,7 +10,8 @@
 #   android-release -- the Android release build compiles (audit F-18).
 #   web      -- the Next.js app in web-app/: lint (including its layer
 #               rules), types, unit tests, the production build in a real
-#               browser against a local Supabase, and the container image.
+#               browser against a local Supabase, together with the phone's
+#               own code, and the container image.
 #   dependencies    -- no lockfile names a package with a known
 #                      vulnerability (OSV database; audit F-18).
 #
@@ -186,11 +187,22 @@ jobs:
         working-directory: .
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
 
-      - name: Browser tests (sign-in, sessions and reset against the real server)
+      # One browser test runs the phone app's own code against the open site.
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Phone app dependencies
+        working-directory: .
+        run: flutter pub get
+
+      - name: Browser tests (every journey against the real server)
         run: |
           npx playwright install --with-deps chromium
           eval "$(supabase --workdir .. status -o env | grep -E '^(API_URL|ANON_KEY)=')"
-          E2E_SUPABASE_URL="$API_URL" E2E_SUPABASE_ANON_KEY="$ANON_KEY" npm run e2e
+          E2E_SUPABASE_URL="$API_URL" E2E_SUPABASE_ANON_KEY="$ANON_KEY" E2E_FLUTTER=1 npm run e2e
 
       # The server tells the browser little about its own failures. This local
       # stack holds only throwaway users, so its log can go on the run.
