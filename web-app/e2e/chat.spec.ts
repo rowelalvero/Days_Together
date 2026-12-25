@@ -43,6 +43,8 @@ test('messages go both ways, and yours can be deleted', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Delete message' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Delete message' }).click();
+  // Behind an open dialog nothing has a role, so the log would seem empty before the delete.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(log.getByText('<b>awake</b>')).toHaveCount(0);
   expect((await onPhone()).map((m) => m.content)).not.toContain('Now I am\n<b>awake</b>');
   expect(problems()).toEqual([]);
