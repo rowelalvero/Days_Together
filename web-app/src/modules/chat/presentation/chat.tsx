@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { formatTime } from '@/core/dates/instant';
 import { formatWallDate, localToday } from '@/core/dates/wall-clock';
 import { errorMessage } from '@/core/errors/error-message';
+import { Online } from '@/core/realtime/live-provider';
 import type { Member } from '@/modules/workspace';
 import { ConfirmDialog } from '@/shared/components/confirm-dialog';
 import { QueryStatus } from '@/shared/components/query-status';
@@ -33,7 +34,10 @@ export function Chat({ coupleId, me, partner }: { coupleId: string; me: Member; 
   return (
     // Fills what the header and the bottom bar leave.
     <div className="flex h-[calc(100dvh-10.25rem-1px-env(safe-area-inset-bottom))] min-h-80 flex-col md:h-[calc(100dvh-5rem)]">
-      <h1 className="border-b pb-3 font-serif text-heading font-medium">{partner?.name || 'Chat'}</h1>
+      <div className="flex items-baseline gap-2 border-b pb-3">
+        <h1 className="font-serif text-heading font-medium">{partner?.name || 'Chat'}</h1>
+        <Online userId={partner?.id} />
+      </div>
       {/* Reversed, so it opens at the newest message and stays there; the inner list keeps the reading order. */}
       <div ref={scroller} role="log" aria-label={`Messages with ${name}`} tabIndex={0} className="flex grow flex-col-reverse overflow-y-auto">
         <div className="grid py-4">

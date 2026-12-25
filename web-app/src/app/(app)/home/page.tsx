@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { Online } from '@/core/realtime/live-provider';
 import { requireStage } from '@/core/session/session';
 import { ComingUp } from '@/modules/activities';
 import { DaysTogether } from '@/modules/anniversary';
@@ -19,7 +20,11 @@ export default async function HomePage() {
     <>
       <PageHeader
         title={title || 'Our Story'}
-        description={names}
+        description={
+          <>
+            {names} <Online userId={partner?.id} label={`${partner?.name || 'Your partner'} is online`} />
+          </>
+        }
         action={
           <div className="flex -space-x-2">
             <Avatar name={me.name} avatarRef={me.avatarRef} className="size-12 ring-2 ring-background" />

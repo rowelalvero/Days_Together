@@ -1,8 +1,8 @@
 # Days Together for web
 
-A web companion to the phone app, on the same Supabase backend. [The plan](../docs/web/architecture-proposal.md) is done up to Phase 5. Partners can sign in, reset a password, see their day, keep memories, a bucket list and a calendar, chat, look at and add photos, set their start date, answer deletion requests, and change their name, photo and notification settings.
+A web companion to the phone app, on the same Supabase backend. [The plan](../docs/web/architecture-proposal.md) is done up to Phase 6. Partners can sign in, reset a password, see their day, keep memories, a bucket list and a calendar, chat, look at and add photos, set their start date, answer deletion requests, and change their name, photo and notification settings.
 
-It does not update live: chat asks every 10 seconds and other pages when you return to them (Phase 6). Signing up, pairing, recovering or leaving a space, deleting the account and drawing scrapbook notes stay on the phone.
+Open pages update as either partner changes something, on any device, and show when the other is online. Signing up, pairing, recovering or leaving a space, deleting the account and drawing scrapbook notes stay on the phone.
 
 ## Run
 
@@ -30,7 +30,7 @@ npm run dev                  # http://localhost:3000
 
 ```text
 src/app/            routes only
-src/core/           configuration, di, dates, errors, logging, security, supabase
+src/core/           configuration, di, dates, errors, logging, realtime, security, supabase
 src/shared/         components and helpers any module may use
 src/modules/<name>/ domain, application, infrastructure, presentation; public through index.ts
 ```
@@ -44,6 +44,14 @@ To add a feature: define its interface in `domain/`, implement it in `infrastruc
 - That is navigation. What a user can read or write is decided by RLS alone.
 - Signing in, signing out and a changed user all load the page in full, so nothing of the last session stays in memory.
 - A reset link comes back to `/auth/reset`. It works only in the browser that asked for it. Production must allow that address: see section 10 of [manual actions](../docs/security/manual-actions.md).
+
+## Live updates
+
+- `src/core/realtime/live-provider.tsx` keeps one feed open per page and reloads the queries a changed table feeds. To make a new query live, add its table to `coupleTables` and its key to `queryOf`. The table must be in the `supabase_realtime` publication; a test checks.
+- The feed starts seconds after the channel says it is joined, and nothing changed before that is ever sent. So everything is loaded again each time it starts, also after a lost connection.
+- A change is only a signal to load again. What a user may see is still decided by RLS on that load.
+- Where the connection is blocked, chat asks every 10 seconds and other pages when you return to them.
+- Online status uses the phone's private channel. A page in a hidden tab counts as offline.
 
 ## Photos
 

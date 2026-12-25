@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery, useMutation, useMutationState, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useContainer } from '@/core/di/container-provider';
+import { useIsLive } from '@/core/realtime/live-provider';
 import type { ChatCursor, ChatPage, OutgoingMessage } from '../domain/chat';
 
 const pageSize = 50;
@@ -9,6 +10,7 @@ const pageSize = 50;
 export function useChat(coupleId: string) {
   const { chat, chatActions } = useContainer();
   const queries = useQueryClient();
+  const isLive = useIsLive();
   const queryKey = ['chat', 'list', coupleId];
   const mutationKey = ['chat', 'send', coupleId];
 
@@ -17,8 +19,8 @@ export function useChat(coupleId: string) {
     queryFn: ({ pageParam }) => chat.list(coupleId, { before: pageParam, limit: pageSize }),
     initialPageParam: undefined as ChatCursor | undefined,
     getNextPageParam: (page) => page.next ?? undefined,
-    // shortcut: asks every 10 seconds, until Phase 6 brings the phone's live updates.
-    refetchInterval: 10_000,
+    // Some networks block the live connection; then ask.
+    refetchInterval: isLive ? false : 10_000,
   });
 
   const { mutate: send } = useMutation({

@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import { getNonce } from 'get-nonce';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cn } from '@/shared/lib/cn';
 import { parseTheme } from '@/shared/lib/theme';
 import { SidebarNavigation } from './navigation';
+import { StyleNonce } from './style-nonce';
 import { ThemePicker } from './theme-picker';
 import { TextField } from './ui/field';
 
@@ -52,4 +54,10 @@ test('an unknown theme cookie follows the device', () => {
 test('type sizes and colours can be combined', () => {
   expect(cn('text-body text-foreground')).toBe('text-body text-foreground');
   expect(cn('text-body', 'text-caption')).toBe('text-caption');
+});
+
+test('styles keep the nonce the page loaded with, whatever a refresh brings', () => {
+  const { rerender } = render(<StyleNonce nonce="first" />);
+  rerender(<StyleNonce nonce="later" />);
+  expect(getNonce()).toBe('first');
 });

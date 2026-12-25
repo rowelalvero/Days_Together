@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { PartnerNotifier } from '@/core/notifications/partner-notifier';
+import type { LiveFeed } from '@/core/realtime/live-feed';
+import { SupabaseLiveFeed } from '@/core/realtime/supabase-live-feed';
 import type { BucketListRepository, CalendarRepository } from '@/modules/activities';
 import { BucketListActions } from '@/modules/activities/application/bucket-list-actions';
 import { CalendarActions } from '@/modules/activities/application/calendar-actions';
@@ -37,6 +39,7 @@ export interface Ports {
   auth: AuthGateway;
   workspace: WorkspaceRepository;
   notices: PartnerNotifier;
+  live: LiveFeed;
   memories: MemoryRepository;
   deletionRequests: DeletionRequestRepository;
   bucketList: BucketListRepository;
@@ -78,6 +81,7 @@ export function createContainer({ supabase, notices }: { supabase: SupabaseClien
     auth: new SupabaseAuthGateway(supabase),
     workspace: new SupabaseWorkspaceRepository(supabase),
     notices,
+    live: new SupabaseLiveFeed(supabase),
     memories: new SupabaseMemoryRepository(supabase),
     deletionRequests: new SupabaseDeletionRequestRepository(supabase),
     bucketList: new SupabaseBucketListRepository(supabase),

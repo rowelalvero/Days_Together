@@ -25,6 +25,7 @@ export function fakeContainer(given: { [P in keyof Ports]?: Partial<Ports[P]> } 
     },
     workspace: { getMine: async () => null, ...given.workspace },
     notices: { notify: async () => {}, ...given.notices },
+    live: { follow: () => () => {}, meet: () => () => {}, ...given.live },
     memories: only('memories', given.memories),
     deletionRequests: only('deletionRequests', given.deletionRequests),
     bucketList: only('bucketList', given.bucketList),

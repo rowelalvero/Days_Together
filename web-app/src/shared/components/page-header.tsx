@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 /** The page's one h1, with its main action beside it. */
-export function PageHeader({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
+export function PageHeader({ title, description, action }: { title: string; description?: ReactNode; action?: ReactNode }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4 pb-6 md:pb-8">
       <div>

@@ -1,11 +1,13 @@
 // Values the web copies from the phone and the server. These fail when one
 // side changes alone.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { calendarEventTypes } from '@/modules/activities';
 import { dailyQuestions } from '@/modules/dashboard';
 import { memoryMoods } from '@/modules/memories';
 import { notificationFeatures } from '@/modules/settings';
+import { coupleTables } from './realtime/live-feed';
+import { presenceTopic } from './realtime/supabase-live-feed';
 import { partnerNotices } from './notifications/partner-notifier';
 
 const repoFile = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
@@ -41,4 +43,18 @@ test('daily questions match the phone, in order', () => {
 test("notification switches match the phone's, in order", () => {
   const source = repoFile('lib/features/settings/presentation/widgets/feature_notifications_card.dart');
   expect([...source.matchAll(/key: '(\w+)_enabled'/g)].map((m) => m[1])).toEqual(notificationFeatures);
+});
+
+test('presence uses the channel the phone joins and the server admits', () => {
+  expect(repoFile('lib/core/session/partner_presence.dart')).toContain("'couple_presence_$coupleId'");
+  expect(repoFile('supabase/migrations/20261003030000_private_couple_presence.sql')).toContain("'couple_presence_' || c.id::text");
+  expect(presenceTopic('X')).toBe('couple_presence_X');
+});
+
+test('the server publishes every table the pages follow', () => {
+  const folder = new URL('../../../supabase/migrations/', import.meta.url);
+  const migrations = readdirSync(folder).map((name) => readFileSync(new URL(name, folder), 'utf8')).join('\n').replaceAll('"', '');
+  for (const table of [...coupleTables, 'couples']) {
+    expect(migrations).toMatch(new RegExp(`alter publication supabase_realtime add table (only )?public\\.${table};`, 'i'));
+  }
 });

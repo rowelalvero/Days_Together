@@ -95,7 +95,7 @@ export function createContainer(deps: { supabase: SupabaseClient; notices: Partn
 
 - **Session:** `@supabase/ssr` cookies. They must be readable by the browser client for Realtime, so they are not `HttpOnly`; a strict nonce-based CSP and no third-party scripts are therefore required. The server guard verifies the user with Supabase and does not trust the cookie alone. It is for navigation only; RLS is the boundary.
 - **Sign-out:** `scope: 'local'`, then clear the query cache, channels and photo key.
-- **Realtime:** one shared channel per table and couple, feeding TanStack Query. Load the snapshot after the subscription is confirmed, refetch on reconnect.
+- **Realtime:** one shared channel per couple; a change makes TanStack Query load the affected lists again. Load the snapshot after the subscription is confirmed, refetch on reconnect.
 - **Memory edits:** `update_timeline_item` with the expected version; on `conflict`, show the newer version instead of overwriting.
 - **Chat:** client-made ids and upsert retries, as on the phone; keyset paging.
 - **Errors:** typed application errors mapped once from Postgres codes (`RL429`, `42501`, `23514`) and RPC `error_code`s.
@@ -145,8 +145,8 @@ Latest mutually compatible on npm, 2026-12-25. Installed ones are locked in `web
 - [x] Phase 4: authentication and workspace (CI against a real local Supabase, 2026-12-25, commit `b58debe`)
 - [ ] Google sign-in on the web: undecided. It needs a web client and redirect address set up by the owner; until then those users set a password through the reset link
 - [ ] Production allows the web's reset address and sends real email, by the owner (`docs/security/manual-actions.md`, section 10)
-- [ ] Phase 5: features (memories, photos, activities, anniversary, chat, deletion requests, settings, dashboard). All built; unit tests and the browser tests against a stand-in database pass (2026-12-26). Left: the run in CI against a real local Supabase
-- [ ] Phase 6: Realtime and cross-client checks with Flutter
+- [x] Phase 5: features (memories, photos, activities, anniversary, chat, deletion requests, settings, dashboard) (CI against a real local Supabase, 2026-12-26, commit `cb29723`)
+- [ ] Phase 6: Realtime and cross-client checks with Flutter. Built; tests pass against a stand-in database, and the phone's Dart sync code and the website saw each other's changes live (2026-12-26). Left: the run in CI against a real local Supabase
 - [ ] Phase 7: security, performance, accessibility and dependency audits
 - [ ] Phase 8: end-to-end tests
 
