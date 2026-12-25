@@ -8,6 +8,8 @@ const memberRow = z
   .object({ id: z.string(), display_name: z.string().nullable(), avatar_url: z.string().nullable() })
   .transform((r) => ({ id: r.id, name: r.display_name, avatarRef: r.avatar_url }));
 
+const membershipRow = z.object({ couple_id: z.string().nullable(), onboarded_couple_id: z.string().nullable() });
+
 const coupleRow = z.object({
   id: z.string(),
   status: z.enum(['waiting', 'active', 'disconnected', 'archived']),
@@ -21,9 +23,10 @@ export class SupabaseWorkspaceRepository implements WorkspaceRepository {
   constructor(private readonly supabase: SupabaseClient) {}
 
   async getMine(userId: string): Promise<Workspace | null> {
-    const mine = await this.supabase.from('users').select('couple_id').eq('id', userId).maybeSingle();
+    const mine = await this.supabase.from('users').select('couple_id, onboarded_couple_id').eq('id', userId).maybeSingle();
     if (mine.error) throw toAppError(mine.error, mine.status);
-    const coupleId = z.object({ couple_id: z.string().nullable() }).nullable().parse(mine.data)?.couple_id;
+    const membership = membershipRow.nullable().parse(mine.data);
+    const coupleId = membership?.couple_id;
     if (!coupleId) return null;
 
     // Columns are named: `*` would also fetch recovery_code_hash (audit S-04).
@@ -53,6 +56,7 @@ export class SupabaseWorkspaceRepository implements WorkspaceRepository {
         hour: row.start_time_hour ?? 0,
         minute: row.start_time_minute ?? 0,
       } || null,
+      isSetUp: membership.onboarded_couple_id === coupleId,
       me,
       partner: people.find((p) => p.id !== userId) ?? null,
     };

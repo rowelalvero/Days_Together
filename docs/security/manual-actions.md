@@ -226,7 +226,8 @@ Two dashboard settings decide whether that works in production; neither can be
 set from a migration.
 
 1. **Allow the redirect.** Authentication → URL Configuration → Redirect URLs:
-   add `daystogether://app/reset-password`. Without it, Supabase sends the link
+   add `daystogether://app/reset-password`, and for the web app
+   `https://<its address>/auth/reset`. Without it, Supabase sends the link
    to the Site URL instead and the app never sees it.
 2. **Send real email.** Supabase's built-in email service only delivers to the
    project team's own addresses, at a few messages an hour, so users never get

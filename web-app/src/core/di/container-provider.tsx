@@ -3,6 +3,7 @@
 import { createBrowserClient } from '@supabase/ssr';
 import { createContext, use, useState, type ReactNode } from 'react';
 import type { PublicConfig } from '@/core/configuration/public-config';
+import { sessionCookieOptions } from '@/core/supabase/cookie-options';
 import { createContainer, type Container } from './container';
 
 /** Tests provide their own container through this. */
@@ -10,7 +11,13 @@ export const ContainerContext = createContext<Container | null>(null);
 
 export function ContainerProvider({ config, children }: { config: PublicConfig; children: ReactNode }) {
   const [container] = useState(() =>
-    createContainer({ supabase: createBrowserClient(config.supabaseUrl, config.supabaseAnonKey) }),
+    createContainer({
+      supabase: createBrowserClient(config.supabaseUrl, config.supabaseAnonKey, {
+        cookieOptions: sessionCookieOptions(typeof window === 'undefined' ? null : window.location.protocol),
+        // Only /auth/reset turns a link into a session, never any page with ?code=.
+        auth: { detectSessionInUrl: false },
+      }),
+    }),
   );
   return <ContainerContext value={container}>{children}</ContainerContext>;
 }

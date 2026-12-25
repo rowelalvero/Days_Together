@@ -15,8 +15,9 @@ export default defineConfig({
     env: {
       PORT: '3100',
       HOSTNAME: '127.0.0.1',
-      SUPABASE_URL: 'http://127.0.0.1:54321',
-      SUPABASE_ANON_KEY: 'smoke-test-key',
+      // auth.spec.ts needs a real local stack behind these; the rest need none.
+      SUPABASE_URL: process.env.E2E_SUPABASE_URL ?? 'http://127.0.0.1:54321',
+      SUPABASE_ANON_KEY: process.env.E2E_SUPABASE_ANON_KEY ?? 'smoke-test-key',
       DESIGN_PREVIEW: '1',
     },
   },

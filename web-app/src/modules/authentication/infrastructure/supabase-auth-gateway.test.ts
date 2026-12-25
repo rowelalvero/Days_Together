@@ -47,3 +47,28 @@ test('an unreachable server is an error, not a sign-out', async () => {
   const { gateway } = signedIn(() => { throw new TypeError('fetch failed'); });
   await expect(gateway.currentUser()).rejects.toMatchObject({ kind: 'offline' });
 });
+
+/** A refusal as the server words it; auth-js ignores `code` without the header. */
+const refusal = (body: object, status: number) => () =>
+  Response.json({ message: 'x', ...body }, { status, headers: { 'X-Supabase-Api-Version': '2024-01-01' } });
+
+test('refusals keep the code the screens explain', async () => {
+  const wrong = signedIn(refusal({ code: 'invalid_credentials' }, 400));
+  await expect(wrong.gateway.signIn('a@test.local', 'x')).rejects.toMatchObject({ kind: 'invalid', code: 'invalid_credentials' });
+  const leaked = signedIn(refusal({ code: 'weak_password', weak_password: { reasons: ['pwned'] } }, 422));
+  await expect(leaked.gateway.setNewPassword('password')).rejects.toMatchObject({ code: 'pwned_password' });
+  const short = signedIn(refusal({ code: 'weak_password', weak_password: { reasons: ['length'] } }, 422));
+  await expect(short.gateway.setNewPassword('x')).rejects.toMatchObject({ code: 'weak_password' });
+});
+
+test('signing out is reported, and opening the page never looks like it', async () => {
+  const { gateway } = signedIn(() => new Response(null, { status: 204 }));
+  const seen: (string | null)[] = [];
+  const stop = gateway.onUserChange((id) => seen.push(id));
+  await gateway.currentUser().catch(() => {});
+  await new Promise((r) => setTimeout(r));
+  expect(seen).not.toContain(null);
+  await gateway.signOut();
+  expect(seen.at(-1)).toBeNull();
+  stop();
+});

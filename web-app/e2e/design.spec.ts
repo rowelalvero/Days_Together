@@ -2,9 +2,6 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { watch } from './watch';
 
-// The preview's links lead to pages that don't exist yet, and Next prefetches them.
-const real = (problems: string[]) => problems.filter((p) => !p.includes('404'));
-
 const widths = { phone: 360, tablet: 768, laptop: 1280, desktop: 1920 };
 
 for (const theme of ['light', 'dark'] as const) {
@@ -19,7 +16,7 @@ for (const theme of ['light', 'dark'] as const) {
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map((v) => `${name}: ${v.id} ${v.nodes[0]?.html}`)).toEqual([]);
     }
-    expect(real(problems())).toEqual([]);
+    expect(problems()).toEqual([]);
   });
 }
 
@@ -37,7 +34,7 @@ test('the dialog takes focus, closes on Escape and gives focus back', async ({ p
   await expect(trigger).toBeFocused();
   await page.getByRole('button', { name: 'Show saved' }).click();
   await expect(page.getByText('Memory saved')).toBeVisible();
-  expect(real(problems())).toEqual([]);
+  expect(problems()).toEqual([]);
 });
 
 test('a chosen theme is in the page the server sends', async ({ page, request }) => {

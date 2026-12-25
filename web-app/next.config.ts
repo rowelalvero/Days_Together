@@ -8,6 +8,9 @@ const config: NextConfig = {
   turbopack: { root: import.meta.dirname },
   poweredByHeader: false,
   reactStrictMode: true,
+  // This repository's rules for agents are in CLAUDE.md; don't generate more.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   headers: async () => [
     {
       source: '/:path*',

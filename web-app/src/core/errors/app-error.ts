@@ -44,6 +44,9 @@ const byCode: Record<string, AppErrorKind> = {
   user_not_found: 'signed-out',
   session_not_found: 'signed-out',
   session_expired: 'signed-out',
+  invalid_credentials: 'invalid',
+  weak_password: 'invalid',
+  same_password: 'invalid',
 };
 
 const byStatus: Record<number, AppErrorKind> = {

@@ -22,12 +22,13 @@ const b = { id: 'b', display_name: 'Ben', avatar_url: 'couples/c1/avatars/b_1.jp
 
 test('reads the couple from the signed-in side and keeps the start date as written', async () => {
   const { repo, fetch } = repository([
-    ['users?select=couple_id&id=eq.a', { couple_id: 'c1' }],
+    ['onboarded_couple_id&id=eq.a', { couple_id: 'c1', onboarded_couple_id: 'c1' }],
     ['couples?', couple],
     ['couple_id=eq.c1', [b, a]],
   ]);
   expect(await repo.getMine('a')).toEqual({
     id: 'c1', status: 'active', title: 'Us', startDate: { date: '2024-02-14', hour: 18, minute: 0 },
+    isSetUp: true,
     me: { id: 'a', name: 'Ana', avatarRef: null },
     partner: { id: 'b', name: 'Ben', avatarRef: 'couples/c1/avatars/b_1.jpg' },
   });
@@ -35,13 +36,13 @@ test('reads the couple from the signed-in side and keeps the start date as writt
 });
 
 test('no couple is null, and no partner yet is null', async () => {
-  expect(await repository([['users?', { couple_id: null }]]).repo.getMine('a')).toBeNull();
+  expect(await repository([['users?', { couple_id: null, onboarded_couple_id: null }]]).repo.getMine('a')).toBeNull();
   const { repo } = repository([
-    ['id=eq.a', { couple_id: 'c1' }],
+    ['id=eq.a', { couple_id: 'c1', onboarded_couple_id: 'an-earlier-couple' }],
     ['couples?', { ...couple, status: 'waiting', start_date: null }],
     ['couple_id=eq.c1', [a]],
   ]);
-  expect(await repo.getMine('a')).toMatchObject({ status: 'waiting', startDate: null, partner: null });
+  expect(await repo.getMine('a')).toMatchObject({ status: 'waiting', startDate: null, isSetUp: false, partner: null });
 });
 
 test('a refused read is a typed error', async () => {

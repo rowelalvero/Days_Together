@@ -14,6 +14,8 @@ export interface Workspace {
   title: string | null;
   startDate: WallClock | null;
   me: Member;
+  /** This user finished the phone's setup for this couple. */
+  isSetUp: boolean;
   /** Null until someone joins, or after they leave. */
   partner: Member | null;
 }

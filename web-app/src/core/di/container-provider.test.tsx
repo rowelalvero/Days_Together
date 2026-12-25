@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { Container } from './container';
 import { ContainerContext, ContainerProvider, useContainer } from './container-provider';
+import { fakeContainer } from './fake-container';
 
 function Probe({ onContainer }: { onContainer?: (c: Container) => void }) {
   const container = useContainer();
@@ -11,7 +12,7 @@ function Probe({ onContainer }: { onContainer?: (c: Container) => void }) {
 }
 
 test('a component gets the container a test provides', () => {
-  const fake: Container = { auth: { currentUser: async () => null, signOut: async () => {} }, workspace: { getMine: async () => null } };
+  const fake = fakeContainer();
   const seen = vi.fn();
   render(<ContainerContext value={fake}><Probe onContainer={seen} /></ContainerContext>);
   expect(seen).toHaveBeenCalledWith(fake);
