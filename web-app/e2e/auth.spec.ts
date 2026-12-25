@@ -166,6 +166,8 @@ test('an expired session is renewed, a forged one is refused', async ({ page, co
 async function askForLink(page: Page, email: string): Promise<string> {
   await page.goto('/sign-in');
   await page.getByRole('link', { name: 'Forgot your password?' }).click();
+  // The sign-in page has an Email field too.
+  await heading(page, 'Reset your password');
   await page.getByLabel('Email').fill(email);
   // The page keeps the server's reason to itself, so the test asks for it.
   const answered = page.waitForResponse((r) => r.url().includes('/auth/v1/recover') && r.request().method() === 'POST');
