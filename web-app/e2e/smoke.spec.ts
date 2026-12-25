@@ -1,15 +1,14 @@
 import { expect, test } from '@playwright/test';
+import { watch } from './watch';
 
 test('the page runs under the strict policy with a fresh nonce', async ({ page, request }) => {
-  const problems: string[] = [];
-  page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
-  page.on('pageerror', (e) => problems.push(e.message));
+  const problems = await watch(page);
 
   const response = await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Days Together' })).toBeVisible();
   // React attached: the scripts ran despite the policy.
   await page.waitForFunction(() => Object.keys(document.body).some((k) => k.startsWith('__react')));
-  expect(problems).toEqual([]);
+  expect(problems()).toEqual([]);
 
   const policy = response?.headers()['content-security-policy'] ?? '';
   expect(policy).toContain("'strict-dynamic'");

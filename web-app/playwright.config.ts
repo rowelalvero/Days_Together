@@ -17,6 +17,7 @@ export default defineConfig({
       HOSTNAME: '127.0.0.1',
       SUPABASE_URL: 'http://127.0.0.1:54321',
       SUPABASE_ANON_KEY: 'smoke-test-key',
+      DESIGN_PREVIEW: '1',
     },
   },
 });

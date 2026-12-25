@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/core/validation';
 
 /** The role inside a legacy JWT key, or null for any other kind of key. */
 function jwtRole(key: string): unknown {

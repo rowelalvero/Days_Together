@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { z } from 'zod';
+import { z } from '@/core/validation';
 import { wallClockFromDb } from '@/core/dates/wall-clock';
 import { toAppError } from '@/core/errors/app-error';
 import type { Workspace, WorkspaceRepository } from '../domain/workspace';

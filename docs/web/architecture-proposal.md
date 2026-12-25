@@ -137,11 +137,11 @@ Latest mutually compatible on npm, 2026-12-25. Installed ones are locked in `web
 - [x] Phase 1: audit and proposal
 - [x] Approval of D1 to D5
 - [x] Migrations for S-01 and S-02, with tests
-- [ ] The full pgTAP suite passes on a real Supabase stack (CI)
+- [x] The full pgTAP suite passes on a real Supabase stack (CI, 2026-12-25, commit `0dd6f95`)
 - [ ] Both migrations applied to production, by the owner
 - [x] Phase 2: foundation (strict TypeScript, modules, DI, errors, config, test setup)
-- [ ] Phase 2: the CI job and the container files have run once
-- [ ] Phase 3: design system
+- [x] Phase 2: the CI job and the container files have run once (same run)
+- [x] Phase 3: design system (tokens, type, colour, shadcn/ui, responsive shell, navigation, shared components)
 - [ ] Phase 4: authentication and workspace
 - [ ] Phase 5: features (memories, photos, activities, anniversary, chat, deletion requests, settings, dashboard)
 - [ ] Phase 6: Realtime and cross-client checks with Flutter

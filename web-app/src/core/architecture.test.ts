@@ -15,6 +15,8 @@ test('layer and module boundaries are enforced', { timeout: 60_000 }, async () =
   expect(await refused('src/modules/chat/infrastructure/x.ts', '@/modules/photos/domain/photo')).toBe(true);
   expect(await refused('src/modules/chat/domain/x.ts', '../infrastructure/y')).toBe(true);
   expect(await refused('src/modules/chat/application/x.ts', 'react')).toBe(true);
+  expect(await refused('src/shared/components/x.tsx', '@/modules/chat')).toBe(true);
+  expect(await refused('src/modules/chat/infrastructure/x.ts', 'zod')).toBe(true);
 
   expect(await refused('src/modules/chat/infrastructure/x.ts', '@supabase/supabase-js')).toBe(false);
   expect(await refused('src/modules/chat/domain/x.ts', '@/core/dates/wall-clock')).toBe(false);
