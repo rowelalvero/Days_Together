@@ -33,32 +33,35 @@ class GoogleSignInButton extends StatelessWidget {
           ),
           foregroundColor: theme.textColor,
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.network(
-              'https://www.gstatic.com/images/branding/product/2x/googleg_64dp.png',
-              width: 24,
-              height: 24,
-              errorBuilder: (context, error, stackTrace) => Text(
-                'G',
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.network(
+                'https://www.gstatic.com/images/branding/product/2x/googleg_64dp.png',
+                width: 24,
+                height: 24,
+                errorBuilder: (context, error, stackTrace) => Text(
+                  'G',
+                  style: AppTypography.button(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 20,
+                    color: theme.textColor,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                'Continue with Google',
                 style: AppTypography.button(
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  fontSize: 20,
                   color: theme.textColor,
                 ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              'Continue with Google',
-              style: AppTypography.button(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: theme.textColor,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
