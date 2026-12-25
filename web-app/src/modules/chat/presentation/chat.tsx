@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@/shared/components/confirm-dialog';
 import { QueryStatus } from '@/shared/components/query-status';
 import { Button } from '@/shared/components/ui/button';
 import { cn } from '@/shared/lib/cn';
+import { useOlderPages } from '@/shared/hooks/use-older-pages';
 import { isScrapbookNote, type ChatMessage } from '../domain/chat';
 import { useChat } from './use-chat';
 
@@ -22,7 +23,8 @@ const together = (a: ChatMessage | undefined, b: ChatMessage | undefined) =>
 export function Chat({ coupleId, me, partner }: { coupleId: string; me: Member; partner: Member | null }) {
   const { history, send, unsent, discard, retry, remove } = useChat(coupleId);
   const scroller = useRef<HTMLDivElement>(null);
-  const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = history;
+  const { data, error, refetch, hasNextPage } = history;
+  const { isLoadingOlder, showOlder } = useOlderPages(history);
   if (!data) return <QueryStatus what="your messages" error={error} retry={refetch} />;
 
   const messages = data.pages.flatMap((page) => page.messages).reverse();
@@ -42,8 +44,8 @@ export function Chat({ coupleId, me, partner }: { coupleId: string; me: Member; 
       <div ref={scroller} role="log" aria-label={`Messages with ${name}`} tabIndex={0} className="flex grow flex-col-reverse overflow-y-auto">
         <div className="grid py-4">
           {hasNextPage && (
-            <Button variant="ghost" className="justify-self-center" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
-              {isFetchingNextPage ? 'Loading…' : 'Show older messages'}
+            <Button variant="ghost" className="justify-self-center" disabled={isLoadingOlder} onClick={showOlder}>
+              {isLoadingOlder ? 'Loading…' : 'Show older messages'}
             </Button>
           )}
           {messages.length + waiting.length === 0 && (

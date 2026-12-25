@@ -7,13 +7,16 @@ import { errorMessage } from '@/core/errors/error-message';
 import { EmptyState } from '@/shared/components/empty-state';
 import { QueryStatus } from '@/shared/components/query-status';
 import { Button } from '@/shared/components/ui/button';
+import { useOlderPages } from '@/shared/hooks/use-older-pages';
 import type { Memory } from '../domain/memory';
 import { useMemoryPages } from './use-memories';
 
 const count = (n: number, noun: string) => (n > 0 ? `${n} ${noun}${n === 1 ? '' : 's'}` : null);
 
 export function MemoryList({ coupleId }: { coupleId: string }) {
-  const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } = useMemoryPages(coupleId);
+  const pages = useMemoryPages(coupleId);
+  const { data, error, refetch, hasNextPage, isFetchNextPageError } = pages;
+  const { isLoadingOlder, showOlder } = useOlderPages(pages);
   if (!data) return <QueryStatus what="your memories" error={error} retry={refetch} />;
 
   const memories = data.pages.flatMap((page) => page.memories);
@@ -51,8 +54,8 @@ export function MemoryList({ coupleId }: { coupleId: string }) {
               {errorMessage(error)}
             </p>
           )}
-          <Button variant="outline" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
-            {isFetchingNextPage ? 'Loading…' : 'Show older memories'}
+          <Button variant="outline" disabled={isLoadingOlder} onClick={showOlder}>
+            {isLoadingOlder ? 'Loading…' : 'Show older memories'}
           </Button>
         </div>
       )}

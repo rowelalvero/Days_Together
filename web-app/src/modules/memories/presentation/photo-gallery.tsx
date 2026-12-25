@@ -7,12 +7,15 @@ import { Photo, UnlockPhotos, usePhotoKey } from '@/modules/photos';
 import { EmptyState } from '@/shared/components/empty-state';
 import { QueryStatus } from '@/shared/components/query-status';
 import { Button } from '@/shared/components/ui/button';
+import { useOlderPages } from '@/shared/hooks/use-older-pages';
 import { useMemoryPages } from './use-memories';
 
 /** Every memory's photos, newest first. Each leads to its memory. */
 export function PhotoGallery({ coupleId }: { coupleId: string }) {
   const { key } = usePhotoKey();
-  const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, isFetchNextPageError } = useMemoryPages(coupleId, { withPhotos: true });
+  const pages = useMemoryPages(coupleId, { withPhotos: true });
+  const { data, error, refetch, hasNextPage, isFetchNextPageError } = pages;
+  const { isLoadingOlder, showOlder } = useOlderPages(pages);
   if (key === null) return <UnlockPhotos />;
   if (!data || !key) return <QueryStatus what="your photos" error={error} retry={refetch} />;
 
@@ -61,8 +64,8 @@ export function PhotoGallery({ coupleId }: { coupleId: string }) {
               {errorMessage(error)}
             </p>
           )}
-          <Button variant="outline" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
-            {isFetchingNextPage ? 'Loading…' : 'Show older photos'}
+          <Button variant="outline" disabled={isLoadingOlder} onClick={showOlder}>
+            {isLoadingOlder ? 'Loading…' : 'Show older photos'}
           </Button>
         </div>
       )}
