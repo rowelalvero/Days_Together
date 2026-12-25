@@ -48,6 +48,28 @@ test('home gathers the day: the count, the question, what is coming and what was
   expect(problems()).toEqual([]);
 });
 
+test('long names and titles wrap, and what has focus is never behind the bottom bar', async ({ page }) => {
+  const long = 'Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichen';
+  must(await ana.phone.from('couples').update({ story_title: long }).eq('id', coupleId));
+  must(await ben.phone.from('timeline_items').insert([1, 2, 3].map((n) => ({ couple_id: coupleId, title: `${long} ${n}`, date: '2026-03-01T08:30:00Z' }))));
+  await page.setViewportSize({ width: 320, height: 480 });
+  await signIn(page, ana);
+  await expect(page.getByRole('region', { name: 'Recent memories' }).getByRole('listitem')).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+  const bar = (await page.getByRole('navigation').boundingBox())!.y;
+  let inMain = 0;
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    const focused = page.locator('main :focus');
+    if (!(await focused.count())) continue;
+    inMain++;
+    const box = (await focused.boundingBox())!;
+    expect(box.y + box.height, await focused.evaluate((e) => e.outerHTML.slice(0, 80))).toBeLessThanOrEqual(bar);
+  }
+  expect(inMain).toBeGreaterThan(3);
+});
+
 test('requests: one is approved and its item goes, one is kept, one is withdrawn', async ({ page }) => {
   const problems = await watch(page);
   const event = async (who: Person, title: string) =>

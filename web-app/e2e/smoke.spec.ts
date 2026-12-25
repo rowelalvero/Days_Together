@@ -14,5 +14,11 @@ test('the page runs under the strict policy with a fresh nonce', async ({ page, 
   const policy = response?.headers()['content-security-policy'] ?? '';
   expect(policy).toContain("'strict-dynamic'");
   expect(policy).not.toContain('unsafe');
+  expect(response?.headers()).toMatchObject({
+    'strict-transport-security': 'max-age=31536000',
+    'cross-origin-opener-policy': 'same-origin',
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'no-referrer',
+  });
   expect((await request.get('/')).headers()['content-security-policy']).not.toBe(policy);
 });

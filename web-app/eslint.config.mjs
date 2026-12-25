@@ -32,7 +32,7 @@ export default defineConfig([
   { files: ['src/core/**', 'src/modules/*/infrastructure/**'], rules: restrict(noDeepModules) },
   { files: ['src/modules/*/{domain,application}/**'], rules: restrict(noSupabase, noDeepModules, pureLayers) },
   { files: ['src/shared/**'], rules: restrict(noSupabase, noDeepModules, noModules) },
-  { files: ['src/core/validation.ts'], rules: { 'no-restricted-imports': 'off' } },
+  { files: ['src/core/zod-parts.ts'], rules: { 'no-restricted-imports': 'off' } },
   // The composition root is the one place that sees the implementations.
   { files: ['src/core/di/container.ts'], rules: { 'no-restricted-imports': 'off' } },
   globalIgnores(['.next/**', 'next-env.d.ts', 'playwright-report/**', 'test-results/**']),

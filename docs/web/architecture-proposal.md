@@ -146,8 +146,8 @@ Latest mutually compatible on npm, 2026-12-25. Installed ones are locked in `web
 - [ ] Google sign-in on the web: undecided. It needs a web client and redirect address set up by the owner; until then those users set a password through the reset link
 - [ ] Production allows the web's reset address and sends real email, by the owner (`docs/security/manual-actions.md`, section 10)
 - [x] Phase 5: features (memories, photos, activities, anniversary, chat, deletion requests, settings, dashboard) (CI against a real local Supabase, 2026-12-26, commit `cb29723`)
-- [ ] Phase 6: Realtime and cross-client checks with Flutter. Built; tests pass against a stand-in database, and the phone's Dart sync code and the website saw each other's changes live (2026-12-26). Left: the run in CI against a real local Supabase
-- [ ] Phase 7: security, performance, accessibility and dependency audits
+- [ ] Phase 6: Realtime and cross-client checks with Flutter. Built; tests pass against a stand-in database, and the phone's Dart sync code and the website saw each other's changes live (2026-12-26). CI against a real local Supabase passed every live test and found one bug in older pages, since fixed. Left: a run that passes in full
+- [ ] Phase 7: security, performance, accessibility and dependency audits ([report](phase-7-audit.md)). Done locally (2026-12-26). Left: the run in CI
 - [ ] Phase 8: end-to-end tests
 
 Each remaining deliverable (environment template, deployment configuration, security report, developer docs) belongs to the phase that produces it.

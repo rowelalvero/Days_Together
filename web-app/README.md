@@ -1,6 +1,6 @@
 # Days Together for web
 
-A web companion to the phone app, on the same Supabase backend. [The plan](../docs/web/architecture-proposal.md) is done up to Phase 6. Partners can sign in, reset a password, see their day, keep memories, a bucket list and a calendar, chat, look at and add photos, set their start date, answer deletion requests, and change their name, photo and notification settings.
+A web companion to the phone app, on the same Supabase backend. [The plan](../docs/web/architecture-proposal.md) is done up to Phase 7. Partners can sign in, reset a password, see their day, keep memories, a bucket list and a calendar, chat, look at and add photos, set their start date, answer deletion requests, and change their name, photo and notification settings.
 
 Open pages update as either partner changes something, on any device, and show when the other is online. Signing up, pairing, recovering or leaving a space, deleting the account and drawing scrapbook notes stay on the phone.
 
@@ -75,7 +75,9 @@ To see every component, set `DESIGN_PREVIEW=1` and open `/design`. It is a 404 o
 
 ## Rules that are easy to break
 
-- Import `z` from `@/core/validation`, not from `zod`, or it tries `eval` and the page's policy refuses.
+- Import `z` from `@/core/validation`, not from `zod`, or it tries `eval` and the page's policy refuses. A Zod function not used before is added to `src/core/zod-parts.ts`.
+- A list with "Show older" uses `useOlderPages`, or a live reload cancels it.
+- Something shown as on or chosen only by its colour needs a rule in the high contrast part of `globals.css`.
 - Dates come in two kinds; read `src/core/dates/wall-clock.ts` before touching one.
 - Name the columns you select. `*` on `couples` also fetches the recovery code's hash.
 - Sign out with `scope: 'local'`, or the phone is signed out too.

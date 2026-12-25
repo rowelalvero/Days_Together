@@ -102,6 +102,13 @@
 }
 
 @layer base {
+  /* What takes focus scrolls clear of the bottom bar, which sits over the page. */
+  html {
+    scroll-padding-block: 1rem calc(5.5rem + env(safe-area-inset-bottom));
+    @variant md {
+      scroll-padding-block: 1rem;
+    }
+  }
   * {
     border-color: var(--border);
   }
@@ -120,5 +127,35 @@
       transition-duration: 1ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/*
+ * Windows high contrast replaces every colour and drops the fills that say
+ * what is on, chosen or yours. Outside the layers, to win over the utilities.
+ */
+@media (forced-colors: active) {
+  .bg-primary,
+  input:checked:not(.sr-only),
+  label:has(input.sr-only:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .bg-primary-foreground {
+    background: HighlightText;
+  }
+  input:checked + svg {
+    color: HighlightText;
+  }
+  [role='switch']::before {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+  [role='switch']:checked::before {
+    background: HighlightText;
+  }
+  .border-transparent:not([aria-current='page']) {
+    border-color: Canvas;
   }
 }

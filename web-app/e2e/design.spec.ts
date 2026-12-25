@@ -56,3 +56,12 @@ test('one navigation at a time, and the skip link works', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.getByRole('navigation')).toHaveCount(1);
 });
+
+test('in high contrast, what is chosen still looks different', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto('/design');
+  const look = (name: string) => page.locator('label', { hasText: new RegExp(`^${name}$`) }).evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(await look('Device')).not.toBe(await look('Dark'));
+  await page.getByText('Dark', { exact: true }).click();
+  await expect.poll(() => look('Device')).not.toBe(await look('Dark'));
+});

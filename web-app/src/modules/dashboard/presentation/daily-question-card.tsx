@@ -20,7 +20,14 @@ export function DailyQuestionCard({ coupleId, me, partner }: { coupleId: string;
     enabled: !!today,
   });
   const { register, handleSubmit, setError, formState } = useForm({ defaultValues: { answer: '' } });
-  if (data === undefined || !today) return <QueryStatus what="today’s question" error={error} retry={refetch} />;
+  if (data === undefined || !today) {
+    return (
+      // About the card's height, so what is below doesn't jump.
+      <div className="min-h-52">
+        <QueryStatus what="today’s question" error={error} retry={refetch} />
+      </div>
+    );
+  }
 
   const question = data?.question ?? questionFor(today);
   const mine = data?.answers[me.id];

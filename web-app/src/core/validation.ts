@@ -1,7 +1,2 @@
-import { z } from 'zod';
-
-// Zod speeds itself up with eval, which the page's policy refuses. Import `z`
-// from here, so this is set before the first schema is built.
-z.config({ jitless: true });
-
-export { z };
+/** Zod, set up for this app. Import `z` from here, never from the package. */
+export * as z from './zod-parts';
