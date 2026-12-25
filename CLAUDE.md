@@ -199,6 +199,15 @@ Tests live in [test/](test/). Conventions worth copying:
 
 When writing a test that asserts something is *absent*, also assert something is *present*, so the test can't pass vacuously on a failed build.
 
+## Web companion (`web-app/`)
+
+A Next.js client of the same Supabase backend; commands and layout are in [web-app/README.md](web-app/README.md). `web/` is Flutter's own web target, not this.
+
+- `supabase/migrations/` stays the only schema source. The web app adds no tables of its own.
+- It uses Clean Architecture with constructor injection, unlike `lib/` ([ADR-014](docs/architecture/adr/ADR-014-web-companion-architecture.md)). Don't carry either style into the other.
+- `web-app/src/core/contract.test.ts` fails when a value both clients share (notice names, calendar event types) changes on one side.
+- Web sign-out must pass `scope: 'local'`; the library default signs the phone out too.
+
 ## Further reading
 
 [docs/architecture/](docs/architecture/) holds the ADRs and the design docs (`feature-boundaries.md`, `state-management.md`, `testing-strategy.md`, `realtime-architecture.md`, and others). They are detailed and mostly accurate, but predate some later changes — notably they still describe the Secret Vault and Home Screen Widget features, both of which were removed outright. Treat this file as the current map and those as background.

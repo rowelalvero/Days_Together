@@ -1,0 +1,21 @@
+# docker compose up --build   (podman compose works too), then http://localhost:8080
+# Supabase is not here: point SUPABASE_URL at the project to use.
+services:
+  web:
+    build: .
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL:?set SUPABASE_URL}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?set SUPABASE_ANON_KEY}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  proxy:
+    image: nginx:stable-alpine
+    # Loopback only: put TLS in front before exposing it. Session cookies need HTTPS.
+    ports: ["127.0.0.1:8080:80"]
+    volumes: ["./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on:
+      web: { condition: service_healthy }
+    restart: unless-stopped
