@@ -23,14 +23,22 @@ function must<T extends { error: unknown }>(result: T): T {
   return result;
 }
 
+/** A client with the public key and no account. */
+export const visitor = () => createClient(url!, key!, { auth: { persistSession: false, autoRefreshToken: false } });
+
 export async function signUp(name: string): Promise<Person> {
-  const phone = createClient(url!, key!, { auth: { persistSession: false, autoRefreshToken: false } });
+  const phone = visitor();
   const email = `${name.toLowerCase()}-${crypto.randomUUID().slice(0, 8)}@e2e.local`;
   const password = 'e2e-password-1';
   const { data } = must(await phone.auth.signUp({ email, password }));
   const id = data.user!.id;
   must(await phone.from('users').update({ display_name: name }).eq('id', id));
   return { id, email, password, phone };
+}
+
+/** Whether the server still honours this session. Uses it up. */
+export async function sessionIsAlive(refresh_token: string): Promise<boolean> {
+  return !(await visitor().auth.refreshSession({ refresh_token })).error;
 }
 
 /** Pairs two people through the phone's own calls and finishes their setup. */

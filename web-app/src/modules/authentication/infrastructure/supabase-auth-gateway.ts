@@ -3,6 +3,9 @@ import { AppError, toAppError } from '@/core/errors/app-error';
 import type { AuthGateway, AuthUser } from '../domain/auth-gateway';
 
 export class SupabaseAuthGateway implements AuthGateway {
+  /** This page is signing itself out, and leaves once the server knows. */
+  private signingOut = false;
+
   constructor(private readonly supabase: SupabaseClient) {}
 
   async currentUser(): Promise<AuthUser | null> {
@@ -42,6 +45,9 @@ export class SupabaseAuthGateway implements AuthGateway {
   }
 
   async signOut(): Promise<void> {
+    // The library reports the sign-out before it tells the server. Leaving the
+    // page then would cancel that request and keep the session valid there.
+    this.signingOut = true;
     // supabase-js defaults to 'global', which would sign the phone out too.
     const { error } = await this.supabase.auth.signOut({ scope: 'local' });
     if (error) throw toAppError(error);
@@ -50,7 +56,7 @@ export class SupabaseAuthGateway implements AuthGateway {
   onUserChange(listener: (userId: string | null) => void): () => void {
     const { data } = this.supabase.auth.onAuthStateChange((event, session) => {
       // Read before the session is, so it may say null while someone is signed in.
-      if (event !== 'INITIAL_SESSION') listener(session?.user.id ?? null);
+      if (event !== 'INITIAL_SESSION' && !this.signingOut) listener(session?.user.id ?? null);
     });
     return () => data.subscription.unsubscribe();
   }

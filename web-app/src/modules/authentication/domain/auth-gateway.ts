@@ -15,6 +15,6 @@ export interface AuthGateway {
   setNewPassword(password: string): Promise<void>;
   /** Ends this browser's session only; the phone stays signed in. */
   signOut(): Promise<void>;
-  /** Reports the user's id after each change, in any tab; null once signed out. Returns the way to stop. */
+  /** Reports the user's id after each change, in any tab; null once signed out. Not this page's own signOut. Returns the way to stop. */
   onUserChange(listener: (userId: string | null) => void): () => void;
 }
