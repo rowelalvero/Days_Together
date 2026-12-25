@@ -192,6 +192,15 @@ jobs:
           eval "$(supabase --workdir .. status -o env | grep -E '^(API_URL|ANON_KEY)=')"
           E2E_SUPABASE_URL="$API_URL" E2E_SUPABASE_ANON_KEY="$ANON_KEY" npm run e2e
 
+      # The server tells the browser little about its own failures. This local
+      # stack holds only throwaway users, so its log can go on the run.
+      - name: Why the auth server refused
+        if: failure()
+        run: |
+          docker ps -a --filter name=supabase_ --format '{{.Names}} {{.Status}}' > why.txt
+          docker logs "$(docker ps -aqf name=supabase_auth)" 2>&1 | grep -E '"level":"(error|fatal|warning)"|/recover' | tail -n 12 | cut -c1-600 >> why.txt
+          echo "::error title=Local Supabase::$(sed -e 's/%/%25/g' why.txt | awk 'BEGIN{ORS="%0A"} {print}')"
+
       - name: Container starts and reports healthy
         run: |
           export SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_ANON_KEY=smoke-test-key

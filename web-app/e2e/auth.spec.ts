@@ -167,7 +167,11 @@ async function askForLink(page: Page, email: string): Promise<string> {
   await page.goto('/sign-in');
   await page.getByRole('link', { name: 'Forgot your password?' }).click();
   await page.getByLabel('Email').fill(email);
+  // The page keeps the server's reason to itself, so the test asks for it.
+  const answered = page.waitForResponse((r) => r.url().includes('/auth/v1/recover') && r.request().method() === 'POST');
   await page.getByRole('button', { name: 'Send reset link' }).click();
+  const answer = await answered;
+  expect(answer.ok(), `${answer.status()} ${await answer.text()}`).toBe(true);
   await expect(page.getByRole('status')).toContainText('a reset link is on its way');
   let link: string | undefined;
   await expect.poll(async () => (link = await resetLink(email))).toBeTruthy();
