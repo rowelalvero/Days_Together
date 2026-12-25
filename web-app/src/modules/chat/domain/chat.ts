@@ -7,12 +7,28 @@ export interface ChatMessage {
   createdAt: Date;
 }
 
-export interface ChatRepository {
+/** The time as the database wrote it: a Date would drop its microseconds and skip messages. */
+export interface ChatCursor {
+  createdAt: string;
+  id: string;
+}
+
+export interface ChatPage {
   /** Newest first. */
-  list(coupleId: string, page: { before?: { createdAt: Date; id: string }; limit: number }): Promise<ChatMessage[]>;
-  /** The caller makes the id, so sending again after a lost reply can't duplicate. */
-  send(coupleId: string, message: { id: string; senderId: string; content: string }): Promise<void>;
+  messages: ChatMessage[];
+  /** Null at the beginning of the conversation. */
+  next: ChatCursor | null;
+}
+
+export type OutgoingMessage = Pick<ChatMessage, 'id' | 'content'> & { senderId: string };
+
+export interface ChatRepository {
+  list(coupleId: string, page: { before?: ChatCursor; limit: number }): Promise<ChatPage>;
+  /** The caller makes the id, so sending again after a lost reply can't duplicate. Gives the stored message. */
+  send(coupleId: string, message: OutgoingMessage): Promise<ChatMessage>;
   /** Your own messages only. */
-  edit(id: string, content: string): Promise<void>;
   delete(id: string): Promise<void>;
 }
+
+/** The phone mirrors a scrapbook note into the chat as a reference to it. Both prefixes are in use. */
+export const isScrapbookNote = (content: string) => /^(scrapbook|\[scrapbook\]):\s*\S/.test(content);

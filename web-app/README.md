@@ -1,6 +1,8 @@
 # Days Together for web
 
-A web companion to the phone app, on the same Supabase backend. [The plan](../docs/web/architecture-proposal.md) is done up to Phase 4: the foundation, the design system, and signing in to the shared space. **The features themselves are not here yet**; their pages say so.
+A web companion to the phone app, on the same Supabase backend. [The plan](../docs/web/architecture-proposal.md) is done up to Phase 5. Partners can sign in, reset a password, see their day, keep memories, a bucket list and a calendar, chat, look at and add photos, set their start date, answer deletion requests, and change their name, photo and notification settings.
+
+It does not update live: chat asks every 10 seconds and other pages when you return to them (Phase 6). Signing up, pairing, recovering or leaving a space, deleting the account and drawing scrapbook notes stay on the phone.
 
 ## Run
 
@@ -17,7 +19,7 @@ npm run dev                  # http://localhost:3000
 | `npm run lint` | ESLint, including the layer and module rules |
 | `npm run typecheck` | Strict TypeScript |
 | `npm test` | Unit and component tests; no network |
-| `npm run build` then `npm run e2e` | Builds, then tests the built server in a browser. `PLAYWRIGHT_CHANNEL=chrome` uses the installed Chrome. The sign-in tests are skipped unless `E2E_SUPABASE_URL` and `E2E_SUPABASE_ANON_KEY` point at a local `supabase start`; CI always runs them |
+| `npm run build` then `npm run e2e` | Builds, then tests the built server in a browser. `PLAYWRIGHT_CHANNEL=chrome` uses the installed Chrome. The tests that sign in are skipped unless `E2E_SUPABASE_URL` and `E2E_SUPABASE_ANON_KEY` point at a local `supabase start`; CI always runs them |
 | `docker compose up --build` | The container behind nginx, on http://localhost:8080 |
 
 ## Configuration
@@ -33,7 +35,7 @@ src/shared/         components and helpers any module may use
 src/modules/<name>/ domain, application, infrastructure, presentation; public through index.ts
 ```
 
-To add a feature: define its interface in `domain/`, implement it in `infrastructure/`, register it in `core/di/container.ts`, and reach it from a component with `useContainer()`. Today only `authentication` and `workspace` have implementations; the other modules are interfaces.
+To add a feature: define its interface in `domain/`, implement it in `infrastructure/`, register it in `core/di/container.ts`, and reach it from a component with `useContainer()`. A write that must also tell the partner is an action in `application/`; components call the action, not the repository.
 
 ## Sessions
 
@@ -42,6 +44,14 @@ To add a feature: define its interface in `domain/`, implement it in `infrastruc
 - That is navigation. What a user can read or write is decided by RLS alone.
 - Signing in, signing out and a changed user all load the page in full, so nothing of the last session stays in memory.
 - A reset link comes back to `/auth/reset`. It works only in the browser that asked for it. Production must allow that address: see section 10 of [manual actions](../docs/security/manual-actions.md).
+
+## Photos
+
+- Photos are encrypted with the couple's key, in the phone's format (`src/modules/photos/domain/encryption.ts`). The recovery code opens the key in the browser; the code is never sent or kept.
+- The recovery code's hash runs in a worker, which is why the page's own policy needs no `wasm-unsafe-eval`. Keep it there.
+- The key is stored so that scripts can use it but not read it, for one user in one couple, and is deleted at sign-out.
+- A file that fails its check is never shown, not even as plain bytes.
+- Photos need a key backup, which the phone app makes. Without one the page says so.
 
 ## Design
 
@@ -62,6 +72,7 @@ To see every component, set `DESIGN_PREVIEW=1` and open `/design`. It is a 404 o
 - Name the columns you select. `*` on `couples` also fetches the recovery code's hash.
 - Sign out with `scope: 'local'`, or the phone is signed out too.
 - Never create, publish or replace the couple's photo key from the web.
+- The partner's phone is told through `POST /api/partner-notice`, by name only; the server holds the wording. A failed notice never fails the write.
 - Log event names and error codes, never ids, emails or anything a partner wrote.
 
 ## Before going live

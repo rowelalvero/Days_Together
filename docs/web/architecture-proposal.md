@@ -142,10 +142,10 @@ Latest mutually compatible on npm, 2026-12-25. Installed ones are locked in `web
 - [x] Phase 2: foundation (strict TypeScript, modules, DI, errors, config, test setup)
 - [x] Phase 2: the CI job and the container files have run once (same run)
 - [x] Phase 3: design system (tokens, type, colour, shadcn/ui, responsive shell, navigation, shared components)
-- [ ] Phase 4: authentication and workspace (built and passing against a stand-in server; tick once CI has run it against a real Supabase)
+- [x] Phase 4: authentication and workspace (CI against a real local Supabase, 2026-12-25, commit `b58debe`)
 - [ ] Google sign-in on the web: undecided. It needs a web client and redirect address set up by the owner; until then those users set a password through the reset link
 - [ ] Production allows the web's reset address and sends real email, by the owner (`docs/security/manual-actions.md`, section 10)
-- [ ] Phase 5: features (memories, photos, activities, anniversary, chat, deletion requests, settings, dashboard)
+- [ ] Phase 5: features (memories, photos, activities, anniversary, chat, deletion requests, settings, dashboard). All built; unit tests and the browser tests against a stand-in database pass (2026-12-26). Left: the run in CI against a real local Supabase
 - [ ] Phase 6: Realtime and cross-client checks with Flutter
 - [ ] Phase 7: security, performance, accessibility and dependency audits
 - [ ] Phase 8: end-to-end tests

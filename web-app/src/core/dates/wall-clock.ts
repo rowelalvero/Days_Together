@@ -32,3 +32,45 @@ export function wallClockToDb({ date, hour, minute }: WallClock): string {
 export function localToday(now = new Date()): string {
   return `${pad(now.getFullYear(), 4)}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+
+// Arithmetic and text for `yyyy-MM-dd`, done in UTC so no time zone gets in.
+const utc = (date: string) => new Date(`${date}T00:00:00Z`);
+const longDate = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
+const monthAndYear = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const clock = new Intl.DateTimeFormat('en', { timeStyle: 'short', timeZone: 'UTC' });
+
+export const formatWallDate = (date: string) => longDate.format(utc(date));
+export const formatWallMonth = (date: string) => monthAndYear.format(utc(date));
+export const formatWallTime = ({ hour, minute }: Pick<WallClock, 'hour' | 'minute'>) => clock.format(new Date(Date.UTC(2000, 0, 1, hour, minute)));
+
+export function addDays(date: string, days: number): string {
+  const d = utc(date);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The first day of the month `months` away. */
+export function firstOfMonth(date: string, months = 0): string {
+  const d = utc(date);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + months, 1)).toISOString().slice(0, 10);
+}
+
+/** 0 is Sunday. */
+export const weekday = (date: string) => utc(date).getUTCDay();
+
+export const toTimeField = ({ hour, minute }: Pick<WallClock, 'hour' | 'minute'>) => `${pad(hour)}:${pad(minute)}`;
+
+/** Null when the field is empty. */
+export function fromTimeField(value: string): { hour: number; minute: number } | null {
+  const [, hour, minute] = /^(\d\d):(\d\d)/.exec(value) ?? [];
+  return hour ? { hour: Number(hour), minute: Number(minute) } : null;
+}
+
+/** The same day `months` on, or that month's last day when it is shorter: February 29 becomes the 28th. */
+export function addMonths(date: string, months: number): string {
+  const sameDay = firstOfMonth(date, months).slice(0, 8) + date.slice(8);
+  const last = addDays(firstOfMonth(date, months + 1), -1);
+  return sameDay < last ? sameDay : last;
+}
+
+export const daysBetween = (from: string, to: string) => Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000);

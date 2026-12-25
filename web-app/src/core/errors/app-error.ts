@@ -66,7 +66,7 @@ export function toAppError(cause: unknown, httpStatus?: number): AppError {
   // supabase-js reports a request that never got an answer as status 0.
   const kind =
     (code && byCode[code]) ||
-    (status === 0 || e.name === 'AuthRetryableFetchError' ? 'offline' : undefined) ||
+    (status === 0 || e.name === 'AuthRetryableFetchError' || e.name === 'StorageUnknownError' ? 'offline' : undefined) ||
     (status && byStatus[status]) ||
     'unexpected';
   return new AppError(kind, code, { cause });

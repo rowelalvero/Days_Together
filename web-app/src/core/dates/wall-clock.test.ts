@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest';
-import { localToday, wallClockFromDb, wallClockToDb } from './wall-clock';
+import { addDays, firstOfMonth, formatWallDate, formatWallTime, fromTimeField, localToday, toTimeField, wallClockFromDb, wallClockToDb, weekday } from './wall-clock';
 
 const original = process.env.TZ;
 afterEach(() => {
@@ -25,4 +25,20 @@ test('today follows the device, not UTC', () => {
 
 test('refuses text that is not a timestamp', () => {
   expect(() => wallClockFromDb('soon')).toThrow(RangeError);
+});
+
+test.each(['Pacific/Kiritimati', 'America/Los_Angeles'])('day arithmetic and text ignore the time zone, in %s', (zone) => {
+  process.env.TZ = zone;
+  expect(addDays('2028-02-28', 1)).toBe('2028-02-29');
+  expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+  expect(firstOfMonth('2026-01-31', -1)).toBe('2025-12-01');
+  expect(firstOfMonth('2026-01-31', 1)).toBe('2026-02-01');
+  expect(weekday('2026-12-25')).toBe(5);
+  expect(formatWallDate('2026-12-25')).toBe('December 25, 2026');
+  expect(formatWallTime({ hour: 0, minute: 5 })).toMatch(/^12:05\sAM$/);
+});
+
+test('a time field reads back, and an empty one is no time', () => {
+  expect(fromTimeField(toTimeField({ hour: 7, minute: 5 }))).toEqual({ hour: 7, minute: 5 });
+  expect(fromTimeField('')).toBeNull();
 });

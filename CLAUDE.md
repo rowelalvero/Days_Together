@@ -205,9 +205,10 @@ A Next.js client of the same Supabase backend; commands and layout are in [web-a
 
 - `supabase/migrations/` stays the only schema source. The web app adds no tables of its own.
 - It uses Clean Architecture with constructor injection, unlike `lib/` ([ADR-014](docs/architecture/adr/ADR-014-web-companion-architecture.md)). Don't carry either style into the other.
-- `web-app/src/core/contract.test.ts` fails when a value both clients share (notice names, calendar event types) changes on one side.
+- `web-app/src/core/contract.test.ts` fails when a value both clients share (notice names, calendar event types, moods, daily questions, notification switches) changes on one side.
 - Web sign-out must pass `scope: 'local'`; the library default signs the phone out too.
 - Every web page calls `requireStage()` itself; its layout's call doesn't run again between pages. RLS stays the access boundary.
+- The web reads and writes the phone's photo format (AES-256-GCM, nonce first) with the key from the recovery-code backup. Changing either format on the phone breaks the web. The web never creates or replaces the key.
 
 ## Further reading
 

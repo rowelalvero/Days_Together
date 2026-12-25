@@ -21,6 +21,8 @@ export function contentSecurityPolicy(options: { nonce: string; supabaseUrl: str
     "img-src 'self' blob: data:",
     "font-src 'self'",
     `connect-src 'self' ${supabase} ${supabase.replace(/^http/, 'ws')}${isDev ? ' ws:' : ''}`,
+    // The key opener: its own file, never a script made up on the page.
+    "worker-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

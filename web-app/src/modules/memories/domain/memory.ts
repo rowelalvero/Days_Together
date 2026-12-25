@@ -25,23 +25,37 @@ export interface MemoryComment {
 }
 
 export type MemoryContent = Pick<Memory, 'title' | 'description' | 'location' | 'date' | 'mood' | 'photoRefs'>;
+export type NewComment = Pick<MemoryComment, 'id' | 'authorName' | 'content' | 'date'>;
 
-/** Rows are read newest first and resumed after the last one seen. */
+/** The phone's moods. */
+export const memoryMoods = ['😍', '🥳', '😂', '😢', '🏠'] as const;
+
+/** The last memory seen. `date` is the database's own text: a `Date` would drop its microseconds and skip rows. */
 export interface MemoryCursor {
-  date: Date;
+  date: string;
   id: string;
 }
 
+export interface MemoryPage {
+  memories: Memory[];
+  /** Null on the last page. */
+  next: MemoryCursor | null;
+}
+
 export interface MemoryRepository {
-  list(coupleId: string, page: { after?: MemoryCursor; limit: number }): Promise<Memory[]>;
+  /** Newest first. */
+  list(coupleId: string, page: { after?: MemoryCursor; limit: number; withPhotos?: boolean }): Promise<MemoryPage>;
+  /** From `from` up to but not including `to`, oldest first. */
+  listBetween(coupleId: string, from: Date, to: Date): Promise<Memory[]>;
   get(id: string): Promise<Memory | null>;
+  /** Safe to repeat with the same id. */
   create(coupleId: string, memory: MemoryContent & { id: string }): Promise<void>;
   /** Fails with `conflict` when the memory changed since `expectedVersion`. */
-  update(id: string, expectedVersion: number, content: MemoryContent): Promise<{ version: number; removedRefs: string[] }>;
-  /** The author's own; a partner files a deletion request instead. */
+  update(id: string, expectedVersion: number, content: MemoryContent): Promise<void>;
+  /** The author's own; a partner files a deletion request instead. The server removes the photos. */
   delete(id: string): Promise<void>;
   setPinned(id: string, pinned: boolean): Promise<void>;
-  addComment(memoryId: string, comment: Pick<MemoryComment, 'id' | 'authorName' | 'content' | 'date'>): Promise<void>;
+  addComment(memoryId: string, comment: NewComment): Promise<void>;
   deleteComment(memoryId: string, commentId: string): Promise<void>;
   toggleCommentPin(memoryId: string, commentId: string): Promise<void>;
 }

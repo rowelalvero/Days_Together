@@ -1,6 +1,6 @@
-import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { hasBackend, pair, resetLink, sessionIsAlive, signUp, visitor, type Person } from './backend';
+import { accessible, heading, signIn } from './pages';
 import { watch } from './watch';
 
 test.skip(!hasBackend, 'needs a local Supabase: set E2E_SUPABASE_URL and E2E_SUPABASE_ANON_KEY');
@@ -16,13 +16,6 @@ test.beforeAll(async () => {
   cara = c!;
 });
 
-async function signIn(page: Page, { email, password }: Pick<Person, 'email' | 'password'>) {
-  await page.goto('/sign-in');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-}
-const heading = (page: Page, name: string) => expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 const sessionCookies = async (context: BrowserContext) =>
   (await context.cookies()).filter((c) => /^sb-.*-auth-token(\.\d+)?$/.test(c.name)).sort((a, b) => a.name.localeCompare(b.name));
 /** What the browser keeps, joined from however many cookies it takes. */
@@ -41,14 +34,13 @@ test('signed out, every page leads to sign-in', async ({ page }) => {
 
 test('a partner signs in, sees their space, and signs out of this browser only', async ({ page, context }) => {
   const problems = await watch(page);
-  const accessible = async () => expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
   await page.goto('/sign-in');
-  await accessible();
+  await accessible(page);
 
   await signIn(page, ana);
   await heading(page, 'Our Quiet Year');
   await expect(page.getByText('Ana and Ben')).toBeVisible();
-  await accessible();
+  await accessible(page);
   await page.getByRole('link', { name: 'Photos' }).click();
   await heading(page, 'Photos');
   await expect(page.getByRole('link', { name: 'Photos' })).toHaveAttribute('aria-current', 'page');
@@ -61,7 +53,7 @@ test('a partner signs in, sees their space, and signs out of this browser only',
 
   await page.getByRole('link', { name: 'Settings' }).click();
   await heading(page, 'Settings');
-  await accessible();
+  await accessible(page);
   const { refresh_token } = JSON.parse(await storedSession(context));
   // Slow enough that leaving the page early would cancel it.
   await page.route('**/auth/v1/logout*', async (route) => {
@@ -197,7 +189,7 @@ test('a reset link leads to a new password and ends the other sessions', async (
   await page.goto(link);
   await heading(page, 'Choose a new password');
   expect(page.url()).not.toContain('code=');
-  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+  await accessible(page);
   await page.goto('/home');
   await heading(page, 'Choose a new password');
 
