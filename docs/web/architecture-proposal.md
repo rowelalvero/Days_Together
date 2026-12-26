@@ -145,7 +145,7 @@ Each scenario the brief requires, and the browser test in `web-app/e2e/` that co
 | Every page at 320, 768 and 1440 pixels, with accessibility checks | `journeys`; components in `design` |
 | The phone app: its own Dart code against the open website | `phone` |
 
-**Environment blocker:** integration and end-to-end tests need a Supabase stack, which needs Docker or Podman. This PC has neither, and only 8 GB of RAM. Options: run them in GitHub Actions, where the existing CI already starts Supabase, or use a separate hosted test project. Never production.
+**Where they run:** the browser tests need a Supabase stack, which needs Docker or Podman. GitHub Actions starts one for every run. Never production.
 
 ## 8. Checklist
 
@@ -163,7 +163,7 @@ Each scenario the brief requires, and the browser test in `web-app/e2e/` that co
 - [x] Phase 5: features (memories, photos, activities, anniversary, chat, deletion requests, settings, dashboard) (CI against a real local Supabase, 2026-12-26, commit `cb29723`)
 - [x] Phase 6: Realtime and cross-client checks with Flutter (CI against a real local Supabase, 2026-12-26, commit `04d9f56`)
 - [x] Phase 7: security, performance, accessibility and dependency audits ([report](phase-7-audit.md)) (same run)
-- [ ] Phase 8: end-to-end tests. Written; all pass against a stand-in database in Chrome, Firefox and WebKit, Safari's engine (2026-12-26). They found one bug, since fixed: a page that couldn't be fetched reloaded the tab and lost what was being typed. Left: the run in CI
+- [x] Phase 8: end-to-end tests in Chromium, Firefox and WebKit, Safari's engine, and with the phone's own code (CI against a real local Supabase, 2026-12-26, commit `b97a0df`). They found one bug, since fixed: a page that couldn't be fetched reloaded the tab and lost what was being typed
 
 ### Where each deliverable is
 
