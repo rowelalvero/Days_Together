@@ -458,10 +458,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_painter_v2
-      sha256: bdbe07344e38d7c8b0d6fd6ea056ad7f20b5e78b79a3c3ca4182951d0436a3ff
+      sha256: a9e07d39f7d2d1821b0df46ea273f3ff4ac81d185d660c508cb67b6d9e09df02
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.0+1"
+    version: "2.1.1"
   flutter_plugin_android_lifecycle:
     dependency: transitive
     description:
