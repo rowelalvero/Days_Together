@@ -56,4 +56,4 @@ A live reload and "Show older" cancelled each other: the older page never came, 
 
 ## Not checked
 
-Safari, Firefox, real phones, screen readers, a production domain with TLS, and load from many users.
+Real phones and Safari itself (WebKit, its engine, is tested since phase 8), screen readers, a production domain with TLS, and load from many users.

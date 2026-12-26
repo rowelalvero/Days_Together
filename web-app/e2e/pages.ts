@@ -13,6 +13,8 @@ export async function signIn(page: Page, { email, password }: Pick<Person, 'emai
 export const heading = (page: Page, name: string) => expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 
 export async function accessible(page: Page) {
+  // A page that has just refreshed can be without its title for a moment.
+  await expect(page).toHaveTitle(/\S/);
   // Contrast measured halfway through a fade is wrong.
   await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
   const { violations } = await new AxeBuilder({ page }).analyze();

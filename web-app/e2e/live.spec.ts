@@ -197,3 +197,27 @@ test('a partner who unlinks is gone from the open page; unlinking yourself close
   must(await ana.phone.rpc('disconnect_relationship_workspace'));
   await expect(page).toHaveURL(/\/setup$/, { timeout: 10_000 });
 });
+
+test('while the site can’t be reached, a change or a link never loses the page and what is being typed', async ({ page }) => {
+  await signIn(page, ana);
+  await heading(page, 'Our Quiet Year');
+  await openChat(page);
+  await live(page);
+  const draft = page.getByLabel('Message', { exact: true });
+  await draft.fill('Half a thought');
+  const site = (url: URL) => url.port === '3100';
+  await page.route(site, (route) => route.abort());
+  must(await ben.phone.from('users').update({ display_name: 'Benji' }).eq('id', ben.id));
+  await page.waitForTimeout(2_000);
+  await expect(draft).toHaveValue('Half a thought');
+  await page.unroute(site);
+  await heading(page, 'Benji');
+  await expect(draft).toHaveValue('Half a thought');
+
+  // A link waits as well, and is followed once the site is back.
+  await page.route(site, (route) => route.abort());
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.waitForTimeout(1_500);
+  await page.unroute(site);
+  await heading(page, 'Settings');
+});

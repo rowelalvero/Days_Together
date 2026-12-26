@@ -10,7 +10,11 @@ const config: NextConfig = {
   reactStrictMode: true,
   // This repository's rules for agents are in CLAUDE.md; don't generate more.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // Without it, a page that can't be fetched reloads the tab, and what was being typed is lost.
+    useOffline: true,
+  },
   headers: async () => [
     {
       source: '/:path*',

@@ -46,11 +46,15 @@ test('a chosen theme is in the page the server sends', async ({ page, request })
   expect(html).toMatch(/<html[^>]*data-theme="dark"/);
 });
 
-test('one navigation at a time, and the skip link works', async ({ page }) => {
+test('one navigation at a time, and the skip link works', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/design');
   await expect(page.getByRole('navigation')).toHaveCount(1);
-  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  // Safari leaves links out of Tab unless its user turns that on.
+  if (browserName === 'webkit') await skip.focus();
+  else await page.keyboard.press('Tab');
+  await expect(skip).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#content')).toBeFocused();
   await page.setViewportSize({ width: 1280, height: 800 });

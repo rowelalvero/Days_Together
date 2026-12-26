@@ -19,7 +19,7 @@ npm run dev                  # http://localhost:3000
 | `npm run lint` | ESLint, including the layer and module rules |
 | `npm run typecheck` | Strict TypeScript |
 | `npm test` | Unit and component tests; no network |
-| `npm run build` then `npm run e2e` | Builds, then tests the built server in a browser. `PLAYWRIGHT_CHANNEL=chrome` uses the installed Chrome. The tests that sign in are skipped unless `E2E_SUPABASE_URL` and `E2E_SUPABASE_ANON_KEY` point at a local `supabase start`; CI always runs them. With Flutter installed, `E2E_FLUTTER=1` also runs the phone app's own code against the site |
+| `npm run build` then `npm run e2e` | Builds, then tests the built server in a browser. `PLAYWRIGHT_CHANNEL=chrome` uses the installed Chrome; `-- --browser=firefox` or `webkit` another, once `npx playwright install` has fetched it. The tests that sign in are skipped unless `E2E_SUPABASE_URL` and `E2E_SUPABASE_ANON_KEY` point at a local `supabase start`; CI always runs them. With Flutter installed, `E2E_FLUTTER=1` also runs the phone app's own code against the site |
 | `docker compose up --build` | The container behind nginx, on http://localhost:8080 |
 
 ## Configuration
@@ -50,6 +50,7 @@ To add a feature: define its interface in `domain/`, implement it in `infrastruc
 - `src/core/realtime/live-provider.tsx` keeps one feed open per page and reloads the queries a changed table feeds. To make a new query live, add its table to `coupleTables` and its key to `queryOf`. The table must be in the `supabase_realtime` publication; a test checks.
 - The feed starts seconds after the channel says it is joined, and nothing changed before that is ever sent. So everything is loaded again each time it starts, also after a lost connection.
 - A change is only a signal to load again. What a user may see is still decided by RLS on that load.
+- `experimental.useOffline` in `next.config.ts` makes a refresh or a link wait while the site can't be reached. Without it the tab reloads and what was being typed is lost; `live.spec.ts` checks, so watch it when upgrading Next.
 - Where the connection is blocked, chat asks every 10 seconds and other pages when you return to them.
 - Online status uses the phone's private channel. A page in a hidden tab counts as offline.
 

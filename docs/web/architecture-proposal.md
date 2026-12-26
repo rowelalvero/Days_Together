@@ -139,7 +139,7 @@ Each scenario the brief requires, and the browser test in `web-app/e2e/` that co
 | Memories: adding, editing, conflicting edits | `memories` |
 | Deletion only with the author's approval, also by direct calls | `journeys`, `home` |
 | Chat ownership | `chat` |
-| Live updates, lost connections, unlinking | `live` |
+| Live updates, lost connections, an unreachable site, unlinking | `live` |
 | Photo upload, encryption and access | `photos` |
 | Server errors, limits, a lost answer | `journeys`; offline messages in `chat` |
 | Every page at 320, 768 and 1440 pixels, with accessibility checks | `journeys`; components in `design` |
@@ -163,7 +163,7 @@ Each scenario the brief requires, and the browser test in `web-app/e2e/` that co
 - [x] Phase 5: features (memories, photos, activities, anniversary, chat, deletion requests, settings, dashboard) (CI against a real local Supabase, 2026-12-26, commit `cb29723`)
 - [x] Phase 6: Realtime and cross-client checks with Flutter (CI against a real local Supabase, 2026-12-26, commit `04d9f56`)
 - [x] Phase 7: security, performance, accessibility and dependency audits ([report](phase-7-audit.md)) (same run)
-- [ ] Phase 8: end-to-end tests. Written; all pass against a stand-in database (2026-12-26). Left: the run in CI, and a run in Firefox and Safari's engine
+- [ ] Phase 8: end-to-end tests. Written; all pass against a stand-in database in Chrome, Firefox and WebKit, Safari's engine (2026-12-26). They found one bug, since fixed: a page that couldn't be fetched reloaded the tab and lost what was being typed. Left: the run in CI
 
 ### Where each deliverable is
 

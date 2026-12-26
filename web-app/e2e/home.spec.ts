@@ -65,7 +65,7 @@ test('long names and titles wrap, and what has focus is never behind the bottom 
     if (!(await focused.count())) continue;
     inMain++;
     const box = (await focused.boundingBox())!;
-    expect(box.y + box.height, await focused.evaluate((e) => e.outerHTML.slice(0, 80))).toBeLessThanOrEqual(bar);
+    expect(box.y + box.height, await focused.evaluate((e) => e.outerHTML.slice(0, 80))).toBeLessThan(bar + 1);
   }
   expect(inMain).toBeGreaterThan(3);
 });

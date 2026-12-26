@@ -7,12 +7,14 @@ import { watch } from './watch';
 test.skip(!hasBackend || !process.env.E2E_FLUTTER, 'runs the phone app’s own code: set E2E_FLUTTER=1 with Flutter installed');
 if (process.env.CI && !process.env.E2E_FLUTTER) throw new Error('Set E2E_FLUTTER=1');
 
-test('the phone’s own code and the open website: photos, chat, notes, presence and a deletion both agree to', async ({ page }) => {
+test('the phone’s own code and the open website: photos, chat, notes, presence and a deletion both agree to', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'once is enough: it tests the phone, not the browser');
   test.setTimeout(6 * 60_000);
   const [ana, ben] = await Promise.all([signUp('Ana'), signUp('Ben')]);
   const coupleId = await pair(ana, ben, 'Our Quiet Year');
 
-  const phone = spawn('flutter', ['test', '--no-pub', 'web-app/e2e/phone/website_test.dart'], {
+  // On GitHub, Flutter would otherwise hold back what the phone says until it is done.
+  const phone = spawn('flutter', ['test', '--no-pub', '--reporter', 'expanded', 'web-app/e2e/phone/website_test.dart'], {
     cwd: '..',
     shell: process.platform === 'win32',
     env: { ...process.env, PHONE_COUPLE: coupleId, PHONE_PARTNER: ana.id, PHONE_EMAIL: ben.email, PHONE_PASSWORD: ben.password },
